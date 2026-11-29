@@ -1,11 +1,16 @@
 @page "/"
 @implements IAsyncDisposable
+@using System.Globalization
 
 <div class="gallery @(_dark ? "dark" : "")">
     <div class="bar">
         <label><input type="checkbox" @bind="_dark" /> Dark</label>
         <label><input type="checkbox" @bind="_edit" /> Edit</label>
         <button type="button" @onclick="Replay">Replay</button>
+        @if (_edit)
+        {
+            <button type="button" @onclick="ProposeAsync">Propose a change</button>
+        }
         @* The browser's own find works on the viewer's text; this box shows the viewer's find API. *@
         <input type="search" placeholder="Find" aria-label="Find" @bind="_find" @bind:event="oninput" @bind:after="FindAsync"
                @onkeydown="FindKeyAsync" />
@@ -20,7 +25,15 @@
         <div class="split">
             <div class="frame source" @onpointerenter="() => _leader = Pane.Editor" @onfocusin="() => _leader = Pane.Editor">
                 <MarkdownEditor @ref="_editor" Markdown="@_markdown" MarkdownChanged="Edited" aria-label="Markdown source"
-                                FirstVisibleSourceOffsetChanged="EditorScrolled" />
+                                FirstVisibleSourceOffsetChanged="EditorScrolled" ViewChanged="PlaceProposalAsync" />
+                @* The buttons of a change shown in the editor, under the change, following it as the editor scrolls. *@
+                @if (_proposal is { IsPending: true } && _proposalBox is { } box)
+                {
+                    <div class="proposal" style="@ProposalPosition(box)">
+                        <button type="button" @onclick="() => ResolveProposalAsync(accept: true)">Accept</button>
+                        <button type="button" @onclick="() => ResolveProposalAsync(accept: false)">Reject</button>
+                    </div>
+                }
             </div>
             <div class="frame preview" @onpointerenter="() => _leader = Pane.Viewer" @onfocusin="() => _leader = Pane.Viewer">
                 <MarkdownReader @bind-OutlinePinned="_outlinePinned">
@@ -119,6 +132,59 @@
         }
         _preview = _markdown;
     }
+
+    // A change to the sample text, shown in the editor before it is made, as the Avalonia gallery shows it.
+    private const string ProposalBefore = "*three* sections";
+    private const string ProposalAfter = "*four* sections, with a new one for delivery,";
+    private MarkdownReplacementPreview? _proposal;
+    private MarkdownTextBounds? _proposalBox;
+
+    private async Task ProposeAsync()
+    {
+        if (_editor is null || _proposal is { IsPending: true })
+        {
+            return;
+        }
+        var start = _markdown.IndexOf(ProposalBefore, StringComparison.Ordinal);
+        if (start < 0)
+        {
+            _status = "The sentence the change edits is gone";
+            return;
+        }
+        _proposal = await _editor.PreviewReplaceAsync(start, ProposalBefore.Length, ProposalAfter);
+        if (_proposal is null)
+        {
+            return;
+        }
+        // The buttons hide when the preview ends, and come back when the user redoes the step that undid it.
+        _proposal.PendingChanged += (_, _) => _ = InvokeAsync(PlaceProposalAsync);
+        _status = "Accept or reject the change shown in the editor";
+        await _editor.SelectAsync(_proposal.ProposedStart + ProposalAfter.Length, 0);
+        await PlaceProposalAsync();
+    }
+
+    private async Task PlaceProposalAsync()
+    {
+        _proposalBox = _editor is not null && _proposal is { IsPending: true } proposal
+            ? await _editor.GetTextBoundsAsync(proposal.Start, proposal.Length + proposal.Text.Length)
+            : null;
+        StateHasChanged();
+    }
+
+    private async Task ResolveProposalAsync(bool accept)
+    {
+        if (_proposal is not null && await (accept ? _proposal.AcceptAsync() : _proposal.RejectAsync()))
+        {
+            _status = accept ? "Accepted: one step to undo" : "Rejected: nothing to undo";
+        }
+        if (_editor is not null)
+        {
+            await _editor.FocusAsync();
+        }
+    }
+
+    private static string ProposalPosition(MarkdownTextBounds box) => string.Create(
+        CultureInfo.InvariantCulture, $"left: {box.Left}px; top: {box.Top + box.Height + 4}px");
 
     private CancellationTokenSource? _replay;
     private string _find = "";

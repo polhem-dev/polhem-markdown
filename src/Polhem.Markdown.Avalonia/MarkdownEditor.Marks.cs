@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using AvaloniaEdit.Document;
+using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
@@ -44,7 +45,7 @@ public partial class MarkdownEditor
     public MarkdownRangeMark AddMark(int start, int length, MarkdownRangeMarkStyle style, IBrush brush, object? owner = null)
     {
         ArgumentNullException.ThrowIfNull(brush);
-        CheckRange(start, length, _editor.Document.TextLength);
+        TextRanges.Check(start, length, _editor.Document.TextLength);
         ArgumentOutOfRangeException.ThrowIfZero(length);
         if (!Enum.IsDefined(style))
         {

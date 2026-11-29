@@ -120,7 +120,9 @@
   取代也能先以 diff 預覽再決定（`PreviewReplace`）：接受只留下一個復原步驟，拒絕則不留任何步驟，
   而使用者在其他地方的編輯仍各自保有復原步驟。
 - **Blazor 版**在原生的 textarea 裡輸入，輸入法與螢幕閱讀器的行為與頁面上其他地方相同；支援 interactive server、WebAssembly
-  與 auto 渲染。目前還沒有搜尋面板。
+  與 auto 渲染。宿主同樣能讀取與設定選取範圍、以一個復原步驟取代範圍、在範圍上畫標示、取得範圍在畫面上的位置，
+  以及先預覽再決定取代，只是方法為非同步（`SelectAsync`、`ReplaceAsync`、`AddMark`、`GetTextBoundsAsync`、
+  `PreviewReplaceAsync`）。目前還沒有搜尋面板。
 
 ![範例文字在瀏覽器裡的 Blazor 編輯器中，旁邊是檢視器](docs/images/editor-blazor.png)
 

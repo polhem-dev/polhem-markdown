@@ -22,4 +22,17 @@ internal sealed class MarkdownEditorBridge(MarkdownEditor editor)
     [JSInvokable]
     public object?[]? Command(string command, int version, int start, int length, string? argument) =>
         editor.Command(command, version, start, length, argument);
+
+    /// <summary>Takes the selection in the textarea's text.</summary>
+    [JSInvokable]
+    public Task SelectionChanged(int start, int end) => editor.OnSelectionChangedAsync(start, end);
+
+    /// <summary>Takes word that the text may have moved on the screen.</summary>
+    [JSInvokable]
+    public Task ViewChanged() => editor.OnViewChangedAsync();
+
+    /// <summary>Takes where the preview is and its state; see <see cref="MarkdownEditor.OnPreviewChanged"/>.</summary>
+    [JSInvokable]
+    public void PreviewChanged(int id, int state, int originalStart, int originalLength, int proposedLength) =>
+        editor.OnPreviewChanged(id, state, originalStart, originalLength, proposedLength);
 }

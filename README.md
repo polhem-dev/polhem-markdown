@@ -137,7 +137,10 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
   before it is made (`PreviewReplace`): accepting it leaves one step to undo and rejecting it none, while the user's
   edits elsewhere keep their own.
 - **On Blazor** the text is typed into a native textarea, so input methods and screen readers work as anywhere on the
-  page, under interactive server, WebAssembly and auto rendering. It has no search panel yet.
+  page, under interactive server, WebAssembly and auto rendering. A host reads and sets the selection, replaces ranges
+  as one step to undo, marks ranges, finds where a range is on the screen, and previews a replacement, as on Avalonia,
+  with asynchronous methods (`SelectAsync`, `ReplaceAsync`, `AddMark`, `GetTextBoundsAsync`, `PreviewReplaceAsync`). It
+  has no search panel yet.
 
 ![The sample text in the Blazor editor, beside the viewer, in a browser](docs/images/editor-blazor.png)
 
