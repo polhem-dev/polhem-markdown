@@ -6,7 +6,10 @@
 .frame { box-sizing: border-box; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 6px; overflow: clip; }
 .reader-frame { height: calc(100vh - 64px); }
 .split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; height: calc(100vh - 64px); }
-.split > .source { display: flex; min-height: 0; }
+.split > .source { display: flex; min-height: 0; position: relative; }
+.proposal { position: absolute; z-index: 1; display: flex; gap: 6px; padding: 6px; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 6px; background: inherit; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+.gallery .proposal { background: #fff; }
+.gallery.dark .proposal { background: #26262c; }
 .split > .source ::deep .pmd-editor { flex: 1; }
 .split > .preview { min-height: 0; }
 @media (max-width: 760px) { .split { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }

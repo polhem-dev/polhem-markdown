@@ -1,4 +1,5 @@
 using Avalonia.Threading;
+using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
@@ -48,7 +49,7 @@ public partial class MarkdownEditor
     /// <exception cref="ArgumentOutOfRangeException">The range is not within the text.</exception>
     public void Select(int start, int length)
     {
-        CheckRange(start, length, _editor.Document.TextLength);
+        TextRanges.Check(start, length, _editor.Document.TextLength);
         RunBatch(() =>
         {
             _editor.Select(start, length);
@@ -96,7 +97,7 @@ public partial class MarkdownEditor
     public void Replace(IEnumerable<MarkdownReplacement> replacements)
     {
         ArgumentNullException.ThrowIfNull(replacements);
-        var ordered = Order(replacements, _editor.Document.TextLength);
+        var ordered = TextRanges.Order(replacements, _editor.Document.TextLength);
         if (ordered.Count == 0)
         {
             return;
@@ -119,43 +120,6 @@ public partial class MarkdownEditor
                 document.EndUpdate();
             }
         });
-    }
-
-    /// <summary>
-    /// Checks <paramref name="replacements"/> against a text of <paramref name="textLength"/> characters and sorts them by
-    /// where they start, insertions before the range they start.
-    /// </summary>
-    internal static List<MarkdownReplacement> Order(IEnumerable<MarkdownReplacement> replacements, int textLength)
-    {
-        var ordered = new List<MarkdownReplacement>();
-        foreach (var replacement in replacements)
-        {
-            ArgumentNullException.ThrowIfNull(replacement, nameof(replacements));
-            ArgumentNullException.ThrowIfNull(replacement.Text, nameof(replacements));
-            CheckRange(replacement.Start, replacement.Length, textLength);
-            ordered.Add(replacement);
-        }
-        ordered.Sort((a, b) => a.Start != b.Start ? a.Start.CompareTo(b.Start) : a.Length.CompareTo(b.Length));
-        for (var i = 1; i < ordered.Count; i++)
-        {
-            var previous = ordered[i - 1];
-            var current = ordered[i];
-            if (current.Start < previous.Start + previous.Length || (current.Start == previous.Start && current.Length == 0))
-            {
-                throw new ArgumentException(
-                    $"The replacement at {current.Start} (length {current.Length}) overlaps the one at {previous.Start} (length {previous.Length}).",
-                    nameof(replacements));
-            }
-        }
-        return ordered;
-    }
-
-    private static void CheckRange(int start, int length, int textLength)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegative(start);
-        ArgumentOutOfRangeException.ThrowIfNegative(length);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(start, textLength);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(length, textLength - start);
     }
 
     /// <summary>Runs <paramref name="change"/>, then raises <see cref="SelectionChanged"/> once if it moved anything.</summary>
