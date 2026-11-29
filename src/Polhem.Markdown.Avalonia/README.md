@@ -180,6 +180,17 @@ keys. Put a `MarkdownViewer` beside it for a live preview:
 </Grid>
 ```
 
+The text is in `CodeFontFamily`, monospaced by default. A host that writes prose in a proportional font sets that, keeps
+code monospaced with `MonospaceFontFamily` (inline code and fenced blocks), spaces the lines with `LineSpacing` (a multiple
+of the font's natural line height), and keeps the text in a centred column of reading width with `TextMaxWidth`, as
+`MarkdownReader` does:
+
+```xml
+<md:MarkdownEditor Markdown="{Binding Text}"
+                   CodeFontFamily="Inter, PingFang TC" MonospaceFontFamily="Menlo, Consolas, monospace"
+                   LineSpacing="1.25" TextMaxWidth="720" />
+```
+
 ```csharp
 Editor.ApplyFormat(MarkdownFormat.Bold);   // toggles bold on the selection, as Ctrl+B or Cmd+B does
 Editor.CycleHeading();                     // plain text, then #, ##, ###, then plain text again

@@ -189,6 +189,7 @@ public partial class MarkdownEditor : Control
     {
         base.OnPropertyChanged(change);
         OnFindPropertyChanged(change);
+        OnLayoutPropertyChanged(change);
         if (change.Property == MarkdownProperty)
         {
             SetText(Markdown ?? "");
@@ -255,6 +256,7 @@ public partial class MarkdownEditor : Control
     protected override Size ArrangeOverride(Size finalSize)
     {
         var toolbarHeight = _toolbar.DesiredSize.Height;
+        CentreText(finalSize.Width);
         _toolbar.Arrange(new Rect(0, 0, finalSize.Width, toolbarHeight));
         _editor.Arrange(new Rect(0, toolbarHeight, finalSize.Width, Math.Max(0, finalSize.Height - toolbarHeight)));
         ArrangeFindBar(finalSize, toolbarHeight);
