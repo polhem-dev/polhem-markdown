@@ -197,6 +197,60 @@ your own instead:
 }
 ```
 
+A host that works on part of the text, such as a command that rewrites the selected paragraph, reads and sets the
+selection and replaces ranges from code. Each replacement is one step to undo, and several ranges replaced together are
+one step too, with their offsets in the text as it was before any of them. The text lives in the page, so the methods are
+asynchronous: a replacement moves past what the user typed meanwhile, and is not made, answering `false`, when they typed
+inside one of its ranges:
+
+```razor
+<MarkdownEditor @ref="editor" @bind-Markdown="text" SelectionChanged="StateHasChanged" />
+<span>@editor?.SelectionLength selected</span>
+
+@code {
+    private async Task Rewrite()
+    {
+        var paragraph = editor.SelectedText;
+        await editor.ReplaceAsync(editor.SelectionStart, editor.SelectionLength, "new text");    // one step to undo
+        await editor.ReplaceAsync(
+        [
+            new MarkdownReplacement(0, 5, "Title"),
+            new MarkdownReplacement(120, 0, "\n- added item"),
+        ]);                                                                                     // both in one step
+        await editor.SelectAsync(0, 5);                                                         // and scrolls it into view
+    }
+}
+```
+
+A host that shows something about parts of the text marks ranges with a background, an underline or a strikethrough in a
+CSS color of its own. The marks move with the edits, a mark goes away when all of its text is deleted, and an owner key
+clears one host's marks without touching others'. `GetTextBoundsAsync` tells where a range is, measured from the editor's
+top left corner, or `null` while it is out of view, and `ViewChanged` tells when to ask again:
+
+```csharp
+var added = editor.AddMark(insertedAt, insertedLength, MarkdownRangeMarkStyle.Background, "#22a35a40", owner: this);
+var box = await editor.GetTextBoundsAsync(added.Start, added.Length);    // MarkdownTextBounds, or null
+editor.ClearMarks(this);                                                 // this host's marks only
+```
+
+A host that proposes a change, such as a rewrite from an assistant, shows it before making it with
+`PreviewReplaceAsync`: the range is struck through and the new text follows it, until the host accepts or rejects the
+preview. Accepting leaves one step to undo, which turns the range into the new text, and rejecting leaves none; edits the
+user makes elsewhere meanwhile keep their own steps. The user cannot edit the new text while it is shown, and
+`GetMarkdownWithoutPreview` gives the text without it, for a host that saves meanwhile:
+
+```csharp
+var preview = await editor.PreviewReplaceAsync(start, length, rewritten);
+if (preview is not null)
+{
+    preview.PendingChanged += (_, _) => InvokeAsync(StateHasChanged);
+    await preview.AcceptAsync();    // or RejectAsync
+}
+```
+
+`--pmd-preview-removed` and `--pmd-preview-added` set its colors. The gallery in the repository shows a change this way,
+with buttons under it to accept or reject it.
+
 The editor fills the height its host gives it, and loads its own script module. Keep `--pmd-code-font` monospaced: the
 colors are drawn behind the textarea and must line up with it. The gallery in the repository keeps the editor and the
 viewer scrolling together.
