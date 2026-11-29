@@ -1,14 +1,18 @@
 #nullable enable
+Polhem.Markdown.Avalonia.MarkdownEditor.Copy() -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.Cut() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.GetMarkdownWithoutPreview() -> string!
 Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacing.get -> double
 Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacing.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamily.get -> Avalonia.Media.FontFamily?
 Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamily.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.PasteAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewReplace(int start, int length, string! text) -> Polhem.Markdown.Avalonia.MarkdownReplacementPreview!
+Polhem.Markdown.Avalonia.MarkdownEditor.SelectAll() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.get -> double
 Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.set -> void
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
