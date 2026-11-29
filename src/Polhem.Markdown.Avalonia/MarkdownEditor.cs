@@ -201,7 +201,7 @@ public partial class MarkdownEditor : Control
         {
             _toolbar.IsVisible = ShowToolbar;
         }
-        else if (change.Property == ToolbarLabelsProperty)
+        else if (change.Property == ToolbarLabelsProperty || change.Property == ToolbarMoreLabelProperty)
         {
             UpdateToolbarLabels();
         }

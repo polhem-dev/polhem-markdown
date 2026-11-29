@@ -36,10 +36,12 @@ public class MarkdownEditorToolbarTests(HeadlessSession session)
     {
         var editor = Show("text");
 
-        var buttons = editor.Toolbar.GetVisualDescendants().OfType<Button>().ToList();
+        var buttons = editor.Toolbar.GetVisualDescendants().OfType<Button>().Where(button => button != editor.ToolbarMoreButton).ToList();
         var expected = ToolbarItems.Groups.SelectMany(group => group).Select(editor.ToolbarButton).ToList();
 
         Assert.Equal(expected, buttons);
+        Assert.Empty(editor.OverflowedToolbarItems);
+        Assert.Equal(0, editor.ToolbarMoreButton.Bounds.Width);
         Assert.True(editor.Toolbar.IsVisible);
         Assert.True(editor.Toolbar.Bounds.Height > 0);
         Assert.Equal(editor.Toolbar.Bounds.Height, editor.TextEditor.Bounds.Top);
@@ -188,5 +190,66 @@ public class MarkdownEditorToolbarTests(HeadlessSession session)
 
         Assert.Same(editor.ToolbarButton(MarkdownToolbarItem.Bold), toolbar);
         Assert.Same(editor.TextEditor.TextArea, text);
+    });
+
+    [Fact(DisplayName = "A narrow toolbar stays one row high, the buttons that do not fit in a menu at its end, in order")]
+    public Task NarrowToolbar_OneRowWithMoreMenu() => session.RunAsync(() =>
+    {
+        var editor = Show("text");
+        var height = editor.Toolbar.Bounds.Height;
+        var window = (Window)TopLevel.GetTopLevel(editor)!;
+
+        window.Width = 200;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(height, editor.Toolbar.Bounds.Height);
+        var all = ToolbarItems.Groups.SelectMany(group => group).ToList();
+        var overflowed = editor.OverflowedToolbarItems;
+        Assert.NotEmpty(overflowed);
+        Assert.Equal(all[^overflowed.Count..], overflowed);
+        Assert.True(editor.ToolbarMoreButton.Bounds.Width > 0);
+        Assert.True(editor.ToolbarMoreButton.Bounds.Right <= editor.Toolbar.Bounds.Width);
+        Assert.All(overflowed, item => Assert.Equal(0, editor.ToolbarButton(item).Bounds.Width));
+        Assert.All(all.Except(overflowed), item => Assert.True(editor.ToolbarButton(item).Bounds.Width > 0));
+
+        window.Width = 600;
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(editor.OverflowedToolbarItems);
+    });
+
+    [Fact(DisplayName = "The menu of the buttons that do not fit runs their commands, enabled as the buttons are")]
+    public Task MoreMenu_RunsCommands() => session.RunAsync(() =>
+    {
+        var editor = Show("text");
+        editor.TextEditor.Select(0, 4);
+
+        // So narrow that only the More button fits.
+        ((Window)TopLevel.GetTopLevel(editor)!).Width = 40;
+        Dispatcher.UIThread.RunJobs();
+
+        var menu = (MenuFlyout)editor.ToolbarMoreButton.Flyout!;
+        menu.ShowAt(editor.ToolbarMoreButton);
+        Dispatcher.UIThread.RunJobs();
+        var entries = menu.Items.Cast<MenuItem>().ToList();
+
+        Assert.Equal(ToolbarItems.Groups.Sum(group => group.Count), entries.Count);
+        var redo = entries[^1];
+        Assert.False(redo.IsEnabled);
+        var bold = entries.Single(entry => (string?)entry.Header == "Bold");
+        bold.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal("**text**", editor.Markdown);
+    });
+
+    [Fact(DisplayName = "The More button takes its label from ToolbarMoreLabel")]
+    public Task MoreButton_Label() => session.RunAsync(() =>
+    {
+        var editor = Show("text");
+
+        editor.ToolbarMoreLabel = "更多";
+
+        Assert.Equal("更多", AutomationProperties.GetName(editor.ToolbarMoreButton));
+        Assert.Equal("更多", ToolTip.GetTip(editor.ToolbarMoreButton));
     });
 }
