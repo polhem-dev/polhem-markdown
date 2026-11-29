@@ -101,6 +101,7 @@ public partial class MarkdownEditor : Control
             OnSelectionMovedForFind();
         };
         _editor.TextArea.AddHandler(KeyDownEvent, OnTextAreaKeyDown, RoutingStrategies.Tunnel);
+        AddEditCommandHandlers();
         AddHandler(KeyDownEvent, OnKeyDownForFind, RoutingStrategies.Tunnel);
         _editor.TemplateApplied += OnEditorTemplateApplied;
         _editor.TextArea.TextView.ScrollOffsetChanged += (_, _) => OnViewChanged();
