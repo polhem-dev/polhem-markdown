@@ -31,8 +31,11 @@ internal static class TextRanges
         var ordered = new List<MarkdownReplacement>();
         foreach (var replacement in replacements)
         {
-            ArgumentNullException.ThrowIfNull(replacement, nameof(replacements));
-            ArgumentNullException.ThrowIfNull(replacement.Text, nameof(replacements));
+            // NOTE: named after the caller's parameter, the collection, rather than the element being checked.
+            if (replacement?.Text is null)
+            {
+                throw new ArgumentNullException(nameof(replacements), "A replacement, or its text, is null.");
+            }
             Check(replacement.Start, replacement.Length, textLength);
             ordered.Add(replacement);
         }
