@@ -257,8 +257,13 @@ Editor.ReplaceAllMatches("color");                               // one step to 
 When the host's menu or key bindings take these keys, set `HandleFindShortcuts="False"` and call `OpenFind` and
 `OpenReplace` from them. `FindMatchBrush`, `FindCurrentMatchBrush` and `FindBarLabels` work as in the viewer.
 
+A host that builds its own Edit menu calls `Undo`, `Redo`, `Cut`, `Copy`, `PasteAsync` and `SelectAll` from it. The editor
+redoes on the platform's keys itself (Cmd+Shift+Z on macOS, Ctrl+Y or Ctrl+Shift+Z elsewhere), and a key with Cmd or
+Ctrl that nothing takes types nothing.
+
 The toolbar stays on one row: in an editor narrower than its buttons, those that do not fit go into a menu behind a
-"More" button at the end of the row (`ToolbarMoreLabel`). The toolbar's labels are English; give your own, or `null` to keep one. Set `ShowToolbar="False"` to lay out buttons of
+"More" button at the end of the row (`ToolbarMoreLabel`). The toolbar's labels are English; give your own, or `null` to
+keep one. Set `ShowToolbar="False"` to lay out buttons of
 your own instead:
 
 ```csharp
