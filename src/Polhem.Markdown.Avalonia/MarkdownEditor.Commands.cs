@@ -117,10 +117,11 @@ public partial class MarkdownEditor
         var target = toEnd ? _editor.Document.TextLength : 0;
         if (extend)
         {
-            // The anchor is the end of the selection the caret is not at, or the caret when nothing is selected.
-            var anchor = _editor.SelectionLength == 0
-                ? _editor.CaretOffset
-                : _editor.CaretOffset == _editor.SelectionStart ? _editor.SelectionStart + _editor.SelectionLength : _editor.SelectionStart;
+            // The anchor is the end of the selection the caret is not at. With nothing selected the selection starts at the
+            // caret and is empty, so the anchor is the caret.
+            var anchor = _editor.CaretOffset == _editor.SelectionStart
+                ? _editor.SelectionStart + _editor.SelectionLength
+                : _editor.SelectionStart;
             textArea.Selection = Selection.Create(textArea, anchor, target);
         }
         else
