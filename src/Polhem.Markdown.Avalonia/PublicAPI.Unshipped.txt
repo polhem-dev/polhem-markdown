@@ -9,6 +9,7 @@ Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrush.get -> Avalonia.Medi
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.PreviewReplace(int start, int length, string! text) -> Polhem.Markdown.Avalonia.MarkdownReplacementPreview!
 Polhem.Markdown.Avalonia.MarkdownEditor.SelectAll() -> void
+Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Accept() -> bool
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview.IsPending.get -> bool

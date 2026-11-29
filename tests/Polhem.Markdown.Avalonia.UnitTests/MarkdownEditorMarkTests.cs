@@ -51,6 +51,64 @@ public class MarkdownEditorMarkTests(HeadlessSession session)
         Assert.Equal([mark], editor.Marks);
     });
 
+    /// <summary>The colour the editor draws the character at <paramref name="offset"/> in.</summary>
+    private static Color? ForegroundAt(MarkdownEditor editor, int offset)
+    {
+        var textView = editor.TextEditor.TextArea.TextView;
+        textView.EnsureVisualLines();
+        var line = editor.TextEditor.Document.GetLineByOffset(offset);
+        var column = offset - line.Offset;
+        var element = textView.GetOrConstructVisualLine(line).Elements.First(element =>
+            column >= element.RelativeTextOffset && column < element.RelativeTextOffset + element.DocumentLength);
+        return (element.TextRunProperties.ForegroundBrush as ISolidColorBrush)?.Color;
+    }
+
+    [Fact(DisplayName = "A foreground mark draws its text in the mark's brush over the syntax colours, across spans")]
+    public Task Foreground_ColorsTextOverSyntax() => session.RunAsync(() =>
+    {
+        var (editor, _) = Show("# Title\n\nplain `code` text");
+        var syntax = ForegroundAt(editor, 2);
+
+        editor.AddMark(2, 18, MarkdownRangeMarkStyle.Foreground, s_red);
+
+        Assert.Equal(Colors.Red, ForegroundAt(editor, 2));
+        Assert.Equal(Colors.Red, ForegroundAt(editor, "# Title\n\nplain `c".Length));
+        Assert.Equal(Colors.Red, ForegroundAt(editor, "# Title\n\np".Length));
+        Assert.NotEqual(Colors.Red, ForegroundAt(editor, "# Title\n\nplain `code` t".Length));
+        Assert.NotEqual(Colors.Red, syntax);
+    });
+
+    [Fact(DisplayName = "Where foreground marks overlap the one added last wins, and removing it brings back the one under it")]
+    public Task Foreground_LastAddedWins() => session.RunAsync(() =>
+    {
+        var (editor, _) = Show("one two three");
+        var blue = new SolidColorBrush(Colors.Blue);
+        var syntax = ForegroundAt(editor, 5);
+
+        editor.AddMark(4, 9, MarkdownRangeMarkStyle.Foreground, blue);
+        var red = editor.AddMark(0, 7, MarkdownRangeMarkStyle.Foreground, s_red);
+        Assert.Equal(Colors.Red, ForegroundAt(editor, 5));
+        Assert.Equal(Colors.Blue, ForegroundAt(editor, 9));
+
+        editor.RemoveMark(red);
+        Assert.Equal(Colors.Blue, ForegroundAt(editor, 5));
+        editor.ClearMarks();
+        Assert.Equal(syntax, ForegroundAt(editor, 5));
+    });
+
+    [Fact(DisplayName = "A foreground mark moves with the edits, colouring the text it covers")]
+    public Task Foreground_MovesWithEdits() => session.RunAsync(() =>
+    {
+        var (editor, _) = Show("one two three");
+        var mark = editor.AddMark(4, 3, MarkdownRangeMarkStyle.Foreground, s_red);
+
+        Type(editor, 0, ">> ");
+
+        Assert.Equal("two", MarkedText(editor, mark));
+        Assert.Equal(Colors.Red, ForegroundAt(editor, mark.Start));
+        Assert.NotEqual(Colors.Red, ForegroundAt(editor, 0));
+    });
+
     [Fact(DisplayName = "Marks lists the marks in the order their ranges start")]
     public Task Marks_InDocumentOrder() => session.RunAsync(() =>
     {
