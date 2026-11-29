@@ -132,7 +132,7 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
   viewer's find bar over the source, and Ctrl+H (⌥⌘F) adds a row to replace the current match or every match, with
   options for case, whole words and regular expressions; a host opens them from its own menu or finds and replaces from
   code. It draws the host's own
-  marks over ranges (a background, an underline or a strikethrough) that move with the edits, and tells where a range
+  marks over ranges (a background, an underline, a strikethrough, or a color for the text itself) that move with the edits, and tells where a range
   is on the screen (`GetTextBounds`, `ViewChanged`), for a popup next to the selection. It shows a replacement as a diff
   before it is made (`PreviewReplace`): accepting it leaves one step to undo and rejecting it none, while the user's
   edits elsewhere keep their own.

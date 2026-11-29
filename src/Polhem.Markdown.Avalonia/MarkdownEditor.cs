@@ -85,6 +85,9 @@ public partial class MarkdownEditor : Control
 
         _colorizer = new SyntaxColorizer(this);
         _editor.TextArea.TextView.LineTransformers.Add(_colorizer);
+
+        // NOTE: after the syntax colours, so a mark's colour wins over them.
+        _editor.TextArea.TextView.LineTransformers.Add(new RangeMarkColorizer(_marks));
         _editor.TextArea.TextView.BackgroundRenderers.Add(new RangeMarkRenderer(_marks));
         _editor.TextArea.TextView.BackgroundRenderers.Add(new RangeMarkRenderer(_findHighlights));
         _editor.TextArea.TextView.BackgroundRenderers.Add(new RangeMarkRenderer(_previewMarks, PreviewBackgroundOpacity));

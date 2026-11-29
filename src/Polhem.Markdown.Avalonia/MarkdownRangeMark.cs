@@ -12,8 +12,12 @@ public sealed class MarkdownRangeMark
     private int _removedStart;
     private int _removedLength;
 
+    /// <summary>How many marks were made before any mark, so the one added last can win where marks colour the same text.</summary>
+    private static long s_count;
+
     internal MarkdownRangeMark(int start, int length, MarkdownRangeMarkStyle style, IBrush brush, object? owner)
     {
+        Sequence = Interlocked.Increment(ref s_count);
         Style = style;
         Brush = brush;
         Owner = owner;
@@ -42,6 +46,9 @@ public sealed class MarkdownRangeMark
     /// deleted or <see cref="MarkdownEditor.Markdown"/> was set.
     /// </summary>
     public bool IsRemoved { get; private set; }
+
+    /// <summary>Where the mark comes in the order marks were made.</summary>
+    internal long Sequence { get; }
 
     /// <summary>The segment that moves the range with the edits, for the editor.</summary>
     internal RangeMarkSegment Segment => _segment;
