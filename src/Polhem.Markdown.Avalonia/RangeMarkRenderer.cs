@@ -33,6 +33,11 @@ internal sealed class RangeMarkRenderer(TextSegmentCollection<RangeMarkSegment> 
         foreach (var segment in marks.FindOverlappingSegments(start, end - start))
         {
             var mark = segment.Mark;
+            if (mark.Style == MarkdownRangeMarkStyle.Foreground)
+            {
+                // Drawn with the text, by RangeMarkColorizer.
+                continue;
+            }
             if (mark.Style == MarkdownRangeMarkStyle.Background)
             {
                 var builder = new BackgroundGeometryBuilder { AlignToWholePixels = true, CornerRadius = 2 };
