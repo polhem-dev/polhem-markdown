@@ -57,6 +57,7 @@ internal sealed class SyntaxColorizer(MarkdownEditor editor) : DocumentColorizin
     {
         var lineStart = line.Offset;
         var lineEnd = line.EndOffset;
+        var codeFont = editor.MonospaceFontFamily;
         for (var index = FirstEndingAfter(lineStart); index < _spans.Count && _spans[index].Range.Start < lineEnd; index++)
         {
             var span = _spans[index];
@@ -70,17 +71,18 @@ internal sealed class SyntaxColorizer(MarkdownEditor editor) : DocumentColorizin
             var bold = span.Kind == MarkdownSyntaxKind.Heading || span.Style.HasFlag(MarkdownTextStyles.Bold);
             var italic = span.Style.HasFlag(MarkdownTextStyles.Italic);
             var struck = span.Style.HasFlag(MarkdownTextStyles.Strikethrough);
+            var font = codeFont is not null && IsCode(span.Kind) ? codeFont : null;
             ChangeLinePart(start, end, element =>
             {
                 if (brush is not null)
                 {
                     element.TextRunProperties.SetForegroundBrush(brush);
                 }
-                if (bold || italic)
+                if (bold || italic || font is not null)
                 {
                     var typeface = element.TextRunProperties.Typeface;
                     element.TextRunProperties.SetTypeface(new Typeface(
-                        typeface.FontFamily,
+                        font ?? typeface.FontFamily,
                         italic ? FontStyle.Italic : typeface.Style,
                         bold ? FontWeight.Bold : typeface.Weight,
                         typeface.Stretch));
@@ -92,6 +94,11 @@ internal sealed class SyntaxColorizer(MarkdownEditor editor) : DocumentColorizin
             });
         }
     }
+
+    /// <summary>Whether a span of <paramref name="kind"/> is code: inline code, or the code of a block and its tokens.</summary>
+    private static bool IsCode(MarkdownSyntaxKind kind) => kind is MarkdownSyntaxKind.Code or MarkdownSyntaxKind.CodeBlock
+        or MarkdownSyntaxKind.CodeKeyword or MarkdownSyntaxKind.CodeString or MarkdownSyntaxKind.CodeComment
+        or MarkdownSyntaxKind.CodeConstant or MarkdownSyntaxKind.CodeTag or MarkdownSyntaxKind.CodeProperty;
 
     /// <summary>The index of the first span that ends after <paramref name="offset"/>.</summary>
     private int FirstEndingAfter(int offset)
