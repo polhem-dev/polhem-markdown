@@ -80,6 +80,7 @@ public partial class MarkdownEditor : Control
         // NOTE: AvaloniaEdit opens URLs in the text on Ctrl+click, outside the scheme check of MarkdownOptions.
         _editor.Options.EnableHyperlinks = false;
         _editor.Options.EnableEmailHyperlinks = false;
+        AddLineNumbersGap();
         _previewSections = new PreviewReadOnlySections(this);
         ApplyPreviewReadOnlySections();
 
@@ -226,6 +227,7 @@ public partial class MarkdownEditor : Control
             _editor.TextArea.TextView.Redraw();
         }
         OnPreviewPropertyChanged(change);
+        OnGutterPropertyChanged(change);
     }
 
     /// <inheritdoc/>
