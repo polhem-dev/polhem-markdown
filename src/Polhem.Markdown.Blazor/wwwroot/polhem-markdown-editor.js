@@ -1,9 +1,10 @@
 // The browser side of Polhem.Markdown.Blazor's MarkdownEditor, which loads it. A native textarea takes the input; its
 // text is transparent, and this module draws the same text with colors on the layer behind it, from the spans the
 // component's scan found. The textarea belongs to the user: the module reads each edit from it and sends the change to
-// the component, and only writes to it for a command (a format, continuing a list, indenting), an undo, a redo, or a
-// text the host sets. It also handles the toolbar the component renders above the text: its clicks and keys, and the
-// state of its undo and redo buttons, whose history the module keeps.
+// the component, and only writes to it for a command (a format, continuing a list, indenting), an undo, a redo, a change
+// or a preview the host makes, or a text the host sets. It also handles the toolbar the component renders above the
+// text: its clicks and keys, and the state of its undo and redo buttons, whose history the module keeps. The host's range
+// marks and a pending preview are drawn on the layer with the colors, and move with the edits.
 
 const editors = new WeakMap();
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -28,7 +29,7 @@ const shortcuts = { b: "Bold", i: "Italic", k: "Link", e: "InlineCode" };
 // The start of a line that is a list item, up to the caret: a bullet or a number, then a space.
 const listItem = /^\s*(?:[-*+]|\d+[.)])\s/;
 
-export function init(root, component, text, kindClasses, reportScroll = false) {
+export function init(root, component, text, kindClasses, reportScroll = false, reportView = false) {
   const textarea = root.querySelector("textarea"), layer = root.querySelector("pre");
   const editor = {
     root, textarea, layer, component, kindClasses,
@@ -36,11 +37,16 @@ export function init(root, component, text, kindClasses, reportScroll = false) {
     composing: false, compositionStart: null, selectionBefore: [0, 0], undo: [], redo: [],
     busy: false, replaying: false, queue: [], generation: 0,
     reportScroll, frame: 0, firstVisible: -1,
+    reportView, viewFrame: 0, selectionFrame: 0, reportedSelection: [0, 0],
+    marks: [], preview: null, reportedPreview: null,
   };
   const on = (type, handler) => textarea.addEventListener(type, handler);
   on("input", e => onInput(editor, e));
   on("beforeinput", e => onBeforeInput(editor, e));
   on("keydown", e => onKeyDown(editor, e));
+  // NOTE: not every browser fires `selectionchange` on a textarea, so the keys and the mouse that move the caret are
+  // watched as well. The report waits for the next frame, so a burst of these is one report.
+  for (const type of ["selectionchange", "select", "keyup", "mouseup", "focus"]) on(type, () => scheduleSelectionReport(editor));
   on("compositionstart", () => {
     editor.composing = true;
     editor.compositionStart = { text: editor.local, selection: selection(textarea) };
@@ -56,12 +62,14 @@ export function init(root, component, text, kindClasses, reportScroll = false) {
     layer.scrollTop = textarea.scrollTop;
     layer.style.setProperty("--pmd-scroll-left", -textarea.scrollLeft + "px");
     scheduleReport(editor);
+    scheduleViewReport(editor);
   });
   // The layer covers the editor but for the textarea's scroll bars. NOTE: the sizes are left to the browser, as the
   // gutter's width has a fraction a size in whole pixels would round off, and lines would then wrap apart.
   editor.resize = new ResizeObserver(() => {
     layer.style.width = "calc(100% - " + (textarea.offsetWidth - textarea.clientWidth) + "px)";
     layer.style.height = "calc(100% - " + (textarea.offsetHeight - textarea.clientHeight) + "px)";
+    scheduleViewReport(editor);
   });
   editor.resize.observe(textarea);
 
@@ -93,6 +101,7 @@ export function init(root, component, text, kindClasses, reportScroll = false) {
   render(editor);
   root.classList.add("pmd-editor-ready");
   scheduleReport(editor);
+  scheduleSelectionReport(editor);
 }
 
 export function dispose(root) {
@@ -152,8 +161,124 @@ export function setText(root, text) {
   editor.spans = [];
   editor.undo.length = 0;
   editor.redo.length = 0;
+  editor.marks = [];
+  if (editor.preview) endPreview(editor);
   render(editor);
   updateHistoryButtons(editor);
+  scheduleSelectionReport(editor);
+}
+
+// Selects from `start` to `end` and scrolls the selection into view, without taking the focus.
+export function select(root, start, end) {
+  const editor = editors.get(root);
+  if (!editor) return;
+  const length = editor.local.length;
+  start = Math.min(Math.max(start, 0), length);
+  end = Math.min(Math.max(end, start), length);
+  editor.textarea.setSelectionRange(start, end);
+  editor.reportedSelection = [start, end];
+  reveal(editor, end);
+}
+
+// Makes `changes`, each [start, end, text] in the text as it was after edit `version`, ordered and apart, as one step to
+// undo. They are moved past the edits made since; if one of those changed a range, nothing is made and the answer is
+// null. Otherwise the answer is the selection after the changes, as the change methods below answer.
+export function replace(root, version, changes) {
+  const editor = editors.get(root);
+  if (!editor) return null;
+  return whenIdle(editor, () => {
+    const mapped = mapChanges(editor, version, changes);
+    if (!mapped) return null;
+    applyChanges(editor, mapped, "command");
+    return answer(editor);
+  });
+}
+
+// Adds the mark `id` from `start` to `end` in the text as it was after edit `version`. `style` is a value of
+// MarkdownRangeMarkStyle, and `color` a CSS color the component has checked.
+export function addMark(root, id, version, start, end, style, color) {
+  const editor = editors.get(root);
+  if (!editor) return;
+  const mark = { id, start, end, style, color };
+  for (const edit of editsSince(editor, version)) moveRange(mark, edit);
+  if (mark.end > mark.start) {
+    editor.marks.push(mark);
+    editor.marks.sort((a, b) => a.start - b.start || a.id - b.id);
+    render(editor);
+  }
+}
+
+// Removes the marks whose ids are given, or every mark when none is.
+export function removeMarks(root, ids = null) {
+  const editor = editors.get(root);
+  if (!editor) return;
+  const removed = ids && new Set(ids);
+  editor.marks = removed ? editor.marks.filter(mark => !removed.has(mark.id)) : [];
+  render(editor);
+}
+
+// Shows the replacement of `start` to `end`, in the text as it was after edit `version`, with `text`: the text is
+// inserted after the range, which is struck through, until the preview is accepted or rejected. The answer is null when
+// an edit made since changed the range.
+export function previewReplace(root, id, version, start, end, text) {
+  const editor = editors.get(root);
+  if (!editor) return null;
+  return whenIdle(editor, () => {
+    if (editor.preview?.applied) return null;
+    const mapped = mapChanges(editor, version, [[start, end, ""]]);
+    if (!mapped) return null;
+    const [[from, to]] = mapped;
+    // An undone preview, which a redo could bring back, ends: the insertion clears what there is to redo.
+    if (editor.preview) endPreview(editor);
+    const step = applyChanges(editor, [[to, to, text]], "preview");
+    const span = { os: from, ps: to, pl: text.length };
+    const preview = { id, text, span, initial: { ...span }, applied: true, ended: false };
+    step.preview = preview;
+    editor.preview = preview;
+    render(editor);
+    reportPreview(editor);
+    return answer(editor);
+  });
+}
+
+// Accepts or rejects the preview `id`. The edits made since it started stay in the undo history, rewritten for the text
+// without the proposed text; accepting adds the replacement as one step after them, and rejecting adds nothing.
+export function resolvePreview(root, id, accept) {
+  const editor = editors.get(root);
+  if (!editor) return null;
+  return whenIdle(editor, () => {
+    const preview = editor.preview;
+    if (!preview || preview.id !== id || !preview.applied) return null;
+    resolve(editor, preview, accept);
+    return answer(editor);
+  });
+}
+
+// Where `start` to `end` is on the screen, as [left, top, width, height] from the editor's top left corner, or null when
+// none of it is in view. Of a range partly in view, the box covers the part in view.
+export function textBounds(root, start, end) {
+  const editor = editors.get(root);
+  if (!editor) return null;
+  const rects = rangeRects(editor, start, end);
+  const view = editor.textarea.getBoundingClientRect(), padding = paddingTop(editor);
+  const top = view.top, bottom = view.top + editor.textarea.clientHeight;
+  let box = null;
+  for (const rect of rects) {
+    if (rect.top + rect.height < top + padding / 2 || rect.top > bottom) continue;
+    box = box
+      ? { left: Math.min(box.left, rect.left), top: Math.min(box.top, rect.top),
+        right: Math.max(box.right, rect.left + rect.width), bottom: Math.max(box.bottom, rect.top + rect.height) }
+      : { left: rect.left, top: rect.top, right: rect.left + rect.width, bottom: rect.top + rect.height };
+  }
+  if (!box) return null;
+  const origin = editor.root.getBoundingClientRect();
+  return [box.left - origin.left, box.top - origin.top, box.right - box.left, box.bottom - box.top];
+}
+
+// Whether the module tells the component when the text may have moved on the screen.
+export function watchView(root, report) {
+  const editor = editors.get(root);
+  if (editor) editor.reportView = report;
 }
 
 export function undo(root) {
@@ -299,6 +424,274 @@ function scheduleReport(editor) {
   });
 }
 
+// Tells the component where the selection is, once a frame at most, when it moved since the last report.
+function scheduleSelectionReport(editor) {
+  if (editor.selectionFrame) return;
+  editor.selectionFrame = requestAnimationFrame(() => {
+    editor.selectionFrame = 0;
+    if (!editors.has(editor.root)) return;
+    const [start, end] = selection(editor.textarea), reported = editor.reportedSelection;
+    if (start === reported[0] && end === reported[1]) return;
+    editor.reportedSelection = [start, end];
+    editor.component.invokeMethodAsync("SelectionChanged", start, end).catch(() => { /* The component is gone. */ });
+  });
+}
+
+// Tells the component, once a frame at most, that the text may have moved on the screen, while it asks to hear.
+function scheduleViewReport(editor) {
+  if (!editor.reportView || editor.viewFrame) return;
+  editor.viewFrame = requestAnimationFrame(() => {
+    editor.viewFrame = 0;
+    if (!editors.has(editor.root) || !editor.reportView) return;
+    editor.component.invokeMethodAsync("ViewChanged").catch(() => { /* The component is gone. */ });
+  });
+}
+
+// Scrolls the line holding `offset` into view, if it is not.
+function reveal(editor, offset) {
+  const line = editor.layer.children[count(editor.local, "\n", offset)];
+  if (!line) return;
+  const textarea = editor.textarea, padding = paddingTop(editor), { top, height } = lineBox(editor, line);
+  if (top < textarea.scrollTop + padding) textarea.scrollTop = top - padding;
+  else if (top + height > textarea.scrollTop + textarea.clientHeight - padding) {
+    textarea.scrollTop = top + height - textarea.clientHeight + padding;
+  }
+}
+
+// The selection, as the answer to a change the component asked for, which tells it of the selection itself.
+function answer(editor) {
+  editor.reportedSelection = selection(editor.textarea);
+  return editor.reportedSelection;
+}
+
+// Runs `run` now, or once a command waiting for its answer is done, as what the user types meanwhile is.
+function whenIdle(editor, run) {
+  if (!editor.busy) return run();
+  return new Promise(done => editor.queue.push({ run, done }));
+}
+
+// The edits made after edit `version`, which the component has not heard of when it asks for something in its text.
+function editsSince(editor, version) {
+  // NOTE: `pending` holds every edit past the last scan, and the component's version is at least the scan's.
+  return editor.pending.filter(edit => edit.version > version);
+}
+
+// Moves `changes` in the text after edit `version` past the edits made since, or null when one of those changed a range.
+// A range that ends where an edit starts comes before it, and one that starts where an edit ends comes after it.
+function mapChanges(editor, version, changes) {
+  const edits = editsSince(editor, version), mapped = [];
+  for (const [start, end, text] of changes) {
+    let from = start, to = end;
+    for (const edit of edits) {
+      const editEnd = edit.start + edit.removed, delta = edit.text.length - edit.removed;
+      if (to <= edit.start) continue;
+      if (from >= editEnd) { from += delta; to += delta; continue; }
+      return null;
+    }
+    mapped.push([from, to, text]);
+  }
+  return mapped;
+}
+
+// Moves a range { start, end } with an edit as AvaloniaEdit moves the segments of the Avalonia editor's marks, so marks
+// behave the same in both editors. Text inserted inside the range is part of it, and text inserted where it starts or
+// ends is not; a replacement that begins in the range and runs past it cuts the range there. The C# side moves its marks
+// by the same rule, in MarkdownRangeMark.Move; both must agree.
+function moveRange(range, edit) {
+  const at = edit.start, removed = edit.removed, inserted = edit.text.length, delta = inserted - removed;
+  if (removed === 0) {
+    if (range.start < at && at < range.end) range.end += inserted;
+    else if (range.start >= at) { range.start += inserted; range.end += inserted; }
+    return;
+  }
+  if (range.end < at) return;
+  if (range.start > at + removed) {
+    range.start += delta;
+    range.end += delta;
+  } else if (range.start <= at) {
+    range.end = range.end >= at + removed ? range.end + delta : at;
+  } else {
+    const rest = Math.max(0, range.end - (at + removed));
+    range.start = at + inserted;
+    range.end = range.start + rest;
+  }
+}
+
+// Where `point` lands after an edit, for the caret: text inserted at it goes before it, and a point inside the removed
+// text goes after the text that replaces it.
+function follow(point, edit) {
+  const at = edit.start, removed = edit.removed.length, inserted = edit.inserted.length;
+  if (point < at || (point === at && removed > 0)) return point;
+  return point <= at + removed ? at + inserted : point + inserted - removed;
+}
+
+// Makes `changes`, each [start, end, text] in the text as it is, ordered and apart, as one step to undo of `kind`. The
+// selection follows them as it does typing, and the component hears of them as one change.
+function applyChanges(editor, changes, kind) {
+  const textarea = editor.textarea, before = selection(textarea);
+  let [start, end] = before;
+  const edits = [];
+  for (let index = changes.length - 1; index >= 0; index--) {
+    const [from, to, text] = changes[index];
+    const edit = { start: from, removed: editor.local.slice(from, to), inserted: text };
+    textarea.setRangeText(text, from, to, "preserve");
+    commit(editor, edit);
+    start = follow(start, edit);
+    end = follow(end, edit);
+    edits.push(edit);
+  }
+  send(editor);
+  textarea.setSelectionRange(start, end);
+  return record(editor, edits, kind, before, [start, end]);
+}
+
+// Where a pending preview is: the original range from `os` to `ps`, followed by the proposed text from `ps`, `pl` long.
+// These follow PreviewSpan.cs of the Avalonia editor.
+
+// Whether removing `removed` characters at `offset` would change the proposed text. Text inserted where it starts or ends
+// is outside it.
+function touchesProposed(span, offset, removed) {
+  return span.pl > 0 && offset + removed > span.ps && offset < span.ps + span.pl;
+}
+
+// Follows an edit that leaves the proposed text alone, and answers where it is in the text without the proposed text.
+function followSpan(span, offset, removed, inserted) {
+  const mapped = span.pl > 0 && offset >= span.ps + span.pl ? offset - span.pl : offset;
+  const start = movePoint(span.os, offset, removed, inserted);
+  span.ps = movePoint(span.ps, offset, removed, inserted);
+  span.os = Math.min(start, span.ps);
+  return mapped;
+}
+
+function movePoint(point, offset, removed, inserted) {
+  if (point < offset || (point === offset && removed > 0)) return point;
+  return point <= offset + removed ? offset + inserted : point + inserted - removed;
+}
+
+// Where `offset` lands once the proposed text of `span` is gone.
+function withoutProposed(offset, span) {
+  if (offset <= span.ps) return offset;
+  return offset < span.ps + span.pl ? span.ps : offset - span.pl;
+}
+
+// Whether the input `e` is about to change the proposed text of the pending preview, which the user may not edit.
+function changesProposed(editor, e) {
+  const preview = editor.preview;
+  if (!preview?.applied || !preview.span.pl) return false;
+  const { ps, pl } = preview.span, pe = ps + pl, [start, end] = selection(editor.textarea);
+  if (start < end) return start < pe && end > ps;
+  if (e.inputType.endsWith("Backward")) return start > ps && start <= pe;
+  if (e.inputType.endsWith("Forward")) return start >= ps && start < pe;
+  return start > ps && start < pe;
+}
+
+// Follows an edit with the pending preview. An edit from code that changes the proposed text ends the preview and leaves
+// the text as it is; an undo or a redo only replays an edit the preview already followed.
+function followPreview(editor, edit, replaying) {
+  const preview = editor.preview;
+  if (!preview?.applied) return;
+  if (!replaying && touchesProposed(preview.span, edit.start, edit.removed)) {
+    endPreview(editor);
+    return;
+  }
+  followSpan(preview.span, edit.start, edit.removed, edit.text.length);
+  reportPreview(editor);
+}
+
+function endPreview(editor) {
+  const preview = editor.preview;
+  if (!preview) return;
+  preview.ended = true;
+  editor.preview = null;
+  reportPreview(editor, preview);
+}
+
+// Tells the component where the preview is and whether it is pending (0), undone (1) or over (2), when that changed.
+function reportPreview(editor, preview = editor.preview) {
+  if (!preview) return;
+  const state = preview.ended ? 2 : preview.applied ? 0 : 1, { os, ps, pl } = preview.span;
+  const report = [preview.id, state, os, ps - os, pl], last = editor.reportedPreview;
+  if (last && report.every((value, index) => value === last[index])) return;
+  editor.reportedPreview = report;
+  editor.component.invokeMethodAsync("PreviewChanged", ...report).catch(() => { /* The component is gone. */ });
+}
+
+// Removes the proposed text of `preview`, and on accepting replaces the original range with it as one step to undo. The
+// steps since the preview started are rewritten for the text without the proposed text, and the preview's own step goes.
+function resolve(editor, preview, accept) {
+  const textarea = editor.textarea, undo = editor.undo, index = undo.findIndex(step => step.preview === preview);
+  // NOTE: a step dropped off the start of a long history leaves only steps made since the preview started.
+  const span = { ...preview.initial };
+  for (const step of undo.slice(index + 1)) {
+    step.selectionBefore = step.selectionBefore.map(offset => withoutProposed(offset, span));
+    for (const edit of step.edits) edit.start = followSpan(span, edit.start, edit.removed.length, edit.inserted.length);
+    step.selectionAfter = step.selectionAfter.map(offset => withoutProposed(offset, span));
+  }
+  if (index >= 0) undo.splice(index, 1);
+  editor.redo.length = 0;
+
+  const { os, ps, pl } = preview.span, pe = ps + pl;
+  const before = selection(textarea).map(offset => withoutProposed(offset, preview.span));
+  let [start, end] = before;
+  preview.applied = false;
+  endPreview(editor);
+  if (accept) {
+    const original = editor.local.slice(os, ps), length = preview.text.length;
+    const edit = { start: os, removed: editor.local.slice(os, pe), inserted: preview.text };
+    textarea.setRangeText(preview.text, os, pe, "preserve");
+    commit(editor, edit, true);
+    const after = offset => offset <= os ? offset : offset >= ps ? offset + length - original.length : os + length;
+    [start, end] = [after(start), after(end)];
+    textarea.setSelectionRange(start, end);
+    record(editor, [{ start: os, removed: original, inserted: preview.text }], "command", before, [start, end]);
+  } else {
+    textarea.setRangeText("", ps, pe, "preserve");
+    commit(editor, { start: ps, removed: editor.local.slice(ps, pe), inserted: "" }, true);
+    textarea.setSelectionRange(start, end);
+  }
+  send(editor);
+  render(editor);
+  updateHistoryButtons(editor);
+  scheduleSelectionReport(editor);
+}
+
+// The boxes on the screen of the text from `start` to `end`, from the layer, which holds the same text as the textarea.
+function rangeRects(editor, start, end) {
+  const text = editor.local;
+  start = Math.min(Math.max(start, 0), text.length);
+  end = Math.min(Math.max(end, start), text.length);
+  const from = position(editor, start), to = position(editor, end);
+  if (!from || !to) return [];
+  const range = document.createRange();
+  range.setStart(from[0], from[1]);
+  range.setEnd(to[0], to[1]);
+  if (start === end) {
+    const box = range.getBoundingClientRect();
+    return [{ left: box.left, top: box.top, width: 0, height: box.height }];
+  }
+  return [...range.getClientRects()].filter(box => box.width > 0 || box.height > 0);
+}
+
+// The text node and the offset in it of `offset` in the text, in the layer's line that holds it.
+function position(editor, offset) {
+  const text = editor.local, line = editor.layer.children[count(text, "\n", offset)];
+  if (!line) return null;
+  let rest = offset - (text.lastIndexOf("\n", offset - 1) + 1);
+  const walk = node => {
+    for (const child of node.childNodes) {
+      if (child.nodeType === 3) {
+        if (rest <= child.data.length) return [child, rest];
+        rest -= child.data.length;
+      } else {
+        const found = walk(child);
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+  return walk(line);
+}
+
 function selection(textarea) {
   return [textarea.selectionStart, textarea.selectionEnd];
 }
@@ -319,10 +712,11 @@ function onInput(editor, e) {
     const edit = difference(editor.local, now);
     commit(editor, edit);
     if (!editor.composing && e?.type === "input") {
-      record(editor, edit, typing[e.inputType] ? "typing" : "other", editor.selectionBefore, selection(editor.textarea));
+      record(editor, [edit], typing[e.inputType] ? "typing" : "other", editor.selectionBefore, selection(editor.textarea));
     }
   }
   if (!editor.composing) send(editor);
+  scheduleSelectionReport(editor);
 }
 
 // What an input method composed is one step, from the text before it started to the text it left.
@@ -330,24 +724,34 @@ function endComposition(editor) {
   const start = editor.compositionStart;
   editor.compositionStart = null;
   if (start && start.text !== editor.local) {
-    record(editor, difference(start.text, editor.local), "composition", start.selection, selection(editor.textarea));
+    record(editor, [difference(start.text, editor.local)], "composition", start.selection, selection(editor.textarea));
   }
 }
 
-// Takes an edit already made in the textarea into the module's copy and its colors, and queues it for the component.
-function commit(editor, edit) {
+// Takes an edit already made in the textarea into the module's copy, its colors, its marks and the pending preview, and
+// queues it for the component. `replaying` is set for an undo or a redo.
+function commit(editor, edit, replaying = false) {
   editor.local = editor.textarea.value;
   const sent = { version: ++editor.version, start: edit.start, removed: edit.removed.length, text: edit.inserted };
   editor.pending.push(sent);
   editor.unsent.push(sent);
   shift(editor.spans, sent);
+  if (editor.marks.length) {
+    for (const mark of editor.marks) moveRange(mark, sent);
+    editor.marks = editor.marks.filter(mark => mark.end > mark.start);
+  }
+  followPreview(editor, sent, replaying);
   render(editor);
+  scheduleViewReport(editor);
 }
 
+// Sends the edits not sent yet. The component tells the host of the last of them only, so edits made together, such as
+// the changes of one replacement or of one undo, reach the host as one change.
 function send(editor) {
-  for (const edit of editor.unsent) {
+  const last = editor.unsent.length - 1;
+  for (const [index, edit] of editor.unsent.entries()) {
     for (let at = 0; at === 0 || at < edit.text.length; at += part) {
-      const text = edit.text.slice(at, at + part), more = at + part < edit.text.length;
+      const text = edit.text.slice(at, at + part), more = at + part < edit.text.length || index < last;
       editor.component.invokeMethodAsync("ApplyEdit", edit.version, edit.start + at, at === 0 ? edit.removed : 0, text, more)
         .catch(() => { /* The component is gone, or refused the edit; the next scan, if any, puts the colors right. */ });
     }
@@ -381,20 +785,26 @@ function apply(editor, start, end, text, kind = null, selection = null) {
   commit(editor, edit);
   send(editor);
   if (selection) textarea.setSelectionRange(selection[0], selection[1]);
-  if (kind) record(editor, edit, kind, before, [textarea.selectionStart, textarea.selectionEnd]);
+  if (kind) record(editor, [edit], kind, before, [textarea.selectionStart, textarea.selectionEnd]);
+  scheduleSelectionReport(editor);
 }
 
-function record(editor, edit, kind, selectionBefore, selectionAfter) {
+// Records `edits`, made in that order, as a step to undo, or adds them to the last step when they continue its typing.
+// Answers the step.
+function record(editor, edits, kind, selectionBefore, selectionAfter) {
+  // A preview that was undone could come back with a redo, which a new step rules out.
+  if (editor.preview && !editor.preview.applied) endPreview(editor);
   editor.redo.length = 0;
-  const last = editor.undo[editor.undo.length - 1], time = Date.now();
-  if (kind === "typing" && last?.kind === "typing" && time - last.time < joinWithin && !edit.inserted.includes("\n")) {
-    const previous = last.edit;
+  const last = editor.undo[editor.undo.length - 1], time = Date.now(), edit = edits[0];
+  if (kind === "typing" && last?.kind === "typing" && time - last.time < joinWithin && edits.length === 1
+    && last.edits.length === 1 && !edit.inserted.includes("\n")) {
+    const previous = last.edits[0];
     if (!edit.removed && !previous.removed && edit.start === previous.start + previous.inserted.length) {
       previous.inserted += edit.inserted;
       last.selectionAfter = selectionAfter;
       last.time = time;
       updateHistoryButtons(editor);
-      return;
+      return last;
     }
     if (!edit.inserted && !previous.inserted && edit.start + edit.removed.length === previous.start) {
       previous.start = edit.start;
@@ -402,12 +812,14 @@ function record(editor, edit, kind, selectionBefore, selectionAfter) {
       last.selectionAfter = selectionAfter;
       last.time = time;
       updateHistoryButtons(editor);
-      return;
+      return last;
     }
   }
-  editor.undo.push({ kind, edit, selectionBefore, selectionAfter, time });
+  const step = { kind, edits, selectionBefore, selectionAfter, time };
+  editor.undo.push(step);
   if (editor.undo.length > historyLimit) editor.undo.shift();
   updateHistoryButtons(editor);
+  return step;
 }
 
 function history(editor, which) {
@@ -419,19 +831,35 @@ function history(editor, which) {
   }
   const step = (which === "undo" ? editor.undo : editor.redo).pop();
   if (!step) return false;
-  const edit = step.edit;
+  const preview = step.preview;
   if (which === "undo") {
-    apply(editor, edit.start, edit.start + edit.inserted.length, edit.removed);
+    // The preview stops being pending before its text goes, so it does not take the removal for a change to that text.
+    if (preview && !preview.ended) preview.applied = false;
+    for (const edit of [...step.edits].reverse()) replay(editor, edit.start, edit.start + edit.inserted.length, edit.removed);
     textarea.setSelectionRange(step.selectionBefore[0], step.selectionBefore[1]);
     editor.redo.push(step);
   } else {
-    apply(editor, edit.start, edit.start + edit.removed.length, edit.inserted);
+    for (const edit of step.edits) replay(editor, edit.start, edit.start + edit.removed.length, edit.inserted);
     textarea.setSelectionRange(step.selectionAfter[0], step.selectionAfter[1]);
     step.time = 0;
     editor.undo.push(step);
+    if (preview && !preview.ended) {
+      preview.applied = true;
+      preview.span = { ...preview.initial };
+      render(editor);
+    }
   }
+  send(editor);
+  if (preview) reportPreview(editor, preview);
   updateHistoryButtons(editor);
+  scheduleSelectionReport(editor);
   return true;
+}
+
+// Makes an edit of an undo or a redo, which the step already holds.
+function replay(editor, start, end, text) {
+  editor.textarea.setRangeText(text, start, end, "end");
+  commit(editor, { start, removed: editor.local.slice(start, end), inserted: text }, true);
 }
 
 function onBeforeInput(editor, e) {
@@ -441,6 +869,11 @@ function onBeforeInput(editor, e) {
       e.preventDefault();
       history(editor, e.inputType === "historyUndo" ? "undo" : "redo");
     }
+    return;
+  }
+  if (e.cancelable && changesProposed(editor, e)) {
+    // The proposed text of a pending preview is the host's, until it is accepted.
+    e.preventDefault();
     return;
   }
   if (editor.busy && !editor.replaying && e.cancelable && !e.isComposing && replayable[e.inputType]) {
@@ -524,7 +957,7 @@ function run(editor, command, argument, fallback) {
           apply(editor, textarea.selectionStart, textarea.selectionEnd, fallback, "other");
         }
       }
-      replay(editor);
+      replayQueue(editor);
     } finally {
       editor.replaying = false;
     }
@@ -532,10 +965,11 @@ function run(editor, command, argument, fallback) {
   editor.component.invokeMethodAsync("Command", command, version, start, length, argument).then(done, () => done(null));
 }
 
-function replay(editor) {
+function replayQueue(editor) {
   while (editor.queue.length && !editor.busy) {
     const item = editor.queue.shift(), { selectionStart: start, selectionEnd: end } = editor.textarea;
-    if (item.history) history(editor, item.history);
+    if (item.run) item.done(item.run());
+    else if (item.history) history(editor, item.history);
     else if (item.command || item.key) act(editor, item);
     else if (item.input === "deleteContentBackward") {
       if (start < end) apply(editor, start, end, "", "typing");
@@ -553,15 +987,38 @@ function replay(editor) {
 const escapes = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 const escape = text => text.replace(/[&<>]/g, c => escapes[c]);
 
-// The markup of each line, from the text and the spans. A span that crosses lines is cut at each line break.
+// The markup of each line, from the text, the spans and the marks. A span or a mark that crosses lines is cut at each line
+// break, and a span is cut where a mark starts or ends.
 function lineMarkup(editor) {
-  const text = editor.local, spans = editor.spans, classes = editor.kindClasses, lines = [];
-  let line = "", position = 0, index = 0;
+  const text = editor.local, spans = editor.spans, classes = editor.kindClasses, lines = [], bands = markBands(editor);
+  let line = "", position = 0, index = 0, band = 0;
+  // The markup of `from` to `to`, on one line: in a span of `names` unless it is null, and in the marks over it.
+  const piece = (from, to, names) => {
+    while (band < bands.length && bands[band].end <= from) band++;
+    let markup = "";
+    for (let at = from, next = band; at < to;) {
+      const mark = bands[next];
+      if (!mark || mark.start >= to) {
+        markup += wrap(text.slice(at, to), names, null);
+        break;
+      }
+      if (mark.start > at) {
+        markup += wrap(text.slice(at, mark.start), names, null);
+        at = mark.start;
+        continue;
+      }
+      const end = Math.min(mark.end, to);
+      markup += wrap(text.slice(at, end), names, mark.style);
+      at = end;
+      if (end === mark.end) next++;
+    }
+    return markup;
+  };
   const plain = (from, to) => {
     for (let at = from; at < to;) {
       const lineEnd = text.indexOf("\n", at);
-      if (lineEnd < 0 || lineEnd >= to) { line += escape(text.slice(at, to)); return; }
-      lines.push(line + escape(text.slice(at, lineEnd)));
+      if (lineEnd < 0 || lineEnd >= to) { line += piece(at, to, null); return; }
+      lines.push(line + piece(at, lineEnd, null));
       line = "";
       at = lineEnd + 1;
     }
@@ -571,10 +1028,10 @@ function lineMarkup(editor) {
     if (style & 1) names.push("pmd-sx-bold");
     if (style & 2) names.push("pmd-sx-italic");
     if (style & 4) names.push("pmd-sx-strike");
-    const open = '<span class="' + names.join(" ").trim() + '">';
+    const className = names.join(" ").trim();
     for (let at = from; at < to;) {
       const lineEnd = text.indexOf("\n", at), end = lineEnd < 0 || lineEnd >= to ? to : lineEnd;
-      if (end > at) line += open + escape(text.slice(at, end)) + "</span>";
+      if (end > at) line += piece(at, end, className);
       if (end === to) return;
       lines.push(line);
       line = "";
@@ -594,6 +1051,48 @@ function lineMarkup(editor) {
   lines.push(line);
   return lines;
 }
+
+function wrap(text, names, style) {
+  if (names === null && !style) return escape(text);
+  return "<span" + (names === null ? "" : ' class="' + names + '"') + (style ? ' style="' + style + '"' : "") + ">"
+    + escape(text) + "</span>";
+}
+
+// How each style of MarkdownRangeMarkStyle draws: as a background image, so marks that overlap draw one over another.
+const markLayers = [
+  color => "linear-gradient(" + color + "," + color + ")",
+  color => "linear-gradient(" + color + "," + color + ") 0 100%/100% max(1px,.08em) no-repeat",
+  color => "linear-gradient(" + color + "," + color + ") 0 55%/100% max(1px,.08em) no-repeat",
+];
+
+// The colors of a pending preview, which a host sets with these CSS variables. The backgrounds are translucent, so the
+// text stays readable over any color, as in the Avalonia editor.
+const removedColor = "var(--pmd-preview-removed,#e5484d)", addedColor = "var(--pmd-preview-added,#22a35a)";
+const translucent = color => "color-mix(in srgb," + color + " 25%,transparent)";
+
+// The marks as runs of the text that are apart, each with the style of all the marks over it: those added later, and
+// the preview's, drawn over the others.
+function markBands(editor) {
+  const marks = editor.marks.map(mark => ({ start: mark.start, end: mark.end, layer: markLayers[mark.style](mark.color) }));
+  const preview = editor.preview;
+  if (preview?.applied) {
+    const { os, ps, pl } = preview.span;
+    if (ps > os) {
+      marks.push({ start: os, end: ps, layer: markLayers[2](removedColor) + "," + markLayers[0](translucent(removedColor)) });
+    }
+    if (pl) marks.push({ start: ps, end: ps + pl, layer: markLayers[0](translucent(addedColor)) });
+  }
+  if (!marks.length) return [];
+  const points = [...new Set(marks.flatMap(mark => [mark.start, mark.end]))].sort((a, b) => a - b), bands = [];
+  for (let index = 0; index + 1 < points.length; index++) {
+    const start = points[index], end = points[index + 1];
+    const layers = marks.filter(mark => mark.start <= start && mark.end >= end).map(mark => mark.layer);
+    if (layers.length) bands.push({ start, end, style: escapeAttribute("background:" + layers.reverse().join(",")) });
+  }
+  return bands;
+}
+
+const escapeAttribute = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 // Draws the colored text, replacing only the lines whose markup changed, so typing in a long text stays quick.
 function render(editor) {

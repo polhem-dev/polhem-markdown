@@ -115,12 +115,14 @@
   （`SelectionStart`、`SelectionLength`、`SelectedText`、`Select`、`SelectionChanged`），並從程式碼取代範圍，
   一個或多個範圍一起取代都只算一個復原步驟（`Replace`）。按 Ctrl+F（⌘F）會在原文上叫出與檢視器相同的搜尋列，
   Ctrl+H（⌥⌘F）多一列取代，可以取代目前這一處或全部，並可選擇大小寫相符、全字相符與正規表示式；宿主也能從自己的選單
-  打開，或用程式碼搜尋與取代。宿主也能在範圍上畫自己的標示（底色、底線或刪除線），
+  打開，或用程式碼搜尋與取代。宿主也能在範圍上畫自己的標示（底色、底線、刪除線，或直接改變文字顏色），
   標示會跟著編輯移動；還能取得範圍在畫面上的位置（`GetTextBounds`、`ViewChanged`），用來在選取範圍旁放彈出視窗。
   取代也能先以 diff 預覽再決定（`PreviewReplace`）：接受只留下一個復原步驟，拒絕則不留任何步驟，
   而使用者在其他地方的編輯仍各自保有復原步驟。
 - **Blazor 版**在原生的 textarea 裡輸入，輸入法與螢幕閱讀器的行為與頁面上其他地方相同；支援 interactive server、WebAssembly
-  與 auto 渲染。目前還沒有搜尋面板。
+  與 auto 渲染。宿主同樣能讀取與設定選取範圍、以一個復原步驟取代範圍、在範圍上畫標示、取得範圍在畫面上的位置，
+  以及先預覽再決定取代，只是方法為非同步（`SelectAsync`、`ReplaceAsync`、`AddMark`、`GetTextBoundsAsync`、
+  `PreviewReplaceAsync`）。目前還沒有搜尋面板。
 
 ![範例文字在瀏覽器裡的 Blazor 編輯器中，旁邊是檢視器](docs/images/editor-blazor.png)
 

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using AvaloniaEdit;
 using AvaloniaEdit.Document;
 using AvaloniaEdit.Rendering;
+using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
@@ -41,7 +42,7 @@ public partial class MarkdownEditor
     public Rect? GetTextBounds(int start, int length)
     {
         var document = _editor.Document;
-        CheckRange(start, length, document.TextLength);
+        TextRanges.Check(start, length, document.TextLength);
         var textView = _editor.TextArea.TextView;
         if (TopLevel.GetTopLevel(textView) is null || textView.Bounds.Width <= 0 || textView.Bounds.Height <= 0)
         {

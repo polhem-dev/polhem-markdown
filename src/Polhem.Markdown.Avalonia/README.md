@@ -214,7 +214,8 @@ Editor.Replace(
 ```
 
 A host that shows something about parts of the text, such as a change it proposes, marks ranges with a background, an
-underline or a strikethrough in a brush of its own. The marks move with the edits, a mark goes away when all of its text
+underline or a strikethrough in a brush of its own, or draws their text in it (`Foreground`, over the syntax colors, for
+text such as an assistant's that the user has not changed yet). The marks move with the edits, a mark goes away when all of its text
 is deleted, and an owner key clears one host's marks without touching others'. `GetTextBounds` tells where a range or an
 offset is in the editor, or `null` while it is out of view, and `ViewChanged` tells when to ask again:
 

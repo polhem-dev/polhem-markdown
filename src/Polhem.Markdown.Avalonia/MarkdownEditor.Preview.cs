@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using AvaloniaEdit.Document;
+using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
@@ -91,7 +92,7 @@ public partial class MarkdownEditor
     {
         ArgumentNullException.ThrowIfNull(text);
         var document = _editor.Document;
-        CheckRange(start, length, document.TextLength);
+        TextRanges.Check(start, length, document.TextLength);
         if (length == 0 && text.Length == 0)
         {
             throw new ArgumentException("The replacement changes nothing: the range and the text are both empty.", nameof(text));

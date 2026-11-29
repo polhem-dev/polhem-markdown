@@ -1,5 +1,6 @@
 using Avalonia.Media;
 using AvaloniaEdit.Document;
+using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
@@ -23,8 +24,9 @@ public partial class MarkdownEditor
     /// it, and undoing the deletion does not bring it back. Setting <see cref="Markdown"/> removes every mark.
     /// </para>
     /// <para>
-    /// Marks are drawn under the selection and the text, and do not change the syntax colours. Marks may overlap, and are
-    /// drawn in the order their ranges start.
+    /// Marks are drawn under the selection and the text, and do not change the syntax colours, apart from
+    /// <see cref="MarkdownRangeMarkStyle.Foreground"/>, which draws the text itself in the mark's brush. Marks may overlap,
+    /// and are drawn in the order their ranges start; where foreground marks overlap, the one added last wins.
     /// </para>
     /// </remarks>
     /// <param name="start">Where the range starts, as an offset in <see cref="Markdown"/>.</param>
@@ -43,7 +45,7 @@ public partial class MarkdownEditor
     public MarkdownRangeMark AddMark(int start, int length, MarkdownRangeMarkStyle style, IBrush brush, object? owner = null)
     {
         ArgumentNullException.ThrowIfNull(brush);
-        CheckRange(start, length, _editor.Document.TextLength);
+        TextRanges.Check(start, length, _editor.Document.TextLength);
         ArgumentOutOfRangeException.ThrowIfZero(length);
         if (!Enum.IsDefined(style))
         {
@@ -51,7 +53,7 @@ public partial class MarkdownEditor
         }
         var mark = new MarkdownRangeMark(start, length, style, brush, owner);
         _marks.Add(mark.Segment);
-        RedrawMarks();
+        RedrawMarks(textChanged: style == MarkdownRangeMarkStyle.Foreground);
         return mark;
     }
 
@@ -68,7 +70,7 @@ public partial class MarkdownEditor
         }
         mark.MarkRemoved();
         _marks.Remove(mark.Segment);
-        RedrawMarks();
+        RedrawMarks(textChanged: mark.Style == MarkdownRangeMarkStyle.Foreground);
         return true;
     }
 
@@ -99,8 +101,22 @@ public partial class MarkdownEditor
             segment.Mark.MarkRemoved();
             _marks.Remove(segment);
         }
-        RedrawMarks();
+        RedrawMarks(textChanged: removed.Any(segment => segment.Mark.Style == MarkdownRangeMarkStyle.Foreground));
     }
 
-    private void RedrawMarks() => _editor.TextArea.TextView.InvalidateVisual();
+    /// <summary>
+    /// Draws the marks again: only the background layer, unless <paramref name="textChanged"/> says a mark colours the text,
+    /// which needs the lines built again.
+    /// </summary>
+    private void RedrawMarks(bool textChanged = false)
+    {
+        if (textChanged)
+        {
+            _editor.TextArea.TextView.Redraw();
+        }
+        else
+        {
+            _editor.TextArea.TextView.InvalidateVisual();
+        }
+    }
 }
