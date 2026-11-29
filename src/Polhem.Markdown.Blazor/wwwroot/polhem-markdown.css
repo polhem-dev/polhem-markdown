@@ -33,6 +33,9 @@
     --pmd-toolbar-background, --pmd-toolbar-border
                        the toolbar's background, and the line under it and between its groups of buttons
     --pmd-toolbar-icon the toolbar's icons, which otherwise have the color of the text
+    --pmd-preview-removed, --pmd-preview-added
+                       a replacement shown by MarkdownEditor.PreviewReplaceAsync: the line through the original range
+                       and the tint behind it, and the tint behind the proposed text
 */
 
 .pmd {

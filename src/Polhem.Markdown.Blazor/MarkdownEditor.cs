@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.JSInterop;
@@ -251,6 +252,11 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             _reportingScroll = FirstVisibleSourceOffsetChanged.HasDelegate;
             await CallModuleAsync("watchScroll", _root, _reportingScroll);
         }
+        if (_module is not null && ViewChanged.HasDelegate != _reportingView)
+        {
+            _reportingView = ViewChanged.HasDelegate;
+            await CallModuleAsync("watchView", _root, _reportingView);
+        }
 
         var markdown = Markdown ?? "";
         if (string.Equals(markdown, _reported, StringComparison.Ordinal)
@@ -261,13 +267,19 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         }
 
         _reported = markdown;
-        _crLf = EditorLineEndings.UsesCrLf(markdown);
         var text = EditorLineEndings.ToTextarea(markdown);
         if (string.Equals(text, _text, StringComparison.Ordinal))
         {
+            _crLf = EditorLineEndings.UsesCrLf(markdown);
             return;
         }
+
+        // The marks and the preview keep where they were in the text they were in, so they go before it does.
+        RemoveMarks([.. _marks], sendIds: false);
+        EndPreview();
+        _crLf = EditorLineEndings.UsesCrLf(markdown);
         _text = text;
+        _selection = (Math.Min(_selection.Start, text.Length), Math.Min(_selection.End, text.Length));
         _initialText ??= text;
         if (_module is not null)
         {
@@ -337,7 +349,8 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             _sentSpans = [];
             _sentLength = 0;
             _reportingScroll = FirstVisibleSourceOffsetChanged.HasDelegate;
-            await _module.InvokeVoidAsync("init", _root, _bridge, _text, s_kindClasses, _reportingScroll);
+            _reportingView = ViewChanged.HasDelegate;
+            await _module.InvokeVoidAsync("init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView);
             _toolbarReady = ShowToolbar;
         }
         catch (JSException)
@@ -370,6 +383,7 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         {
             throw new ArgumentOutOfRangeException(nameof(start), "The edit does not fit the text.");
         }
+        MoveMarks(start, removed, text.Length);
         _text = string.Concat(_text.AsSpan(0, start), text, _text.AsSpan(start + removed));
         if (more)
         {
@@ -377,6 +391,7 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         }
 
         _version = version;
+        RemoveEmptyMarks();
         ScheduleScan(immediately: false);
         var reported = EditorLineEndings.ToHost(_text, _crLf);
         _reported = reported;
@@ -416,6 +431,36 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         catch (TaskCanceledException)
         {
             // The call timed out on a slow connection.
+        }
+    }
+
+    /// <summary>
+    /// Calls the module for an answer. A failure is taken as no answer: the editor left the page, the circuit is gone, or
+    /// the call timed out.
+    /// </summary>
+    private async Task<T?> InvokeModuleAsync<[DynamicallyAccessedMembers(
+        DynamicallyAccessedMemberTypes.PublicConstructors | DynamicallyAccessedMemberTypes.PublicFields
+        | DynamicallyAccessedMemberTypes.PublicProperties)] T>(string identifier, params object?[] args)
+    {
+        if (_module is null)
+        {
+            return default;
+        }
+        try
+        {
+            return await _module.InvokeAsync<T>(identifier, args);
+        }
+        catch (JSException)
+        {
+            return default;
+        }
+        catch (JSDisconnectedException)
+        {
+            return default;
+        }
+        catch (TaskCanceledException)
+        {
+            return default;
         }
     }
 

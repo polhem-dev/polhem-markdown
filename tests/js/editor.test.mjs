@@ -528,15 +528,16 @@ test("in a wrapped line, the offset is as far into the line as the top is down i
 
 test("nothing is reported until the host listens, and nothing after it stops", () => {
   const { root, textarea, component } = start("one\ntwo");
+  const scrolls = () => component.calls.filter(call => call.method === "FirstVisibleChanged");
   scrollTo(textarea, 20);
-  assert.equal(component.calls.length, 0);
+  assert.equal(scrolls().length, 0);
 
   editor.watchScroll(root, true);
   runFrames();
   editor.watchScroll(root, false);
   scrollTo(textarea, 0);
 
-  assert.deepEqual(component.calls.map(call => [call.method, call.args[0]]), [["FirstVisibleChanged", 4]]);
+  assert.deepEqual(scrolls().map(call => [call.method, call.args[0]]), [["FirstVisibleChanged", 4]]);
 });
 
 test("scrolling to an offset puts its line at the top, moved down as far into a wrapped line as the offset is", () => {
