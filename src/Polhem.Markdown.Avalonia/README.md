@@ -183,7 +183,8 @@ keys. Put a `MarkdownViewer` beside it for a live preview:
 The text is in `CodeFontFamily`, monospaced by default. A host that writes prose in a proportional font sets that, keeps
 code monospaced with `MonospaceFontFamily` (inline code and fenced blocks), spaces the lines with `LineSpacing` (a multiple
 of the font's natural line height), and keeps the text in a centred column of reading width with `TextMaxWidth`, as
-`MarkdownReader` does:
+`MarkdownReader` does. The line numbers keep a monospaced font of their own (`LineNumbersFontFamily`), so their
+digits line up whatever the text's font:
 
 ```xml
 <md:MarkdownEditor Markdown="{Binding Text}"
