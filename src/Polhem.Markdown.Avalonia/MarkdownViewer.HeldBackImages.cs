@@ -30,8 +30,14 @@ public partial class MarkdownViewer
     /// a trusted final address, as without a filter.
     /// </para>
     /// <para>
-    /// A change applies to the images loaded afterwards. To load the images held back once the user agrees, change
-    /// what the filter answers and call <see cref="ReloadHeldBackImages"/>.
+    /// IMPORTANT: set it before <see cref="Markdown"/>. A change applies to the images requested afterwards and to the
+    /// redirects met afterwards; an image already requested is not stopped. To load the images held back once the user
+    /// agrees, change what the filter answers and call <see cref="ReloadHeldBackImages"/>.
+    /// </para>
+    /// <para>
+    /// <see cref="HeldBackImages"/> lists the sources the text names. When a redirect target is refused, the filter is
+    /// the only place that sees that target, so a host that wants to name the sites it refused records them there.
+    /// Saving an image asks the filter again, and saves nothing when it refuses.
     /// </para>
     /// </remarks>
     /// <example>
@@ -87,17 +93,11 @@ public partial class MarkdownViewer
         _imageReloads.TryGetValue(source, out var reloads) ? source.AbsoluteUri + "\u0001" + reloads : source.AbsoluteUri;
 
     /// <summary>
-    /// What the viewer's own loader asks before it follows a redirect: the filter as it is now, called on the UI thread,
-    /// or <see langword="null"/> without one.
+    /// What the viewer's own loader asks before it follows a redirect: the filter as it is when the redirect is met, not
+    /// when the load started, called on the UI thread. Without a filter then, the redirect is followed.
     /// </summary>
-    internal Func<Uri, Task<bool>>? ImageRequestConsent()
-    {
-        if (ImageRequestFilter is not { } filter)
-        {
-            return null;
-        }
-        return target => Dispatcher.UIThread.InvokeAsync(() => filter(target)).GetTask();
-    }
+    internal Func<Uri, Task<bool>> ImageRequestConsent() =>
+        target => Dispatcher.UIThread.InvokeAsync(() => ImageRequestFilter?.Invoke(target) ?? true).GetTask();
 
     /// <summary>Holds back the image at <paramref name="source"/>, which shows its alternative text until it is loaded again.</summary>
     private Task<LoadedImage?> HoldBack(Uri source)
@@ -109,15 +109,23 @@ public partial class MarkdownViewer
     }
 
     /// <summary>
-    /// Holds back an image whose redirect the filter refused, if the viewer still shows that load of it, and reports it.
+    /// Holds back an image whose redirect to <paramref name="target"/> the filter refused, if the viewer still shows that
+    /// load of it, and reports it. When the filter allows the target by now, as when the user agreed while this was
+    /// queued, the image is loaded again instead, so it is not left held back after every image was allowed.
     /// </summary>
-    private void HeldBackOnRedirect(Uri source, Task<LoadedImage?> loading)
+    private void HeldBackOnRedirect(Uri source, Uri target, Task<LoadedImage?> loading)
     {
-        if (_images.TryGetValue(source, out var current) && current == loading && !_heldBack.Contains(source))
+        if (!_images.TryGetValue(source, out var current) || current != loading || _heldBack.Contains(source))
         {
-            _heldBack.Add(source);
-            PublishHeldBackImages();
+            return;
         }
+        _heldBack.Add(source);
+        if (ImageRequestFilter?.Invoke(target) ?? true)
+        {
+            ReloadHeldBackImages();
+            return;
+        }
+        PublishHeldBackImages();
     }
 
     /// <summary>Reports a change in the images held back, once the text has been built.</summary>

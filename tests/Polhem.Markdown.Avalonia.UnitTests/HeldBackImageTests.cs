@@ -194,7 +194,8 @@ public class HeldBackImageTests(HeadlessSession session)
             await AllShown(viewer);
 
             Assert.Equal([new Uri(Same)], viewer.HeldBackImages);
-            Assert.Equal([new Uri(Same), new Uri(Other)], asked);
+            // The target is asked again once held back, in case the user agreed while the answer was on its way.
+            Assert.Equal([new Uri(Same), new Uri(Other), new Uri(Other)], asked);
             Assert.Null(View(viewer, Same).LoadedImage);
             lock (server.Requested)
             {
@@ -240,5 +241,61 @@ public class HeldBackImageTests(HeadlessSession session)
         {
             ImageSources.Http = previous;
         }
+    });
+    [Fact(DisplayName = "A redirect is put to the filter as it is when the redirect is met, not when the load started")]
+    public Task Consent_UsesCurrentFilter() => session.RunAsync(async () =>
+    {
+        var viewer = new MarkdownViewer { ImageRequestFilter = _ => true };
+        var consent = viewer.ImageRequestConsent();
+
+        viewer.ImageRequestFilter = source => source.Host == "docs.example.com";
+
+        Assert.False(await consent(new Uri(Other)));
+        Assert.True(await consent(new Uri(Same)));
+        viewer.ImageRequestFilter = null;
+        Assert.True(await consent(new Uri(Other)));
+    });
+
+    [Fact(DisplayName = "Saving an image the filter now refuses fetches nothing and saves nothing")]
+    public Task Save_FilterRefuses_NothingFetched() => session.RunAsync(async () =>
+    {
+        var (viewer, calls, _, _) = ShowFiltered($"![same]({Same})");
+        await AllShown(viewer);
+        var opened = false;
+        viewer.SaveTarget = _ =>
+        {
+            opened = true;
+            return Task.FromResult<Stream?>(new MemoryStream());
+        };
+        viewer.ImageRequestFilter = _ => false;
+
+        await viewer.SaveImageAsync(new Uri(Same), "same", viewer);
+
+        Assert.False(opened);
+        lock (calls)
+        {
+            Assert.Equal([new Uri(Same)], calls);
+        }
+    });
+
+    [Fact(DisplayName = "A handler that sets the text again when images are held back leaves the viewer showing the new text")]
+    public Task Handler_SetsText_Reentrant() => session.RunAsync(async () =>
+    {
+        var (viewer, _, _, _) = ShowFiltered($"![same]({Same})");
+        await AllShown(viewer);
+        viewer.HeldBackImagesChanged += (_, _) =>
+        {
+            if (viewer.HeldBackImages.Count > 0)
+            {
+                viewer.Markdown = "Replaced.";
+            }
+        };
+
+        viewer.Markdown = $"![other]({Other})";
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(viewer.HeldBackImages);
+        Assert.Empty(Descendants<ImageView>(viewer));
+        Assert.Single(Blocks(viewer));
     });
 }

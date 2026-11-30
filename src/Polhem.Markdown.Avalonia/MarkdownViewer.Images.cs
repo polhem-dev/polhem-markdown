@@ -116,7 +116,7 @@ public partial class MarkdownViewer
                     if (heldBack)
                     {
                         // NOTE: posted, so it runs after `self` is assigned below, which happens on the UI thread.
-                        Dispatcher.UIThread.Post(() => HeldBackOnRedirect(source, self!));
+                        Dispatcher.UIThread.Post(() => HeldBackOnRedirect(source, final, self!));
                     }
                     stream = data;
                     trusted = trusted && SvgTrust.IsTrusted(final, trustedHosts);

@@ -127,7 +127,8 @@ viewer.ImageSaveRequested += (_, e) =>
 
 To hold back images until the user agrees, as a mail client does with images from other sites, set
 `ImageRequestFilter`. It is asked on the UI thread for each image source the options allow, and, with the viewer's own
-loader, for each redirect target, before anything is requested; an image it refuses shows its alternative text.
+loader, for each redirect target, before anything is requested; an image it refuses shows its alternative text. Set it
+before `Markdown`, since an image already requested is not stopped.
 `HeldBackImages` lists the sources held back for the current text, and `HeldBackImagesChanged` reports a change in it.
 `ReloadHeldBackImages` asks again for those, with the filter as it is then; the images already shown are kept and not
 fetched again.

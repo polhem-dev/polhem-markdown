@@ -492,13 +492,15 @@ public partial class MarkdownViewer : Control
         KeepHeadings(document);
         KeepFind();
         ForgetImagesNotIn(document);
-        PublishHeldBackImages();
         _hasThemedImages = document.Blocks.SelectMany(NodeTree.SelfAndDescendants)
             .Any(node => node is ImageNode { DarkSource: not null } or ImageNode { LightSource: not null });
         RenderedNodeTypes = renderer.RenderedNodeTypes;
         RenderedShapeTypes = renderer.RenderedShapeTypes;
         RenderedFormulaTypes = renderer.RenderedFormulaTypes;
         LastBuiltBlockCount = built;
+
+        // NOTE: last, so a handler that sets the text again finds this update complete and is not overwritten by it.
+        PublishHeldBackImages();
     }
 
     /// <summary>Keeps the headings of a rebuilt text, and reports a change in them.</summary>

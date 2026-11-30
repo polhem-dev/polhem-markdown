@@ -58,6 +58,10 @@ public partial class MarkdownViewer
     /// </summary>
     private async Task<MemoryStream?> FetchOriginalAsync(Uri source)
     {
+        if (ImageRequestFilter is { } filter && !filter(source))
+        {
+            return null;
+        }
         var loader = _imageLoader;
         try
         {
