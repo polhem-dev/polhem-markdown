@@ -1,6 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Polhem.Markdown.Avalonia.Formulas;
 using static Polhem.Markdown.Avalonia.UnitTests.ViewerHost;
 
@@ -127,4 +131,59 @@ public class MathTests(HeadlessSession session)
         Assert.Empty(Descendants<FormulaView>(viewer));
         Assert.Equal("\\mathbf{x}", Assert.IsType<MarkdownTextBlock>(Assert.Single(Blocks(viewer))).Inlines!.Text);
     });
+
+    [Fact(DisplayName = "A block formula is drawn again in the new text colour when the theme changes")]
+    public Task Render_ThemeChanged_BlockFormulaTakesNewColour() => session.RunAsync(() =>
+    {
+        var (window, viewer) = Show("$$\n\\frac{a}{b}\n$$");
+        window.RequestedThemeVariant = ThemeVariant.Light;
+        Dispatcher.UIThread.RunJobs();
+        var view = Descendants<FormulaView>(viewer).Single();
+        var light = Foreground(view);
+        Assert.True(HasInk(window, view, light));
+
+        window.RequestedThemeVariant = ThemeVariant.Dark;
+        Dispatcher.UIThread.RunJobs();
+
+        var dark = Foreground(view);
+        Assert.NotEqual(light, dark);
+        Assert.True(HasInk(window, view, dark));
+        Assert.False(HasInk(window, view, light));
+    });
+
+    [Fact(DisplayName = "A block formula is drawn again when the viewer's text colour changes")]
+    public Task Render_ForegroundChanged_BlockFormulaTakesNewColour() => session.RunAsync(() =>
+    {
+        var (window, viewer) = Show("$$\n\\frac{a}{b}\n$$");
+        viewer.SetValue(TextElement.ForegroundProperty, Brushes.Red);
+        Dispatcher.UIThread.RunJobs();
+        var view = Descendants<FormulaView>(viewer).Single();
+        Assert.True(HasInk(window, view, Colors.Red));
+
+        viewer.SetValue(TextElement.ForegroundProperty, Brushes.Blue);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(HasInk(window, view, Colors.Blue));
+        Assert.False(HasInk(window, view, Colors.Red));
+    });
+
+    private static Color Foreground(FormulaView view) =>
+        Assert.IsAssignableFrom<ISolidColorBrush>(view.GetValue(TextElement.ForegroundProperty)).Color;
+
+    /// <summary>Whether some pixel of the drawn formula is <paramref name="colour"/>, give or take its edges' smoothing.</summary>
+    private static bool HasInk(Window window, FormulaView view, Color colour)
+    {
+        for (var y = 0; y < (int)view.Bounds.Height; y++)
+        {
+            for (var x = 0; x < (int)view.Bounds.Width; x++)
+            {
+                var pixel = PixelAt(window, view, new Point(x + 0.5, y + 0.5));
+                if (Math.Abs(pixel.R - colour.R) + Math.Abs(pixel.G - colour.G) + Math.Abs(pixel.B - colour.B) <= 24)
+                {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
 }
