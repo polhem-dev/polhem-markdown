@@ -41,10 +41,10 @@ internal static class ImageSources
         {
             case "http" or "https":
                 return await FetchHttpAsync(source, allowed, consent, cancellationToken).ConfigureAwait(false);
-            // NOTE: a file URI with a host is a network share. On Windows, opening one connects to that host and offers the
-            // user's credentials, so only local paths are read.
-            case "file" when source.IsFile && string.IsNullOrEmpty(source.Host) && !source.IsUnc && File.Exists(source.LocalPath):
-                await using (var file = File.OpenRead(source.LocalPath))
+            // WARNING: LocalFile decides first. On Windows, even File.Exists on a share connects to its host and offers the
+            // user's credentials.
+            case "file" when LocalFile.TryGetPath(source, out var path) && File.Exists(path):
+                await using (var file = File.OpenRead(path))
                 {
                     return (await ReadLimitedAsync(file, cancellationToken).ConfigureAwait(false), source, false);
                 }
