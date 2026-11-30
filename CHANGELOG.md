@@ -9,6 +9,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-30
+
+Details: [docs/en/changelogs/0.6.1.md](docs/en/changelogs/0.6.1.md)
+
+- `MarkdownOptions.AllowedImageHosts` lets images load only from listed hosts, in both viewers and `MarkdownHtml`; the
+  Avalonia viewer's loader follows a redirect only to an allowed address.
+- The Avalonia viewer has public `SelectAll`, `SelectedText` and `CopyAsync`, for a host's Edit menu.
+
 ## [0.6.0] - 2026-11-30
 
 Details: [docs/en/changelogs/0.6.0.md](docs/en/changelogs/0.6.0.md)
@@ -115,7 +123,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.0...v0.4.1

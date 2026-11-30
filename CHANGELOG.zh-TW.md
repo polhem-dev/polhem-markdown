@@ -9,6 +9,13 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-11-30
+
+詳細內容：[docs/zh-TW/changelogs/0.6.1.md](docs/zh-TW/changelogs/0.6.1.md)
+
+- `MarkdownOptions.AllowedImageHosts` 讓圖片只從列出的主機載入，兩個檢視器與 `MarkdownHtml` 都適用；Avalonia 檢視器的載入器只跟隨到允許網址的重新導向。
+- Avalonia 檢視器的 `SelectAll`、`SelectedText` 與 `CopyAsync` 改為公開，供宿主的編輯選單使用。
+
 ## [0.6.0] - 2026-11-30
 
 詳細內容：[docs/zh-TW/changelogs/0.6.0.md](docs/zh-TW/changelogs/0.6.0.md)
@@ -103,7 +110,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.0...v0.4.1

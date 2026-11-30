@@ -61,6 +61,7 @@ Polhem.Markdown.MarkdownImageContent.Data.get -> System.ReadOnlyMemory<byte>
 Polhem.Markdown.MarkdownImageContent.MarkdownImageContent(string! mediaType, System.ReadOnlyMemory<byte> data) -> void
 Polhem.Markdown.MarkdownImageContent.MediaType.get -> string!
 Polhem.Markdown.MarkdownOptions
+Polhem.Markdown.MarkdownOptions.AllowedImageHosts.get -> System.Collections.Generic.ISet<string!>!
 Polhem.Markdown.MarkdownOptions.AllowedImageSchemes.get -> System.Collections.Generic.ISet<string!>!
 Polhem.Markdown.MarkdownOptions.AllowedLinkSchemes.get -> System.Collections.Generic.ISet<string!>!
 Polhem.Markdown.MarkdownOptions.BaseUri.get -> System.Uri?
