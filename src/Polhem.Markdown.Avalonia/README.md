@@ -96,6 +96,10 @@ viewer.FindNext();                    // FindPrevious, FindMatchCount, CurrentFi
 
 `FindMatchBrush` and `FindCurrentMatchBrush` color the highlights, and `FindBarLabels` translates the bar's labels.
 
+Ctrl+A and Ctrl+C (⌘A and ⌘C) select all of the viewer's text and copy the selection. A host whose Edit menu takes those
+keys calls `SelectAll` and `CopyAsync` from it instead, which do the same; `SelectedText` is what they copy, with images
+and formulas as text.
+
 Set `ZoomImages` to open an image at full size over the window with a click or Enter, where the wheel, a pinch or
 + and - zoom it, a drag pans it, a double click switches between fitting the window and the image's own size, and
 Escape or a click beside it closes it. An image inside a link opens the link instead. To show images your own way,

@@ -118,6 +118,40 @@ public class SelectionTests(HeadlessSession session)
             await window.Clipboard!.TryGetTextAsync());
     });
 
+    [Fact(DisplayName = "SelectAll and CopyAsync, for a host's Edit menu, copy what the keys copy, images and formulas as text")]
+    public Task PublicCommands_CopyAsKeysDo() => session.RunAsync(async () =>
+    {
+        const string Text = "First paragraph here.\n\nBefore ![logo](https://example.com/a.png) and $x^2$ after.";
+        var (window, viewer) = Show(Text);
+        var point = Near(Texts(viewer)[0], window);
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+        window.KeyPressQwerty(PhysicalKey.A, CommandKey);
+        window.KeyPressQwerty(PhysicalKey.C, CommandKey);
+        Dispatcher.UIThread.RunJobs();
+        var byKeys = await window.Clipboard!.TryGetTextAsync();
+        await window.Clipboard!.SetTextAsync("");
+        viewer.ClearSelection();
+
+        viewer.SelectAll();
+        await viewer.CopyAsync();
+
+        Assert.Equal("First paragraph here.\n\nBefore logo and $x^2$ after.", viewer.SelectedText);
+        Assert.Equal(byKeys, await window.Clipboard!.TryGetTextAsync());
+    });
+
+    [Fact(DisplayName = "CopyAsync with nothing selected leaves the clipboard as it was")]
+    public Task CopyAsync_NothingSelected_LeavesClipboard() => session.RunAsync(async () =>
+    {
+        var (window, viewer) = Show(ThreeParagraphs);
+        await window.Clipboard!.SetTextAsync("kept");
+
+        await viewer.CopyAsync();
+
+        Assert.Equal("", viewer.SelectedText);
+        Assert.Equal("kept", await window.Clipboard!.TryGetTextAsync());
+    });
+
     [Fact(DisplayName = "A text's own copy command copies the whole selection when it spans blocks")]
     public Task TextCopy_CopiesWholeSelection() => session.RunAsync(async () =>
     {
