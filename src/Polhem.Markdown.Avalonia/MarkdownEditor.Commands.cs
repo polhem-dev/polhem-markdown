@@ -1,10 +1,12 @@
 using Avalonia;
 using Avalonia.Input;
+using AvaloniaEdit.Editing;
 using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
-// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out.
+// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out. Also
+// the keys to the start and the end of the document, which AvaloniaEdit misses on macOS.
 public partial class MarkdownEditor
 {
     /// <summary>
@@ -54,6 +56,12 @@ public partial class MarkdownEditor
     /// <summary>Handles the keys before the editor inside does, so a list item continues instead of a plain new line.</summary>
     private void OnTextAreaKeyDown(object? sender, KeyEventArgs e)
     {
+        if (DocumentKey(e.Key, e.KeyModifiers, CommandModifiers()) is var (toEnd, extend))
+        {
+            MoveToDocumentEdge(toEnd, extend);
+            e.Handled = true;
+            return;
+        }
         if (IsReadOnly)
         {
             return;
@@ -74,6 +82,55 @@ public partial class MarkdownEditor
             e.Handled = true;
         }
     }
+
+    /// <summary>
+    /// Whether a key moves the caret to the start or the end of the document, and whether it extends the selection there:
+    /// Cmd+Up and Cmd+Down on macOS, whose command modifier is <paramref name="command"/>, and Ctrl+Home and Ctrl+End
+    /// elsewhere, with Shift to extend.
+    /// </summary>
+    /// <remarks>AvaloniaEdit does not take these keys on macOS, where Cmd is not Ctrl.</remarks>
+    internal static (bool ToEnd, bool Extend)? DocumentKey(Key key, KeyModifiers modifiers, KeyModifiers command)
+    {
+        if ((modifiers & ~KeyModifiers.Shift) != command)
+        {
+            return null;
+        }
+        var extend = modifiers.HasFlag(KeyModifiers.Shift);
+        var mac = command == KeyModifiers.Meta;
+        return key switch
+        {
+            Key.Up when mac => (false, extend),
+            Key.Down when mac => (true, extend),
+            Key.Home when !mac => (false, extend),
+            Key.End when !mac => (true, extend),
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// Moves the caret to the start or the end of the document and scrolls it into view; with <paramref name="extend"/>,
+    /// the selection runs from where it was anchored to there.
+    /// </summary>
+    private void MoveToDocumentEdge(bool toEnd, bool extend) => RunBatch(() =>
+    {
+        var textArea = _editor.TextArea;
+        var target = toEnd ? _editor.Document.TextLength : 0;
+        if (extend)
+        {
+            // The anchor is the end of the selection the caret is not at. With nothing selected the selection starts at the
+            // caret and is empty, so the anchor is the caret.
+            var anchor = _editor.CaretOffset == _editor.SelectionStart
+                ? _editor.SelectionStart + _editor.SelectionLength
+                : _editor.SelectionStart;
+            textArea.Selection = Selection.Create(textArea, anchor, target);
+        }
+        else
+        {
+            textArea.ClearSelection();
+        }
+        textArea.Caret.Offset = target;
+        textArea.Caret.BringCaretToView();
+    });
 
     /// <summary>The platform's command modifier: Cmd on macOS, Ctrl elsewhere.</summary>
     private static KeyModifiers CommandModifiers() =>

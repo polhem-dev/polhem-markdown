@@ -141,4 +141,49 @@ public class MarkdownEditorCommandTests(HeadlessSession session)
 
         Assert.Equal("- a", editor.Markdown);
     });
+
+    [Theory(DisplayName = "Cmd+Up and Cmd+Down on macOS, and Ctrl+Home and Ctrl+End elsewhere, go to the document's ends")]
+    [InlineData(Key.Up, KeyModifiers.Meta, KeyModifiers.Meta, false, false)]
+    [InlineData(Key.Down, KeyModifiers.Meta | KeyModifiers.Shift, KeyModifiers.Meta, true, true)]
+    [InlineData(Key.Home, KeyModifiers.Control, KeyModifiers.Control, false, false)]
+    [InlineData(Key.End, KeyModifiers.Control | KeyModifiers.Shift, KeyModifiers.Control, true, true)]
+    public void DocumentKey_PlatformKeys(Key key, KeyModifiers modifiers, KeyModifiers command, bool toEnd, bool extend) =>
+        Assert.Equal((toEnd, extend), MarkdownEditor.DocumentKey(key, modifiers, command));
+
+    [Theory(DisplayName = "Other keys are left to the line: Ctrl+Up elsewhere, Cmd+Home on macOS, and keys with Alt")]
+    [InlineData(Key.Up, KeyModifiers.Control, KeyModifiers.Control)]
+    [InlineData(Key.Home, KeyModifiers.Meta, KeyModifiers.Meta)]
+    [InlineData(Key.Down, KeyModifiers.Meta | KeyModifiers.Alt, KeyModifiers.Meta)]
+    [InlineData(Key.End, KeyModifiers.None, KeyModifiers.Control)]
+    public void DocumentKey_OtherKeys_Null(Key key, KeyModifiers modifiers, KeyModifiers command) =>
+        Assert.Null(MarkdownEditor.DocumentKey(key, modifiers, command));
+
+    [Fact(DisplayName = "The key to the end moves the caret there and scrolls it into view, read-only too")]
+    public Task DocumentEnd_MovesAndScrolls() => session.RunAsync(() =>
+    {
+        var editor = Show(string.Join('\n', Enumerable.Range(1, 200).Select(line => "line " + line)));
+        editor.IsReadOnly = true;
+        editor.CaretOffset = 3;
+        var end = Command == KeyModifiers.Meta ? Key.Down : Key.End;
+
+        Press(editor, end, Command);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(editor.Markdown!.Length, editor.CaretOffset);
+        Assert.Equal(0, editor.SelectionLength);
+        Assert.True(editor.TextEditor.TextArea.TextView.ScrollOffset.Y > 0);
+    });
+
+    [Fact(DisplayName = "With Shift, the key to the start extends the selection from its anchor to the start")]
+    public Task DocumentStart_Shift_ExtendsSelection() => session.RunAsync(() =>
+    {
+        var editor = Show("one two three");
+        editor.Select(4, 3);
+        var start = Command == KeyModifiers.Meta ? Key.Up : Key.Home;
+
+        Press(editor, start, Command | KeyModifiers.Shift);
+
+        Assert.Equal((0, 4), (editor.SelectionStart, editor.SelectionLength));
+        Assert.Equal(0, editor.CaretOffset);
+    });
 }
