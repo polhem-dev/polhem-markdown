@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-11-30
+
+詳細內容：[docs/zh-TW/changelogs/0.7.0.md](docs/zh-TW/changelogs/0.7.0.md)
+
 - Avalonia 檢視器可以依網址暫緩載入圖片，事後再載入，就像郵件程式：`ImageRequestFilter` 逐一決定每個來源與重新導向，
   `HeldBackImages` 與 `HeldBackImagesChanged` 告訴宿主哪些被擋下，`ReloadHeldBackImages` 載入它們，已顯示的圖片不會重新下載。
 
@@ -113,7 +117,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.1...v0.5.0
