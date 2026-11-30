@@ -2,6 +2,8 @@
 Polhem.Markdown.Avalonia.MarkdownEditor.Copy() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Cut() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.GetMarkdownWithoutPreview() -> string!
+Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersPadding.get -> double
+Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersPadding.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacing.get -> double
 Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacing.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamily.get -> Avalonia.Media.FontFamily?
@@ -25,6 +27,7 @@ Polhem.Markdown.Avalonia.MarkdownReplacementPreview.ProposedStart.get -> int
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Reject() -> bool
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Start.get -> int
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Text.get -> string!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersPaddingProperty -> Avalonia.StyledProperty<double>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacingProperty -> Avalonia.StyledProperty<double>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamilyProperty -> Avalonia.StyledProperty<Avalonia.Media.FontFamily?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
