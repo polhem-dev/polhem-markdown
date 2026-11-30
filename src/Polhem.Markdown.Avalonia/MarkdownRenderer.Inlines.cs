@@ -120,37 +120,56 @@ internal sealed partial class MarkdownRenderer
     }
 
     /// <summary>
-    /// Builds a run of text, split so that CJK characters are drawn in <see cref="MarkdownViewer.CjkFontFamily"/> when it
-    /// is set.
+    /// Builds a run of text, split so that emoji sequences are drawn in <see cref="EmojiText.FontFamily"/>, and CJK
+    /// characters in <see cref="MarkdownViewer.CjkFontFamily"/> when it is set.
     /// </summary>
     /// <remarks>
     /// NOTE: drawing CJK text in a font that has its glyphs keeps it out of Avalonia's font fallback, which carries the
     /// weight and style of earlier text in the line over to later text. See <see cref="MarkdownViewer.CjkFontFamily"/>.
+    /// Emoji sequences are kept out of it for the reason <see cref="EmojiText"/> gives.
     /// </remarks>
     private Inline TextInline(string text)
     {
+        var runs = new List<Run>();
+        var start = 0;
+        foreach (var (emojiStart, emojiLength) in EmojiText.Find(text))
+        {
+            AddTextRuns(runs, text[start..emojiStart]);
+            runs.Add(new Run(text.Substring(emojiStart, emojiLength)) { FontFamily = EmojiText.FontFamily });
+            start = emojiStart + emojiLength;
+        }
+        AddTextRuns(runs, text[start..]);
+
+        if (runs.Count <= 1)
+        {
+            return runs.Count == 1 ? runs[0] : new Run(text);
+        }
+        var span = new Span();
+        span.Inlines.AddRange(runs);
+        return span;
+    }
+
+    /// <summary>Adds the runs of text without emoji sequences, split into CJK and other text when that has a font.</summary>
+    private void AddTextRuns(List<Run> runs, string text)
+    {
+        if (text.Length == 0)
+        {
+            return;
+        }
         if (_viewer.CjkFontFamily is not { } cjkFamily)
         {
-            return new Run(text);
+            runs.Add(new Run(text));
+            return;
         }
-
-        var stretches = CjkText.Split(text);
-        if (stretches.Count == 1)
-        {
-            return stretches[0].IsCjk ? new Run(text) { FontFamily = cjkFamily } : new Run(text);
-        }
-
-        var span = new Span();
-        foreach (var (start, length, isCjk) in stretches)
+        foreach (var (start, length, isCjk) in CjkText.Split(text))
         {
             var run = new Run(text.Substring(start, length));
             if (isCjk)
             {
                 run.FontFamily = cjkFamily;
             }
-            span.Inlines.Add(run);
+            runs.Add(run);
         }
-        return span;
     }
 
     private Span Emphasis(EmphasisKind kind)
