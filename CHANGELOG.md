@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The Avalonia viewer can hold back images by address and load them later, as a mail client does:
+  `ImageRequestFilter` decides for each source and redirect, `HeldBackImages` and `HeldBackImagesChanged` tell the host
+  which were held back, and `ReloadHeldBackImages` loads them without fetching again the images already shown.
+
 ## [0.6.1] - 2026-11-30
 
 Details: [docs/en/changelogs/0.6.1.md](docs/en/changelogs/0.6.1.md)

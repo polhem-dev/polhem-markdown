@@ -498,6 +498,9 @@ public partial class MarkdownViewer : Control
         RenderedShapeTypes = renderer.RenderedShapeTypes;
         RenderedFormulaTypes = renderer.RenderedFormulaTypes;
         LastBuiltBlockCount = built;
+
+        // NOTE: last, so a handler that sets the text again finds this update complete and is not overwritten by it.
+        PublishHeldBackImages();
     }
 
     /// <summary>Keeps the headings of a rebuilt text, and reports a change in them.</summary>
@@ -522,7 +525,7 @@ public partial class MarkdownViewer : Control
             {
                 // An image written by reference (`![a][r]`) takes its source from a definition elsewhere in the text.
                 // A picture shows the source for the viewer's theme.
-                ImageNode image => "!" + image.SourceFor(IsDarkTheme).AbsoluteUri,
+                ImageNode image => "!" + ImageKey(image.SourceFor(IsDarkTheme)),
                 // A section's key depends on the sections before it with the same summary; its control holds the key.
                 DetailsNode details => "?" + DetailsKey(details),
                 _ => null,

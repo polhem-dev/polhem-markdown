@@ -1,1 +1,6 @@
 #nullable enable
+Polhem.Markdown.Avalonia.MarkdownViewer.HeldBackImages.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!
+Polhem.Markdown.Avalonia.MarkdownViewer.HeldBackImagesChanged -> System.EventHandler?
+Polhem.Markdown.Avalonia.MarkdownViewer.ImageRequestFilter.get -> System.Func<System.Uri!, bool>?
+Polhem.Markdown.Avalonia.MarkdownViewer.ImageRequestFilter.set -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.ReloadHeldBackImages() -> void

@@ -30,33 +30,37 @@ internal static class ImageSources
     /// <summary>
     /// The image's bytes and the address they finally came from, after any redirect, which decides whether an SVG among
     /// them is trusted. A redirect is followed only to an address <paramref name="allowed"/> accepts, and not from
-    /// <c>https</c> to <c>http</c>; otherwise there are no bytes.
+    /// <c>https</c> to <c>http</c>; otherwise there are no bytes. A redirect those allow is then put to
+    /// <paramref name="consent"/>, when there is one; when it refuses, there are no bytes and <c>HeldBack</c> is set,
+    /// so the image can be asked for again once the host consents.
     /// </summary>
-    public static async Task<(Stream? Data, Uri Final)> FetchAsync(Uri source, Func<Uri, bool> allowed, CancellationToken cancellationToken)
+    public static async Task<(Stream? Data, Uri Final, bool HeldBack)> FetchAsync(
+        Uri source, Func<Uri, bool> allowed, Func<Uri, Task<bool>>? consent, CancellationToken cancellationToken)
     {
         switch (source.Scheme)
         {
             case "http" or "https":
-                return await FetchHttpAsync(source, allowed, cancellationToken).ConfigureAwait(false);
+                return await FetchHttpAsync(source, allowed, consent, cancellationToken).ConfigureAwait(false);
             // NOTE: a file URI with a host is a network share. On Windows, opening one connects to that host and offers the
             // user's credentials, so only local paths are read.
             case "file" when source.IsFile && string.IsNullOrEmpty(source.Host) && !source.IsUnc && File.Exists(source.LocalPath):
                 await using (var file = File.OpenRead(source.LocalPath))
                 {
-                    return (await ReadLimitedAsync(file, cancellationToken).ConfigureAwait(false), source);
+                    return (await ReadLimitedAsync(file, cancellationToken).ConfigureAwait(false), source, false);
                 }
             default:
-                return (null, source);
+                return (null, source, false);
         }
     }
 
-    private static async Task<(Stream? Data, Uri Final)> FetchHttpAsync(Uri source, Func<Uri, bool> allowed, CancellationToken cancellationToken)
+    private static async Task<(Stream? Data, Uri Final, bool HeldBack)> FetchHttpAsync(
+        Uri source, Func<Uri, bool> allowed, Func<Uri, Task<bool>>? consent, CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(s_deadline);
         try
         {
-            return await FollowAsync(source, allowed, deadline.Token).ConfigureAwait(false);
+            return await FollowAsync(source, allowed, consent, deadline.Token).ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
@@ -65,7 +69,8 @@ internal static class ImageSources
         }
     }
 
-    private static async Task<(Stream? Data, Uri Final)> FollowAsync(Uri source, Func<Uri, bool> allowed, CancellationToken cancellationToken)
+    private static async Task<(Stream? Data, Uri Final, bool HeldBack)> FollowAsync(
+        Uri source, Func<Uri, bool> allowed, Func<Uri, Task<bool>>? consent, CancellationToken cancellationToken)
     {
         var address = source;
         for (var redirects = 0; redirects <= MaxRedirects; redirects++)
@@ -78,19 +83,23 @@ internal static class ImageSources
                 var next = location.IsAbsoluteUri ? location : new Uri(address, location);
                 if (redirects == MaxRedirects || !CanFollow(address, next, allowed))
                 {
-                    return (null, next);
+                    return (null, next, false);
+                }
+                if (consent is not null && !await consent(next).ConfigureAwait(false))
+                {
+                    return (null, next, true);
                 }
                 address = next;
                 continue;
             }
             if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > MaxBytes)
             {
-                return (null, address);
+                return (null, address, false);
             }
             await using var body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-            return (await ReadLimitedAsync(body, cancellationToken).ConfigureAwait(false), address);
+            return (await ReadLimitedAsync(body, cancellationToken).ConfigureAwait(false), address, false);
         }
-        return (null, address);
+        return (null, address, false);
     }
 
     /// <summary>

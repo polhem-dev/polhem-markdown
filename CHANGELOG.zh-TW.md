@@ -9,6 +9,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Avalonia 檢視器可以依網址暫緩載入圖片，事後再載入，就像郵件程式：`ImageRequestFilter` 逐一決定每個來源與重新導向，
+  `HeldBackImages` 與 `HeldBackImagesChanged` 告訴宿主哪些被擋下，`ReloadHeldBackImages` 載入它們，已顯示的圖片不會重新下載。
+
 ## [0.6.1] - 2026-11-30
 
 詳細內容：[docs/zh-TW/changelogs/0.6.1.md](docs/zh-TW/changelogs/0.6.1.md)

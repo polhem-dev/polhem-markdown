@@ -58,11 +58,15 @@ public partial class MarkdownViewer
     /// </summary>
     private async Task<MemoryStream?> FetchOriginalAsync(Uri source)
     {
+        if (ImageRequestFilter is { } filter && !filter(source))
+        {
+            return null;
+        }
         var loader = _imageLoader;
         try
         {
             var stream = loader is null
-                ? (await ImageSources.FetchAsync(source, ImageAddressPolicy(), CancellationToken.None).ConfigureAwait(false)).Data
+                ? (await ImageSources.FetchAsync(source, ImageAddressPolicy(), ImageRequestConsent(), CancellationToken.None).ConfigureAwait(false)).Data
                 : await loader(source, CancellationToken.None).ConfigureAwait(false);
             await using var owned = stream;
             return stream is null ? null : await ImageSources.ReadLimitedAsync(stream, CancellationToken.None).ConfigureAwait(false);
