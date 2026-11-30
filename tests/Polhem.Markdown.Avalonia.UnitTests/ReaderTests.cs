@@ -211,6 +211,44 @@ public class ReaderTests(HeadlessSession session)
         Assert.IsType<RotateTransform>(icon.RenderTransform);
     });
 
+    [Fact(DisplayName = "Pinned, the pin draws only its icon: the frame around it renders in the list's own background")]
+    public Task Pin_Pinned_HasNoBackground() => session.RunAsync(() =>
+    {
+        var (window, reader, _) = ShowReader(s_document, pinned: true);
+        var panel = Assert.IsAssignableFrom<ISolidColorBrush>(reader.Outline.Background).Color;
+
+        Assert.Equal(panel, PixelBesideIcon(window, reader.Outline.PinButton));
+    });
+
+    [Fact(DisplayName = "The pin takes a light background under the pointer, pinned or not, and drops it when the pointer leaves")]
+    public Task Pin_Hover_ShowsBackground() => session.RunAsync(() =>
+    {
+        var (window, reader, _) = ShowReader(s_document);
+        Click(window, reader.Rail);
+        var pin = reader.Outline.PinButton;
+        var panel = Assert.IsAssignableFrom<ISolidColorBrush>(reader.Outline.Background).Color;
+        var onPin = pin.TranslatePoint(new Point(pin.Bounds.Width / 2, pin.Bounds.Height / 2), window)!.Value;
+        var offPin = pin.TranslatePoint(new Point(-40, pin.Bounds.Height / 2), window)!.Value;
+
+        window.MouseMove(onPin);
+        Dispatcher.UIThread.RunJobs();
+        Assert.NotEqual(panel, PixelBesideIcon(window, pin));
+
+        Click(window, pin);
+        Assert.True(reader.OutlinePinned);
+        Assert.NotEqual(panel, PixelBesideIcon(window, pin));
+
+        window.MouseMove(offPin);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(panel, PixelBesideIcon(window, pin));
+    });
+
+    /// <summary>
+    /// The colour the window renders inside the pin's padding, left of its icon and halfway down, which is whatever the
+    /// button's template paints there.
+    /// </summary>
+    private static Color PixelBesideIcon(Window window, Control pin) => PixelAt(window, pin, new Point(3, pin.Bounds.Height / 2));
+
     [Fact(DisplayName = "On the right, the rail and the column are on the right")]
     public Task RightSide() => session.RunAsync(() =>
     {

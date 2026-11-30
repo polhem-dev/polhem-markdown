@@ -9,6 +9,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The pin of the reader's table of contents shows only its icon while pinned, with no filled square behind it, in
+  both the Avalonia and the Blazor reader.
+
 ## [0.7.1] - 2026-11-30
 
 Details: [docs/en/changelogs/0.7.1.md](docs/en/changelogs/0.7.1.md)
