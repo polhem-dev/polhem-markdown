@@ -222,9 +222,13 @@ Polhem.Markdown.Avalonia.MarkdownViewer.GetSourceOffset(double verticalOffset) -
 Polhem.Markdown.Avalonia.MarkdownViewer.GetVerticalOffset(int sourceOffset) -> double?
 Polhem.Markdown.Avalonia.MarkdownViewer.Headings.get -> System.Collections.Generic.IReadOnlyList<Polhem.Markdown.MarkdownHeading!>!
 Polhem.Markdown.Avalonia.MarkdownViewer.HeadingsChanged -> System.EventHandler?
+Polhem.Markdown.Avalonia.MarkdownViewer.HeldBackImages.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!
+Polhem.Markdown.Avalonia.MarkdownViewer.HeldBackImagesChanged -> System.EventHandler?
 Polhem.Markdown.Avalonia.MarkdownViewer.ImageActivated -> System.EventHandler<Polhem.Markdown.Avalonia.MarkdownImageActivatedEventArgs!>?
 Polhem.Markdown.Avalonia.MarkdownViewer.ImageLoader.get -> System.Func<System.Uri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.IO.Stream?>!>?
 Polhem.Markdown.Avalonia.MarkdownViewer.ImageLoader.set -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.ImageRequestFilter.get -> System.Func<System.Uri!, bool>?
+Polhem.Markdown.Avalonia.MarkdownViewer.ImageRequestFilter.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.ImageSaveRequested -> System.EventHandler<Polhem.Markdown.Avalonia.MarkdownImageSaveRequestedEventArgs!>?
 Polhem.Markdown.Avalonia.MarkdownViewer.IsFindOpen.get -> bool
 Polhem.Markdown.Avalonia.MarkdownViewer.IsStreaming.get -> bool
@@ -239,6 +243,7 @@ Polhem.Markdown.Avalonia.MarkdownViewer.OpenFind(string? text = null) -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.Options.get -> Polhem.Markdown.MarkdownOptions?
 Polhem.Markdown.Avalonia.MarkdownViewer.Options.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.RefreshCodeBlockActions() -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.ReloadHeldBackImages() -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.RuleBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownViewer.RuleBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.ScrollToHeading(string! id) -> bool
