@@ -50,6 +50,7 @@ shows the start of the sample text in each.
 | HTML that README files use | `<div align>`, `<details>`, `<sup>`, `<kbd>`, `<img>`, `<picture>`; other HTML is dropped | ✓ | ✓ |
 | Link schemes | Only allowed schemes can be clicked (`http`, `https`, `mailto` by default) | ✓ | ✓ |
 | Image schemes | Only allowed schemes load (`https` by default) | ✓ | ✓ |
+| Image hosts | Only listed hosts load, when the host lists any (`AllowedImageHosts`) | ✓ | ✓ |
 | SVG images | | Trusted badge hosts | Every allowed image |
 | Selecting text | A drag runs across blocks; copying gives plain text, with tabs between table cells | ✓ | ✓ |
 | Streaming | Set the text again as a reply arrives; with `IsStreaming`, syntax the reply leaves open shows as it will once complete | ✓ | ✓ |
@@ -89,8 +90,9 @@ The sections below and each viewer's README give the details.
   ![Centered text, a details section, a dropped script and a footnote](docs/images/viewer-html.png)
 
 - **Safety**: only links with an allowed scheme (by default `http`, `https` and `mailto`) can be clicked, and only
-  images from an allowed scheme (by default `https`) load. A host can add a scheme of its own and decide what such a
-  link does.
+  images from an allowed scheme (by default `https`) load. An application that shows untrusted text, such as a model's
+  reply, can also list the hosts images may load from (`AllowedImageHosts`), so an image cannot carry the conversation
+  to any server. A host can add a scheme of its own and decide what such a link does.
 - **Streaming**: the text can be set again as a reply arrives, and only the blocks it changes are rendered again. With
   `IsStreaming` set, the syntax the reply leaves open, such as an unclosed emphasis or a link whose address is still
   arriving, shows as it will once the reply is complete, so markers do not show and then jump. The gallery's replay

@@ -36,6 +36,32 @@ public sealed class MarkdownOptions
     };
 
     /// <summary>
+    /// Gets the hosts an image may be loaded from, after its scheme is allowed by <see cref="AllowedImageSchemes"/>. The
+    /// default, an empty set, allows any host.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// With any entry, an image loads only when its host matches one, and every other image shows its alternative text, as
+    /// one with a disallowed scheme does. The check applies to the source as written or resolved against
+    /// <see cref="BaseUri"/>, to every source of an image, those for a dark or a light theme included, in both viewers and
+    /// in <see cref="MarkdownHtml"/>. An image without a host, such as a <c>file</c> one, matches no entry.
+    /// </para>
+    /// <para>
+    /// An entry such as <c>docs.example.com</c> matches that host only, not its subdomains; <c>*.cdn.example.com</c>
+    /// matches the subdomains of <c>cdn.example.com</c>, not that host itself. Hosts are compared in their IDN form
+    /// (<see cref="Uri.IdnHost"/>), without regard to case. An entry may name a port (<c>example.com:8443</c>); one without
+    /// matches the scheme's default port only.
+    /// </para>
+    /// <para>
+    /// List only hosts the application controls: a host where anyone can publish a file, or read the requests, gives no
+    /// protection. The Avalonia viewer's own loader follows a redirect only to an allowed address. The Blazor viewer's
+    /// images are loaded by the browser, which follows redirects anywhere, so an allowed host with an open redirect sends
+    /// the request on. The set decides where requests go, not what an image shows.
+    /// </para>
+    /// </remarks>
+    public ISet<string> AllowedImageHosts { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
     /// Gets or sets whether <c>mermaid</c> code blocks are drawn as diagrams. The default is <see langword="true"/>.
     /// </summary>
     /// <remarks>

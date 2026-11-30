@@ -60,6 +60,18 @@ public partial class MarkdownViewer
     /// </remarks>
     public ISet<string> TrustedSvgHosts { get; } = new HashSet<string>(SvgTrust.DefaultHosts, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Whether the viewer's own loader may request an address, such as the target of a redirect: its scheme and its host
+    /// are allowed by <see cref="Options"/>, as they are now. The sets are copied, as the loader runs on another thread.
+    /// </summary>
+    internal Func<Uri, bool> ImageAddressPolicy()
+    {
+        var options = Options ?? new MarkdownOptions();
+        var schemes = new HashSet<string>(options.AllowedImageSchemes, StringComparer.OrdinalIgnoreCase);
+        var hosts = options.AllowedImageHosts.ToList();
+        return uri => schemes.Contains(uri.Scheme) && ImageHosts.Allows(hosts, uri);
+    }
+
     /// <summary>The bytes the decoded images take now, for tests.</summary>
     internal long ImageBytesInUse => _imageBudget.Used;
 
@@ -74,6 +86,7 @@ public partial class MarkdownViewer
             return loading;
         }
         var loader = _imageLoader;
+        var allowed = ImageAddressPolicy();
         var trustedHosts = new HashSet<string>(TrustedSvgHosts, StringComparer.OrdinalIgnoreCase);
         loading = Task.Run(async () =>
         {
@@ -89,7 +102,7 @@ public partial class MarkdownViewer
                 var trusted = SvgTrust.IsTrusted(source, trustedHosts);
                 if (loader is null)
                 {
-                    var (data, final) = await ImageSources.FetchAsync(source, CancellationToken.None).ConfigureAwait(false);
+                    var (data, final) = await ImageSources.FetchAsync(source, allowed, CancellationToken.None).ConfigureAwait(false);
                     stream = data;
                     trusted = trusted && SvgTrust.IsTrusted(final, trustedHosts);
                 }
