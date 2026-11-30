@@ -609,7 +609,9 @@ function endPreview(editor) {
 // Tells the component where the preview is and whether it is pending (0), undone (1) or over (2), when that changed.
 function reportPreview(editor, preview = editor.preview) {
   if (!preview) return;
-  const state = preview.ended ? 2 : preview.applied ? 0 : 1, { os, ps, pl } = preview.span;
+  const { os, ps, pl } = preview.span;
+  let state = preview.applied ? 0 : 1;
+  if (preview.ended) state = 2;
   const report = [preview.id, state, os, ps - os, pl], last = editor.reportedPreview;
   if (last && report.every((value, index) => value === last[index])) return;
   editor.reportedPreview = report;
@@ -640,7 +642,11 @@ function resolve(editor, preview, accept) {
     const edit = { start: os, removed: editor.local.slice(os, pe), inserted: preview.text };
     textarea.setRangeText(preview.text, os, pe, "preserve");
     commit(editor, edit, true);
-    const after = offset => offset <= os ? offset : offset >= ps ? offset + length - original.length : os + length;
+    // Where an offset lands once the original range becomes the proposed text: after that text, if it was inside it.
+    const after = offset => {
+      if (offset <= os) return offset;
+      return offset >= ps ? offset + length - original.length : os + length;
+    };
     [start, end] = [after(start), after(end)];
     textarea.setSelectionRange(start, end);
     record(editor, [{ start: os, removed: original, inserted: preview.text }], "command", before, [start, end]);
@@ -831,29 +837,35 @@ function history(editor, which) {
   }
   const step = (which === "undo" ? editor.undo : editor.redo).pop();
   if (!step) return false;
-  const preview = step.preview;
-  if (which === "undo") {
-    // The preview stops being pending before its text goes, so it does not take the removal for a change to that text.
-    if (preview && !preview.ended) preview.applied = false;
-    for (const edit of [...step.edits].reverse()) replay(editor, edit.start, edit.start + edit.inserted.length, edit.removed);
-    textarea.setSelectionRange(step.selectionBefore[0], step.selectionBefore[1]);
-    editor.redo.push(step);
-  } else {
-    for (const edit of step.edits) replay(editor, edit.start, edit.start + edit.removed.length, edit.inserted);
-    textarea.setSelectionRange(step.selectionAfter[0], step.selectionAfter[1]);
-    step.time = 0;
-    editor.undo.push(step);
-    if (preview && !preview.ended) {
-      preview.applied = true;
-      preview.span = { ...preview.initial };
-      render(editor);
-    }
-  }
+  if (which === "undo") undoStep(editor, step);
+  else redoStep(editor, step);
   send(editor);
-  if (preview) reportPreview(editor, preview);
+  if (step.preview) reportPreview(editor, step.preview);
   updateHistoryButtons(editor);
   scheduleSelectionReport(editor);
   return true;
+}
+
+function undoStep(editor, step) {
+  const preview = step.preview;
+  // The preview stops being pending before its text goes, so it does not take the removal for a change to that text.
+  if (preview && !preview.ended) preview.applied = false;
+  for (const edit of [...step.edits].reverse()) replay(editor, edit.start, edit.start + edit.inserted.length, edit.removed);
+  editor.textarea.setSelectionRange(step.selectionBefore[0], step.selectionBefore[1]);
+  editor.redo.push(step);
+}
+
+function redoStep(editor, step) {
+  const preview = step.preview;
+  for (const edit of step.edits) replay(editor, edit.start, edit.start + edit.removed.length, edit.inserted);
+  editor.textarea.setSelectionRange(step.selectionAfter[0], step.selectionAfter[1]);
+  step.time = 0;
+  editor.undo.push(step);
+  if (preview && !preview.ended) {
+    preview.applied = true;
+    preview.span = { ...preview.initial };
+    render(editor);
+  }
 }
 
 // Makes an edit of an undo or a redo, which the step already holds.
@@ -971,16 +983,21 @@ function replayQueue(editor) {
     if (item.run) item.done(item.run());
     else if (item.history) history(editor, item.history);
     else if (item.command || item.key) act(editor, item);
-    else if (item.input === "deleteContentBackward") {
-      if (start < end) apply(editor, start, end, "", "typing");
-      else if (start > 0) apply(editor, start - 1, start, "", "typing");
-    } else if (item.input === "deleteContentForward") {
-      apply(editor, start, start < end ? end : Math.min(end + 1, editor.local.length), "", "typing");
-    } else if (item.input === "insertLineBreak" || item.input === "insertParagraph") {
-      apply(editor, start, end, "\n", "other");
-    } else if (item.data) {
-      apply(editor, start, end, item.data, item.input === "insertFromPaste" ? "other" : "typing");
-    }
+    else replayInput(editor, item, start, end);
+  }
+}
+
+// Types a key held back while a command waited, over the selection from `start` to `end`.
+function replayInput(editor, item, start, end) {
+  if (item.input === "deleteContentBackward") {
+    if (start < end) apply(editor, start, end, "", "typing");
+    else if (start > 0) apply(editor, start - 1, start, "", "typing");
+  } else if (item.input === "deleteContentForward") {
+    apply(editor, start, start < end ? end : Math.min(end + 1, editor.local.length), "", "typing");
+  } else if (item.input === "insertLineBreak" || item.input === "insertParagraph") {
+    apply(editor, start, end, "\n", "other");
+  } else if (item.data) {
+    apply(editor, start, end, item.data, item.input === "insertFromPaste" ? "other" : "typing");
   }
 }
 
@@ -1092,7 +1109,7 @@ function markBands(editor) {
   return bands;
 }
 
-const escapeAttribute = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+const escapeAttribute = text => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
 // Draws the colored text, replacing only the lines whose markup changed, so typing in a long text stays quick.
 function render(editor) {
