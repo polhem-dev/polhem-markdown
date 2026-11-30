@@ -1,4 +1,1 @@
 #nullable enable
-Polhem.Markdown.Avalonia.MarkdownViewer.CopyAsync() -> System.Threading.Tasks.Task!
-Polhem.Markdown.Avalonia.MarkdownViewer.SelectAll() -> void
-Polhem.Markdown.Avalonia.MarkdownViewer.SelectedText.get -> string!

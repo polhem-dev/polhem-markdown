@@ -204,6 +204,7 @@ Polhem.Markdown.Avalonia.MarkdownViewer.CodeStringBrush.get -> Avalonia.Media.IB
 Polhem.Markdown.Avalonia.MarkdownViewer.CodeStringBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.CodeTagBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownViewer.CodeTagBrush.set -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.CopyAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Avalonia.MarkdownViewer.CopyCodeLabel.get -> string!
 Polhem.Markdown.Avalonia.MarkdownViewer.CopyCodeLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.CurrentFindMatch.get -> int
@@ -241,6 +242,8 @@ Polhem.Markdown.Avalonia.MarkdownViewer.RefreshCodeBlockActions() -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.RuleBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownViewer.RuleBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.ScrollToHeading(string! id) -> bool
+Polhem.Markdown.Avalonia.MarkdownViewer.SelectAll() -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.SelectedText.get -> string!
 Polhem.Markdown.Avalonia.MarkdownViewer.SourceRequested -> System.EventHandler<Polhem.Markdown.Avalonia.MarkdownSourceRequestedEventArgs!>?
 Polhem.Markdown.Avalonia.MarkdownViewer.TrustedSvgHosts.get -> System.Collections.Generic.ISet<string!>!
 Polhem.Markdown.Avalonia.MarkdownViewer.ZoomImages.get -> bool
