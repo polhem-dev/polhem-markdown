@@ -44,10 +44,11 @@ public partial class MarkdownViewer
     private DispatcherTimer? _scrollTimer;
 
     /// <summary>
-    /// The selected text of the whole document, in document order: the selected part of each text, with a line break
-    /// between items of a list and rows of a table, a tab between cells of a row, and an empty line between other blocks.
+    /// Gets the selected text of the whole document, as the copy key copies it: in document order, the selected part of
+    /// each text, with a line break between items of a list and rows of a table, a tab between cells of a row, and an
+    /// empty line between other blocks. Images and formulas are given as text. Empty when nothing is selected.
     /// </summary>
-    internal string SelectedText
+    public string SelectedText
     {
         get
         {
@@ -74,8 +75,9 @@ public partial class MarkdownViewer
     /// <summary>Whether more than one text has a selection, which only the viewer can copy as a whole.</summary>
     internal bool SpansTexts => Texts().Count(text => text.SelectionStart != text.SelectionEnd) > 1;
 
-    /// <summary>Selects the text of the whole document.</summary>
-    internal void SelectAll()
+    /// <summary>Selects the text of the whole document, as the select-all key does.</summary>
+    /// <remarks>A host's Edit menu that takes the key calls this instead.</remarks>
+    public void SelectAll()
     {
         var texts = Texts();
         if (texts.Count == 0)
@@ -347,7 +349,7 @@ public partial class MarkdownViewer
         }
         else if (keys.Copy.Any(gesture => gesture.Matches(e)) && SelectedText.Length > 0)
         {
-            _ = CopySelectionAsync();
+            _ = CopyAsync();
             e.Handled = true;
         }
     }
@@ -360,12 +362,18 @@ public partial class MarkdownViewer
     {
         if (SelectedText.Length > 0)
         {
-            _ = CopySelectionAsync();
+            _ = CopyAsync();
             e.Handled = true;
         }
     }
 
-    private async Task CopySelectionAsync()
+    /// <summary>Puts <see cref="SelectedText"/> on the clipboard, as the copy key does.</summary>
+    /// <remarks>
+    /// It does nothing when nothing is selected or the viewer is not in a window. A host's Edit menu that takes the key
+    /// calls this instead.
+    /// </remarks>
+    /// <returns>A task that completes when the text is on the clipboard.</returns>
+    public async Task CopyAsync()
     {
         var text = SelectedText;
         if (text.Length > 0 && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
