@@ -168,7 +168,7 @@ public class MathTests(HeadlessSession session)
     });
 
     private static Color Foreground(FormulaView view) =>
-        Assert.IsAssignableFrom<ISolidColorBrush>(view.GetValue(TextElement.ForegroundProperty)).Color;
+        Assert.IsType<ISolidColorBrush>(view.GetValue(TextElement.ForegroundProperty), exactMatch: false).Color;
 
     /// <summary>Whether some pixel of the drawn formula is <paramref name="colour"/>, give or take its edges' smoothing.</summary>
     private static bool HasInk(Window window, FormulaView view, Color colour)
