@@ -429,11 +429,21 @@ public partial class MarkdownViewer : Control
     {
         var args = new MarkdownLinkActivatedEventArgs(uri);
         source.RaiseEvent(args);
-        if (!args.Handled && TopLevel.GetTopLevel(this)?.Launcher is { } launcher)
+        if (!args.Handled && CanLaunch(uri) && TopLevel.GetTopLevel(this)?.Launcher is { } launcher)
         {
             _ = launcher.LaunchUriAsync(uri);
         }
     }
+
+    /// <summary>
+    /// Whether the viewer opens <paramref name="uri"/> itself when the host leaves a link unhandled: any address the
+    /// options allowed, except a <c>file</c> address that names a share on another computer.
+    /// </summary>
+    /// <remarks>
+    /// WARNING: on Windows, opening a share connects to its host and hands it the user's credentials (see
+    /// <see cref="Images.LocalFile"/>).
+    /// </remarks>
+    internal static bool CanLaunch(Uri uri) => uri.Scheme != Uri.UriSchemeFile || Images.LocalFile.TryGetPath(uri, out _);
 
     /// <summary>Whether the viewer's theme is dark, or derives from the dark one, which picks a picture's source.</summary>
     internal bool IsDarkTheme => ActualThemeVariant is { } theme

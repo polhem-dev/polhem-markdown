@@ -38,6 +38,10 @@ public class LocalFileTests
         Assert.False(LocalFile.TryGetPath(new Uri(folder, relative), out _));
     }
 
+    [Fact(DisplayName = "A file address whose path the system cannot take is not a local file")]
+    public void TryGetPath_InvalidPath_IsRefused() =>
+        Assert.False(LocalFile.TryGetPath(new Uri("file:///tmp/a%00b.png"), out _));
+
     [Theory(DisplayName = "An address that is not a file is not a local file")]
     [InlineData("https://example.com/x.png")]
     [InlineData("http://example.com/x.png")]
@@ -57,4 +61,17 @@ public class LocalFileTests
     [InlineData(null, false)]
     public void IsDriveRoot_OnlyDriveRoots(string? root, bool expected) =>
         Assert.Equal(expected, LocalFile.IsDriveRoot(root));
+
+    [Theory(DisplayName = "The viewer does not open a link to a share on another computer itself")]
+    [InlineData("file://evil.example/share/x.md", false)]
+    [InlineData("file:///%5Cevil.example/share/x.md", false)]
+    [InlineData("file:///%2Fevil.example/share/x.md", false)]
+    [InlineData("https://example.com/x.md", true)]
+    [InlineData("mailto:someone@example.com", true)]
+    public void CanLaunch_RefusesShares(string address, bool expected) =>
+        Assert.Equal(expected, MarkdownViewer.CanLaunch(new Uri(address)));
+
+    [Fact(DisplayName = "The viewer opens a link to a file on this computer itself")]
+    public void CanLaunch_LocalFile() =>
+        Assert.True(MarkdownViewer.CanLaunch(new Uri(Path.Combine(Path.GetTempPath(), "x.md"))));
 }

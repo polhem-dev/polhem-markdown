@@ -10,7 +10,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 - The Avalonia viewer no longer reads a `file` image whose path escapes its leading slashes (`file:///%5Chost/share/a.png`)
-  and so names a network share on Windows; it decides from the resolved path, before looking at the file (#147).
+  and so names a network share on Windows; it decides from the resolved path, before looking at the file. It also no
+  longer opens a `file` link to a share itself when the host leaves the link unhandled (#147).
 - A block formula in the Avalonia viewer is drawn again in the new text colour when the theme or the viewer's foreground
   changes, instead of keeping the old one (#148).
 
