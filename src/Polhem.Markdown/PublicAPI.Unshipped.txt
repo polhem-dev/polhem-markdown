@@ -1,1 +1,2 @@
 #nullable enable
+Polhem.Markdown.MarkdownOptions.AllowedImageHosts.get -> System.Collections.Generic.ISet<string!>!

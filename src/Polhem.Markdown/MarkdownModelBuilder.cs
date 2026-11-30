@@ -34,6 +34,9 @@ internal sealed partial class MarkdownModelBuilder
 {
     private readonly string _markdown;
     private readonly MarkdownOptions _options;
+
+    /// <summary>The image hosts of <see cref="_options"/>, read once for the build.</summary>
+    private readonly ImageHosts _imageHosts;
     private readonly Dictionary<HeadingBlock, string> _headingIds = [];
     private readonly List<MarkdownHeading> _headings = [];
     private readonly HashSet<string> _ids = [];
@@ -53,6 +56,7 @@ internal sealed partial class MarkdownModelBuilder
     {
         _markdown = markdown;
         _options = options;
+        _imageHosts = new ImageHosts(options.AllowedImageHosts);
     }
 
     /// <summary>Parses <paramref name="markdown"/> into the model.</summary>

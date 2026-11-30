@@ -61,7 +61,10 @@ internal sealed partial class MarkdownModelBuilder
     }
 
     /// <summary>The URI of an image source the policy allows, or <see langword="null"/>.</summary>
-    internal Uri? ImageSource(string? source) => TryCreateTarget(source, _options.AllowedImageSchemes, out var uri) ? uri : null;
+    internal Uri? ImageSource(string? source) =>
+        TryCreateTarget(source, _options.AllowedImageSchemes, out var uri) && _imageHosts.Allows(uri)
+            ? uri
+            : null;
 
     /// <summary>
     /// The URI a link goes to: its target when the target names its scheme, otherwise the target as a relative reference

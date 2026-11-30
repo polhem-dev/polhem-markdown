@@ -62,7 +62,7 @@ public partial class MarkdownViewer
         try
         {
             var stream = loader is null
-                ? (await ImageSources.FetchAsync(source, CancellationToken.None).ConfigureAwait(false)).Data
+                ? (await ImageSources.FetchAsync(source, ImageAddressPolicy(), CancellationToken.None).ConfigureAwait(false)).Data
                 : await loader(source, CancellationToken.None).ConfigureAwait(false);
             await using var owned = stream;
             return stream is null ? null : await ImageSources.ReadLimitedAsync(stream, CancellationToken.None).ConfigureAwait(false);

@@ -13,7 +13,7 @@ public sealed class MarkdownHtmlOptions
     /// </summary>
     /// <remarks>
     /// The function receives each image source that passed the safety policy (see
-    /// <see cref="MarkdownOptions.AllowedImageSchemes"/>), the sources for a dark or a light theme included, and returns
+    /// <see cref="MarkdownOptions.AllowedImageSchemes"/> and <see cref="MarkdownOptions.AllowedImageHosts"/>), the sources for a dark or a light theme included, and returns
     /// <see langword="null"/> to keep that image as a link. It is called once for each source, while the HTML is written;
     /// an exception it throws ends the call that writes the HTML. The package never reads a file or the network itself.
     /// </remarks>
