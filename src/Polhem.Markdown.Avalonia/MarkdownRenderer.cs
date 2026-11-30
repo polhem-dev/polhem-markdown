@@ -210,6 +210,9 @@ internal sealed partial class MarkdownRenderer
         Template = new FuncControlTemplate<CheckBox>((_, _) => TaskBox(isChecked)),
     };
 
+    /// <summary>How much of the text colour an unchecked task box's border takes; the Blazor viewer's style sheet matches it.</summary>
+    internal const double UncheckedTaskBoxOpacity = 0.6;
+
     private Panel TaskBox(bool isChecked)
     {
         var box = new Border { CornerRadius = new CornerRadius(3), BorderThickness = new Thickness(1) };
@@ -230,7 +233,10 @@ internal sealed partial class MarkdownRenderer
         }
         else
         {
-            box.Bind(Border.BorderBrushProperty, _viewer.GetObservable(MarkdownViewer.RuleBrushProperty));
+            // NOTE: the text colour, faded, rather than RuleBrush, which is too faint for the parts of a control that show
+            // its state (WCAG 1.4.11 asks for 3:1). Only the border is drawn, so the opacity fades nothing else.
+            box.Bind(Border.BorderBrushProperty, _viewer.GetObservable(TextElement.ForegroundProperty));
+            box.Opacity = UncheckedTaskBoxOpacity;
         }
         return panel;
     }

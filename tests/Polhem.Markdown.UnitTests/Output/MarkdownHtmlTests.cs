@@ -237,6 +237,21 @@ public class MarkdownHtmlTests
         Assert.Contains("var(--pmd-link, #3b82f6)", sheet, StringComparison.Ordinal);
     }
 
+    [Fact(DisplayName = "An unchecked task box is drawn in the faded text colour, as in the Avalonia viewer, not in the faint rule colour")]
+    public void StyleSheet_UncheckedTaskBox_TakesTheTextColour()
+    {
+        var css = File.ReadAllText(Path.Combine(RepositoryPaths.SourceDirectory(), "Polhem.Markdown.Blazor", "wwwroot", "polhem-markdown.css"));
+        const string selector = ".pmd .pmd-task > input {";
+        var start = css.IndexOf(selector, StringComparison.Ordinal);
+        Assert.True(start >= 0);
+        var rule = css[start..css.IndexOf('}', start)];
+
+        Assert.Contains("color: inherit;", rule, StringComparison.Ordinal);
+        Assert.Contains("border: 1px solid currentColor;", rule, StringComparison.Ordinal);
+        Assert.Contains("opacity: 0.6;", rule, StringComparison.Ordinal);
+        Assert.DoesNotContain("--pmd-rule", rule, StringComparison.Ordinal);
+    }
+
     private static int Count(string text, string value)
     {
         var count = 0;

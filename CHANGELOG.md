@@ -14,6 +14,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
   longer opens a `file` link to a share itself when the host leaves the link unhandled (#147).
 - A block formula in the Avalonia viewer is drawn again in the new text colour when the theme or the viewer's foreground
   changes, instead of keeping the old one (#148).
+- An unchecked task box is drawn in the text colour, faded, rather than in the rule colour, so it stands out from the
+  background by at least 3:1 in light and dark themes, in both viewers (#149).
 
 ## [0.7.2] - 2026-11-30
 
