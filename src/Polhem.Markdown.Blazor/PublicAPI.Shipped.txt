@@ -1,16 +1,21 @@
 #nullable enable
 Polhem.Markdown.Blazor.MarkdownEditor
+Polhem.Markdown.Blazor.MarkdownEditor.AddMark(int start, int length, Polhem.Markdown.Blazor.MarkdownRangeMarkStyle style, string! color, object? owner = null) -> Polhem.Markdown.Blazor.MarkdownRangeMark!
 Polhem.Markdown.Blazor.MarkdownEditor.AdditionalAttributes.get -> System.Collections.Generic.IReadOnlyDictionary<string!, object!>?
 Polhem.Markdown.Blazor.MarkdownEditor.AdditionalAttributes.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.ApplyFormatAsync(Polhem.Markdown.MarkdownFormat format) -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownEditor.Class.get -> string?
 Polhem.Markdown.Blazor.MarkdownEditor.Class.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.ClearMarks() -> void
+Polhem.Markdown.Blazor.MarkdownEditor.ClearMarks(object! owner) -> void
 Polhem.Markdown.Blazor.MarkdownEditor.CycleHeadingAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownEditor.DisposeAsync() -> System.Threading.Tasks.ValueTask
 Polhem.Markdown.Blazor.MarkdownEditor.FirstVisibleSourceOffset.get -> int
 Polhem.Markdown.Blazor.MarkdownEditor.FirstVisibleSourceOffsetChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
 Polhem.Markdown.Blazor.MarkdownEditor.FirstVisibleSourceOffsetChanged.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.FocusAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.GetMarkdownWithoutPreview() -> string!
+Polhem.Markdown.Blazor.MarkdownEditor.GetTextBoundsAsync(int start, int length) -> System.Threading.Tasks.Task<Polhem.Markdown.Blazor.MarkdownTextBounds?>!
 Polhem.Markdown.Blazor.MarkdownEditor.IsReadOnly.get -> bool
 Polhem.Markdown.Blazor.MarkdownEditor.IsReadOnly.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.Markdown.get -> string?
@@ -18,8 +23,19 @@ Polhem.Markdown.Blazor.MarkdownEditor.Markdown.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.MarkdownChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string!>
 Polhem.Markdown.Blazor.MarkdownEditor.MarkdownChanged.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.MarkdownEditor() -> void
+Polhem.Markdown.Blazor.MarkdownEditor.Marks.get -> System.Collections.Generic.IReadOnlyList<Polhem.Markdown.Blazor.MarkdownRangeMark!>!
+Polhem.Markdown.Blazor.MarkdownEditor.PreviewReplaceAsync(int start, int length, string! text) -> System.Threading.Tasks.Task<Polhem.Markdown.Blazor.MarkdownReplacementPreview?>!
 Polhem.Markdown.Blazor.MarkdownEditor.RedoAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.RemoveMark(Polhem.Markdown.Blazor.MarkdownRangeMark! mark) -> bool
+Polhem.Markdown.Blazor.MarkdownEditor.ReplaceAsync(System.Collections.Generic.IEnumerable<Polhem.Markdown.MarkdownReplacement!>! replacements) -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.ReplaceAsync(int start, int length, string! text) -> System.Threading.Tasks.Task<bool>!
 Polhem.Markdown.Blazor.MarkdownEditor.ScrollToSourceOffsetAsync(int sourceOffset) -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.SelectAsync(int start, int length) -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.SelectedText.get -> string!
+Polhem.Markdown.Blazor.MarkdownEditor.SelectionChanged.get -> Microsoft.AspNetCore.Components.EventCallback
+Polhem.Markdown.Blazor.MarkdownEditor.SelectionChanged.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.SelectionLength.get -> int
+Polhem.Markdown.Blazor.MarkdownEditor.SelectionStart.get -> int
 Polhem.Markdown.Blazor.MarkdownEditor.SetCaretOffsetAsync(int sourceOffset) -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownEditor.ShowLineNumbers.get -> bool
 Polhem.Markdown.Blazor.MarkdownEditor.ShowLineNumbers.set -> void
@@ -28,6 +44,8 @@ Polhem.Markdown.Blazor.MarkdownEditor.ShowToolbar.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarLabels.get -> System.Func<Polhem.Markdown.MarkdownToolbarItem, string?>?
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarLabels.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.UndoAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.ViewChanged.get -> Microsoft.AspNetCore.Components.EventCallback
+Polhem.Markdown.Blazor.MarkdownEditor.ViewChanged.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.WordWrap.get -> bool
 Polhem.Markdown.Blazor.MarkdownEditor.WordWrap.set -> void
 Polhem.Markdown.Blazor.MarkdownImageActivatedEventArgs
@@ -41,6 +59,17 @@ Polhem.Markdown.Blazor.MarkdownImageSaveRequestedEventArgs.Uri.get -> System.Uri
 Polhem.Markdown.Blazor.MarkdownLinkActivatedEventArgs
 Polhem.Markdown.Blazor.MarkdownLinkActivatedEventArgs.MarkdownLinkActivatedEventArgs(System.Uri! uri) -> void
 Polhem.Markdown.Blazor.MarkdownLinkActivatedEventArgs.Uri.get -> System.Uri!
+Polhem.Markdown.Blazor.MarkdownRangeMark
+Polhem.Markdown.Blazor.MarkdownRangeMark.Color.get -> string!
+Polhem.Markdown.Blazor.MarkdownRangeMark.IsRemoved.get -> bool
+Polhem.Markdown.Blazor.MarkdownRangeMark.Length.get -> int
+Polhem.Markdown.Blazor.MarkdownRangeMark.Owner.get -> object?
+Polhem.Markdown.Blazor.MarkdownRangeMark.Start.get -> int
+Polhem.Markdown.Blazor.MarkdownRangeMark.Style.get -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Background = 0 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Strikethrough = 2 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Underline = 1 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
 Polhem.Markdown.Blazor.MarkdownReader
 Polhem.Markdown.Blazor.MarkdownReader.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Polhem.Markdown.Blazor.MarkdownReader.ChildContent.set -> void
@@ -61,9 +90,31 @@ Polhem.Markdown.Blazor.MarkdownReader.TextMaxWidth.get -> int?
 Polhem.Markdown.Blazor.MarkdownReader.TextMaxWidth.set -> void
 Polhem.Markdown.Blazor.MarkdownReader.UnpinOutlineLabel.get -> string!
 Polhem.Markdown.Blazor.MarkdownReader.UnpinOutlineLabel.set -> void
+Polhem.Markdown.Blazor.MarkdownReplacementPreview
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.AcceptAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.IsPending.get -> bool
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.Length.get -> int
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.PendingChanged -> System.EventHandler?
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.ProposedStart.get -> int
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.RejectAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.Start.get -> int
+Polhem.Markdown.Blazor.MarkdownReplacementPreview.Text.get -> string!
 Polhem.Markdown.Blazor.MarkdownSourceRequestedEventArgs
 Polhem.Markdown.Blazor.MarkdownSourceRequestedEventArgs.MarkdownSourceRequestedEventArgs(int sourceOffset) -> void
 Polhem.Markdown.Blazor.MarkdownSourceRequestedEventArgs.SourceOffset.get -> int
+Polhem.Markdown.Blazor.MarkdownTextBounds
+Polhem.Markdown.Blazor.MarkdownTextBounds.Deconstruct(out double Left, out double Top, out double Width, out double Height) -> void
+Polhem.Markdown.Blazor.MarkdownTextBounds.Equals(Polhem.Markdown.Blazor.MarkdownTextBounds other) -> bool
+Polhem.Markdown.Blazor.MarkdownTextBounds.Height.get -> double
+Polhem.Markdown.Blazor.MarkdownTextBounds.Height.init -> void
+Polhem.Markdown.Blazor.MarkdownTextBounds.Left.get -> double
+Polhem.Markdown.Blazor.MarkdownTextBounds.Left.init -> void
+Polhem.Markdown.Blazor.MarkdownTextBounds.MarkdownTextBounds() -> void
+Polhem.Markdown.Blazor.MarkdownTextBounds.MarkdownTextBounds(double Left, double Top, double Width, double Height) -> void
+Polhem.Markdown.Blazor.MarkdownTextBounds.Top.get -> double
+Polhem.Markdown.Blazor.MarkdownTextBounds.Top.init -> void
+Polhem.Markdown.Blazor.MarkdownTextBounds.Width.get -> double
+Polhem.Markdown.Blazor.MarkdownTextBounds.Width.init -> void
 Polhem.Markdown.Blazor.MarkdownViewer
 Polhem.Markdown.Blazor.MarkdownViewer.Class.get -> string?
 Polhem.Markdown.Blazor.MarkdownViewer.Class.set -> void
@@ -109,9 +160,14 @@ override Polhem.Markdown.Blazor.MarkdownEditor.OnAfterRenderAsync(bool firstRend
 override Polhem.Markdown.Blazor.MarkdownEditor.OnParametersSetAsync() -> System.Threading.Tasks.Task!
 override Polhem.Markdown.Blazor.MarkdownReader.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder! builder) -> void
 override Polhem.Markdown.Blazor.MarkdownReader.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
+override Polhem.Markdown.Blazor.MarkdownTextBounds.GetHashCode() -> int
 override Polhem.Markdown.Blazor.MarkdownViewer.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder! builder) -> void
 override Polhem.Markdown.Blazor.MarkdownViewer.OnAfterRenderAsync(bool firstRender) -> System.Threading.Tasks.Task!
 override Polhem.Markdown.Blazor.MarkdownViewer.OnParametersSet() -> void
 override Polhem.Markdown.Blazor.MarkdownViewer.OnParametersSetAsync() -> System.Threading.Tasks.Task!
+static Polhem.Markdown.Blazor.MarkdownTextBounds.operator !=(Polhem.Markdown.Blazor.MarkdownTextBounds left, Polhem.Markdown.Blazor.MarkdownTextBounds right) -> bool
+static Polhem.Markdown.Blazor.MarkdownTextBounds.operator ==(Polhem.Markdown.Blazor.MarkdownTextBounds left, Polhem.Markdown.Blazor.MarkdownTextBounds right) -> bool
 virtual Polhem.Markdown.Blazor.MarkdownEditor.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
 virtual Polhem.Markdown.Blazor.MarkdownViewer.DisposeAsyncCore() -> System.Threading.Tasks.ValueTask
+~override Polhem.Markdown.Blazor.MarkdownTextBounds.Equals(object obj) -> bool
+~override Polhem.Markdown.Blazor.MarkdownTextBounds.ToString() -> string
