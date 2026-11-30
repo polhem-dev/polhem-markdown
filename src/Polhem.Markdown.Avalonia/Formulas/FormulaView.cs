@@ -50,6 +50,12 @@ internal sealed class FormulaView : Control
             InvalidateMeasure();
             InvalidateVisual();
         }
+        else if (change.Property == TextElement.ForegroundProperty)
+        {
+            // NOTE: the brush is read in Render, and nothing else redraws a formula on its own, as one in a block is,
+            // when a theme change or the host gives the text a new colour.
+            InvalidateVisual();
+        }
     }
 
     // NOTE: the text engine sets an embedded control's bottom on the line's baseline and makes the line taller above it

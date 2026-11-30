@@ -9,6 +9,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- A block formula in the Avalonia viewer is drawn again in the new text colour when the theme or the viewer's foreground
+  changes, instead of keeping the old one (#148).
+
 ## [0.7.2] - 2026-11-30
 
 Details: [docs/en/changelogs/0.7.2.md](docs/en/changelogs/0.7.2.md)

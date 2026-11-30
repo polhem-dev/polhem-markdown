@@ -9,6 +9,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Avalonia 檢視器的 block 數學式在主題或檢視器前景色改變時，會以新的文字顏色重繪，不再維持舊顏色（#148）。
+
 ## [0.7.2] - 2026-11-30
 
 詳細內容：[docs/zh-TW/changelogs/0.7.2.md](docs/zh-TW/changelogs/0.7.2.md)
