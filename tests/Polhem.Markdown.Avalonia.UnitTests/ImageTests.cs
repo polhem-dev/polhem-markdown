@@ -416,6 +416,10 @@ public class ImageTests(HeadlessSession session)
     [InlineData("https://ci.appveyor.com/api/buildjobs/1/artifacts/x.svg", false)]
     [InlineData("https://badgen.net/badge/build/passing/green", true)]
     [InlineData("https://codecov.io/gh/o/r/branch/main/graph/badge.svg", true)]
+    [InlineData("https://sonarcloud.io/api/project_badges/measure?project=o_r&metric=bugs", true)]
+    [InlineData("https://sonarcloud.io/api/project_badges/quality_gate?project=o_r", true)]
+    [InlineData("http://sonarcloud.io/api/project_badges/measure?project=o_r&metric=bugs", false)]
+    [InlineData("https://sonarcloud.io.evil.example/api/project_badges/measure", false)]
     public void IsTrusted_Source(string source, bool trusted)
     {
         var hosts = new HashSet<string>(SvgTrust.DefaultHosts, StringComparer.OrdinalIgnoreCase);
