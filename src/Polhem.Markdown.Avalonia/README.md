@@ -125,6 +125,23 @@ viewer.ImageSaveRequested += (_, e) =>
 };
 ```
 
+To hold back images until the user agrees, as a mail client does with images from other sites, set
+`ImageRequestFilter`. It is asked on the UI thread for each image source the options allow, and, with the viewer's own
+loader, for each redirect target, before anything is requested; an image it refuses shows its alternative text.
+`HeldBackImages` lists the sources held back for the current text, and `HeldBackImagesChanged` reports a change in it.
+`ReloadHeldBackImages` asks again for those, with the filter as it is then; the images already shown are kept and not
+fetched again.
+
+```csharp
+var loadAll = false;
+viewer.ImageRequestFilter = source => loadAll || source.Host == documentAddress.Host;
+viewer.HeldBackImagesChanged += (_, _) => imageBar.IsVisible = viewer.HeldBackImages.Count > 0;
+
+// When the user presses "Load images":
+loadAll = true;
+viewer.ReloadHeldBackImages();
+```
+
 `CodeBlockActions` adds a host's own buttons to code blocks, before the copy button, such as "Insert at cursor" or
 "Run". Each receives the block's code and its language. A button shows its label, or with `IconPath` an icon (SVG path
 data in a 24 by 24 box) with the label as its tooltip and accessible name. `IsVisible` chooses the blocks that show it;

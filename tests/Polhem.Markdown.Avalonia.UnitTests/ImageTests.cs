@@ -319,7 +319,7 @@ public class ImageTests(HeadlessSession session)
     [InlineData("file:////attacker.example/share/x.png")]
     public async Task FetchAsync_FileWithHost_IsRefused(string source)
     {
-        Assert.Null((await ImageSources.FetchAsync(new Uri(source), _ => true, CancellationToken.None)).Data);
+        Assert.Null((await ImageSources.FetchAsync(new Uri(source), _ => true, null, CancellationToken.None)).Data);
     }
 
     [Fact(DisplayName = "An image written by reference is rebuilt when its definition points somewhere else")]

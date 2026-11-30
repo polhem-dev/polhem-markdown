@@ -492,6 +492,7 @@ public partial class MarkdownViewer : Control
         KeepHeadings(document);
         KeepFind();
         ForgetImagesNotIn(document);
+        PublishHeldBackImages();
         _hasThemedImages = document.Blocks.SelectMany(NodeTree.SelfAndDescendants)
             .Any(node => node is ImageNode { DarkSource: not null } or ImageNode { LightSource: not null });
         RenderedNodeTypes = renderer.RenderedNodeTypes;
@@ -522,7 +523,7 @@ public partial class MarkdownViewer : Control
             {
                 // An image written by reference (`![a][r]`) takes its source from a definition elsewhere in the text.
                 // A picture shows the source for the viewer's theme.
-                ImageNode image => "!" + image.SourceFor(IsDarkTheme).AbsoluteUri,
+                ImageNode image => "!" + ImageKey(image.SourceFor(IsDarkTheme)),
                 // A section's key depends on the sections before it with the same summary; its control holds the key.
                 DetailsNode details => "?" + DetailsKey(details),
                 _ => null,

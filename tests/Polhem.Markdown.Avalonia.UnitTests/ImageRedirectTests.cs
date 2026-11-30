@@ -39,7 +39,7 @@ public class ImageRedirectTests
             {
                 viewer.Options.AllowedImageHosts.Add(host);
             }
-            var (data, _) = await ImageSources.FetchAsync(new Uri(source), viewer.ImageAddressPolicy(), CancellationToken.None);
+            var (data, _, _) = await ImageSources.FetchAsync(new Uri(source), viewer.ImageAddressPolicy(), null, CancellationToken.None);
             return (data, server);
         }
         finally

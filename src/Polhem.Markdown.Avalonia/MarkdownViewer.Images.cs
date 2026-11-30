@@ -1,3 +1,4 @@
+using Avalonia.Threading;
 using Polhem.Markdown.Avalonia.Images;
 using Polhem.Markdown.Model;
 
@@ -25,8 +26,8 @@ public partial class MarkdownViewer
     /// </summary>
     /// <remarks>
     /// Set it to add authentication, caching or a proxy. It is called only for sources whose scheme is in
-    /// <see cref="MarkdownOptions.AllowedImageSchemes"/> and whose host <see cref="MarkdownOptions.AllowedImageHosts"/>
-    /// allows. It answers for any redirect it follows: with a host list, turn off automatic redirects and check each
+    /// <see cref="MarkdownOptions.AllowedImageSchemes"/>, whose host <see cref="MarkdownOptions.AllowedImageHosts"/>
+    /// allows, and that <see cref="ImageRequestFilter"/> does not hold back. It answers for any redirect it follows: with a host list, turn off automatic redirects and check each
     /// target, or the list does not hold past the first request. It runs on a background thread, once per source while
     /// the viewer remembers it; an image larger than 10 MB, one that cannot be decoded, and one past the viewer's budget for decoded
     /// images show their alternative text. An SVG image is drawn only from a host in <see cref="TrustedSvgHosts"/>, and
@@ -43,6 +44,7 @@ public partial class MarkdownViewer
                 ReleaseWhenLoaded(loading);
             }
             _images.Clear();
+            _heldBack.Clear();
             Update(fullRebuild: true);
         }
     }
@@ -87,8 +89,14 @@ public partial class MarkdownViewer
         {
             return loading;
         }
+        if (ImageRequestFilter is { } filter && !filter(source))
+        {
+            return HoldBack(source);
+        }
         var loader = _imageLoader;
         var allowed = ImageAddressPolicy();
+        var consent = ImageRequestConsent();
+        Task<LoadedImage?>? self = null;
         var trustedHosts = new HashSet<string>(TrustedSvgHosts, StringComparer.OrdinalIgnoreCase);
         loading = Task.Run(async () =>
         {
@@ -104,7 +112,12 @@ public partial class MarkdownViewer
                 var trusted = SvgTrust.IsTrusted(source, trustedHosts);
                 if (loader is null)
                 {
-                    var (data, final) = await ImageSources.FetchAsync(source, allowed, CancellationToken.None).ConfigureAwait(false);
+                    var (data, final, heldBack) = await ImageSources.FetchAsync(source, allowed, consent, CancellationToken.None).ConfigureAwait(false);
+                    if (heldBack)
+                    {
+                        // NOTE: posted, so it runs after `self` is assigned below, which happens on the UI thread.
+                        Dispatcher.UIThread.Post(() => HeldBackOnRedirect(source, self!));
+                    }
                     stream = data;
                     trusted = trusted && SvgTrust.IsTrusted(final, trustedHosts);
                 }
@@ -125,6 +138,7 @@ public partial class MarkdownViewer
                 _imageSlots.Release();
             }
         });
+        self = loading;
         _images[source] = loading;
         return loading;
     }
@@ -135,7 +149,7 @@ public partial class MarkdownViewer
     /// </summary>
     private void ForgetImagesNotIn(DocumentNode document)
     {
-        if (_images.Count == 0)
+        if (_images.Count == 0 && _imageReloads.Count == 0)
         {
             return;
         }
@@ -144,6 +158,11 @@ public partial class MarkdownViewer
         {
             ReleaseWhenLoaded(_images[source]);
             _images.Remove(source);
+        }
+        _heldBack.RemoveAll(source => !shown.Contains(source));
+        foreach (var source in _imageReloads.Keys.Where(source => !shown.Contains(source)).ToList())
+        {
+            _imageReloads.Remove(source);
         }
     }
 
