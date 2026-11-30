@@ -215,7 +215,7 @@ public class MarkdownEditorRangeTests : BunitContext
         Assert.True(await editor.InvokeAsync(preview.AcceptAsync));
         var resolve = Assert.Single(_module.Invocations["resolvePreview"]);
         Assert.Equal(preview.Id, resolve.Arguments[1]);
-        Assert.Equal(true, resolve.Arguments[2]);
+        Assert.True(Assert.IsType<bool>(resolve.Arguments[2]));
 
         editor.Instance.OnPreviewChanged(preview.Id, 2, 4, 2, 5);
         Assert.False(await editor.InvokeAsync(preview.RejectAsync));
@@ -257,6 +257,6 @@ public class MarkdownEditorRangeTests : BunitContext
         await editor.InvokeAsync(() => editor.Instance.OnViewChangedAsync());
 
         Assert.Equal(1, views);
-        Assert.Equal(true, Assert.Single(_module.Invocations["watchView"]).Arguments[1]);
+        Assert.True(Assert.IsType<bool>(Assert.Single(_module.Invocations["watchView"]).Arguments[1]));
     }
 }
