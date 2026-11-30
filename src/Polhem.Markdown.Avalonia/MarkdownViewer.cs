@@ -165,8 +165,8 @@ public partial class MarkdownViewer : Control
     }
 
     /// <summary>
-    /// Gets or sets the brush of horizontal rules, table borders, the bar beside a quote and the border of an unchecked
-    /// task box.
+    /// Gets or sets the brush of horizontal rules, table borders and the bar beside a quote. An unchecked task box takes
+    /// the text colour instead, faded, so that it stands out against the background.
     /// </summary>
     public IBrush RuleBrush
     {

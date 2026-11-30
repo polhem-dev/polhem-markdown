@@ -9,6 +9,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- An unchecked task box is drawn in the text colour, faded, rather than in the rule colour, so it stands out from the
+  background by at least 3:1 in light and dark themes, in both viewers (#149).
+
 ## [0.7.2] - 2026-11-30
 
 Details: [docs/en/changelogs/0.7.2.md](docs/en/changelogs/0.7.2.md)
