@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-11-30
+
+Details: [docs/en/changelogs/0.7.2.md](docs/en/changelogs/0.7.2.md)
+
 - The pin of the reader's table of contents shows only its icon while pinned, with no filled square behind it, in
   both the Avalonia and the Blazor reader.
 
@@ -140,7 +144,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...v0.6.1

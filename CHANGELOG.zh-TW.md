@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-11-30
+
+詳細內容：[docs/zh-TW/changelogs/0.7.2.md](docs/zh-TW/changelogs/0.7.2.md)
+
 - 閱讀器目錄的 pin 按鈕在固定時只顯示圖示，後面不再有實心方框；Avalonia 與 Blazor 閱讀器皆同。
 
 ## [0.7.1] - 2026-11-30
@@ -125,7 +129,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...v0.6.1
