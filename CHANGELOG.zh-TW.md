@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-11-30
+
+詳細內容：[docs/zh-TW/changelogs/0.7.3.md](docs/zh-TW/changelogs/0.7.3.md)
+
 - Avalonia 檢視器不再讀取路徑開頭斜線經過跳脫（`file:///%5Chost/share/a.png`）、在 Windows 上會指向網路分享的 `file` 圖片；
   改依解析後的路徑判斷，在查看檔案之前就決定。宿主未處理連結時，檢視器也不再自行開啟指向分享的 `file` 連結（#147）。
 - Avalonia 檢視器的 block 數學式在主題或檢視器前景色改變時，會以新的文字顏色重繪，不再維持舊顏色（#148）。
@@ -134,7 +138,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...HEAD
+[0.7.3]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...v0.7.0
