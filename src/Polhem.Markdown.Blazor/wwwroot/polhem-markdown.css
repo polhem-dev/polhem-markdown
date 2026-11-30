@@ -841,8 +841,8 @@
   cursor: pointer;
 }
 
-.pmd-reader-pin:hover,
-.pmd-reader-pin[aria-pressed="true"] {
+/* Only under the pointer: pinned or not, the icon shows the state (polhem-dev/polhem-markdown#144). */
+.pmd-reader-pin:hover {
   background: var(--pmd-code-bg, rgba(128, 128, 128, 0.12));
 }
 

@@ -1,11 +1,9 @@
-using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Media;
-using Avalonia.Platform;
 using Avalonia.Threading;
+using static Polhem.Markdown.Avalonia.UnitTests.ViewerHost;
 
 namespace Polhem.Markdown.Avalonia.UnitTests;
 
@@ -416,20 +414,4 @@ public class MarkdownEditorMarkTests(HeadlessSession session)
         var after = editor.GetTextBounds(4, 3)!.Value;
         Assert.True(after.Top < before.Top, $"{after} did not move up from {before}.");
     });
-
-    /// <summary>The colour of the rendered window at <paramref name="point"/> in <paramref name="editor"/>'s coordinates.</summary>
-    private static Color PixelAt(Window window, MarkdownEditor editor, Point point)
-    {
-        var inWindow = editor.TranslatePoint(point, window)!.Value;
-        using var frame = window.CaptureRenderedFrame()!;
-        using var buffer = frame.Lock();
-        var x = (int)inWindow.X;
-        var y = (int)inWindow.Y;
-        var pixel = Marshal.ReadInt32(buffer.Address, y * buffer.RowBytes + x * 4);
-        var low = (byte)(pixel & 0xFF);
-        var g = (byte)((pixel >> 8) & 0xFF);
-        var high = (byte)((pixel >> 16) & 0xFF);
-        var (r, b) = buffer.Format == PixelFormat.Rgba8888 ? (low, high) : (high, low);
-        return Color.FromRgb(r, g, b);
-    }
 }

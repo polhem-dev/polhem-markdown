@@ -1,5 +1,10 @@
+using System.Runtime.InteropServices;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.LogicalTree;
+using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Threading;
 
 namespace Polhem.Markdown.Avalonia.UnitTests;
@@ -27,4 +32,20 @@ internal static class ViewerHost
 
     public static IEnumerable<T> Descendants<T>(Control root) where T : Control =>
         root.GetLogicalDescendants().OfType<T>();
+
+    /// <summary>The colour of the rendered window at <paramref name="point"/> in <paramref name="visual"/>'s coordinates.</summary>
+    public static Color PixelAt(Window window, Visual visual, Point point)
+    {
+        var inWindow = visual.TranslatePoint(point, window)!.Value;
+        using var frame = window.CaptureRenderedFrame()!;
+        using var buffer = frame.Lock();
+        var x = (int)inWindow.X;
+        var y = (int)inWindow.Y;
+        var pixel = Marshal.ReadInt32(buffer.Address, y * buffer.RowBytes + x * 4);
+        var low = (byte)(pixel & 0xFF);
+        var g = (byte)((pixel >> 8) & 0xFF);
+        var high = (byte)((pixel >> 16) & 0xFF);
+        var (r, b) = buffer.Format == PixelFormat.Rgba8888 ? (low, high) : (high, low);
+        return Color.FromRgb(r, g, b);
+    }
 }

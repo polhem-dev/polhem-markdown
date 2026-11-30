@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
@@ -24,6 +25,8 @@ internal sealed class OutlinePanel : Border
     private readonly TextBlock _title;
     private readonly ToggleButton _pin;
     private readonly Path _pinIconPath;
+    private readonly Border _pinFrame;
+    private IBrush? _pinHoverBrush;
     private readonly StackPanel _entries = new() { Spacing = 1 };
 
     public OutlinePanel(MarkdownReader reader)
@@ -45,14 +48,24 @@ internal sealed class OutlinePanel : Border
             StrokeLineCap = PenLineCap.Round,
             StrokeJoin = PenLineJoin.Round,
         };
+        // NOTE: the pin draws its own frame instead of the theme's toggle button. Themes such as Simple, Fluent and Semi
+        // colour the template's content presenter while a toggle button is checked, which no local background on the
+        // button reaches, and the icon already shows the state (polhem-dev/polhem-markdown#144).
+        _pinFrame = new Border
+        {
+            Padding = new Thickness(6),
+            CornerRadius = new CornerRadius(4),
+            Background = Brushes.Transparent,
+            Child = new Viewbox { Width = 16, Height = 16, Child = _pinIconPath },
+        };
         _pin = new ToggleButton
         {
-            Content = new Viewbox { Width = 16, Height = 16, Child = _pinIconPath },
-            Padding = new Thickness(6),
-            Background = Brushes.Transparent,
-            BorderThickness = new Thickness(0),
+            Template = new FuncControlTemplate<ToggleButton>((_, _) => _pinFrame),
+            Cursor = new Cursor(StandardCursorType.Hand),
             VerticalAlignment = VerticalAlignment.Center,
         };
+        _pin.PointerEntered += (_, _) => PaintPin();
+        _pin.PointerExited += (_, _) => PaintPin();
         _pin.Click += (_, _) => reader.SetCurrentValue(MarkdownReader.OutlinePinnedProperty, _pin.IsChecked == true);
 
         var header = new DockPanel { Margin = new Thickness(8, 4, 0, 8) };
@@ -120,7 +133,13 @@ internal sealed class OutlinePanel : Border
         _pinIconPath.Stroke = foreground;
         _pinIconPath.Fill = pinned ? foreground : null;
         _pinIconPath.RenderTransform = pinned ? null : new RotateTransform(OutlineGlyphs.UnpinnedAngle);
+        _pinHoverBrush = viewer?.CodeBackground;
+        PaintPin();
     }
+
+    /// <summary>Gives the pin a light background under the pointer only, as the headings have, pinned or not.</summary>
+    private void PaintPin() =>
+        _pinFrame.Background = _pin.IsPointerOver && _pinHoverBrush is not null ? _pinHoverBrush : Brushes.Transparent;
 
     /// <summary>Lists <paramref name="headings"/>, marking <paramref name="current"/>.</summary>
     public void Update(MarkdownViewer viewer, IReadOnlyList<MarkdownHeading> headings, MarkdownHeading? current)
