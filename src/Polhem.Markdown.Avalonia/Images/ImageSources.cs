@@ -68,7 +68,7 @@ internal static class ImageSources
     private static async Task<(Stream? Data, Uri Final)> FollowAsync(Uri source, Func<Uri, bool> allowed, CancellationToken cancellationToken)
     {
         var address = source;
-        for (var redirects = 0; ; redirects++)
+        for (var redirects = 0; redirects <= MaxRedirects; redirects++)
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, address);
             // NOTE: headers first, so the body is read through ReadLimitedAsync rather than buffered whole.
@@ -76,8 +76,7 @@ internal static class ImageSources
             if (IsRedirect(response) && response.Headers.Location is { } location)
             {
                 var next = location.IsAbsoluteUri ? location : new Uri(address, location);
-                if (redirects >= MaxRedirects || !next.IsAbsoluteUri || next.Scheme is not ("http" or "https")
-                    || (address.Scheme == "https" && next.Scheme == "http") || !allowed(next))
+                if (redirects == MaxRedirects || !CanFollow(address, next, allowed))
                 {
                     return (null, next);
                 }
@@ -91,7 +90,16 @@ internal static class ImageSources
             await using var body = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
             return (await ReadLimitedAsync(body, cancellationToken).ConfigureAwait(false), address);
         }
+        return (null, address);
     }
+
+    /// <summary>
+    /// Whether a redirect from <paramref name="address"/> to <paramref name="next"/> may be followed: to <c>http</c> or
+    /// <c>https</c>, not from <c>https</c> to <c>http</c>, and to an address <paramref name="allowed"/> accepts.
+    /// </summary>
+    private static bool CanFollow(Uri address, Uri next, Func<Uri, bool> allowed) =>
+        next.IsAbsoluteUri && next.Scheme is "http" or "https"
+        && !(address.Scheme == "https" && next.Scheme == "http") && allowed(next);
 
     private static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is 300 or 301 or 302 or 303 or 307 or 308;
 
