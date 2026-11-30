@@ -9,12 +9,13 @@ internal static class SvgTrust
     /// <summary>
     /// The hosts trusted by default: badge services that answer with SVG they generate themselves, serve no file a user
     /// uploaded from the same host, and answer directly rather than through a redirect. They were picked from VS Code's
-    /// list of trusted badge hosts and checked on 2026-11-24; see ADR-001 for those left out and why.
+    /// list of trusted badge hosts and checked on 2026-11-24, and <c>sonarcloud.io</c> was checked on 2026-11-30; see
+    /// ADR-001 for those left out and why.
     /// </summary>
     public static IReadOnlyList<string> DefaultHosts { get; } =
     [
         "img.shields.io", "badgen.net", "flat.badgen.net", "codecov.io", "vsmarketplacebadges.dev", "goreportcard.com",
-        "circleci.com", "snyk.io",
+        "circleci.com", "snyk.io", "sonarcloud.io",
     ];
 
     /// <summary>

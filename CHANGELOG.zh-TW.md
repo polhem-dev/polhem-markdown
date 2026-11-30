@@ -9,6 +9,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Avalonia 檢視器預設會畫出 SonarCloud 徽章（`sonarcloud.io`）：該主機已列入 `TrustedSvgHosts` 的預設名單。
+
 ## [0.7.0] - 2026-11-30
 
 詳細內容：[docs/zh-TW/changelogs/0.7.0.md](docs/zh-TW/changelogs/0.7.0.md)

@@ -51,7 +51,7 @@ public partial class MarkdownViewer
 
     /// <summary>
     /// Gets the hosts whose <c>https</c> SVG images the viewer draws, compared without regard to case. The default is a
-    /// few badge services, such as <c>img.shields.io</c>, <c>badgen.net</c> and <c>codecov.io</c>; GitHub's workflow
+    /// few badge services, such as <c>img.shields.io</c>, <c>badgen.net</c>, <c>codecov.io</c> and <c>sonarcloud.io</c>; GitHub's workflow
     /// badges are drawn too.
     /// </summary>
     /// <remarks>

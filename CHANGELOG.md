@@ -9,6 +9,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The Avalonia viewer draws SonarCloud badges (`sonarcloud.io`) by default: the host is in `TrustedSvgHosts`.
+
 ## [0.7.0] - 2026-11-30
 
 Details: [docs/en/changelogs/0.7.0.md](docs/en/changelogs/0.7.0.md)
