@@ -47,16 +47,19 @@ public sealed class MarkdownOptions
     /// in <see cref="MarkdownHtml"/>. An image without a host, such as a <c>file</c> one, matches no entry.
     /// </para>
     /// <para>
-    /// An entry such as <c>docs.example.com</c> matches that host only, not its subdomains; <c>*.cdn.example.com</c>
-    /// matches the subdomains of <c>cdn.example.com</c>, not that host itself. Hosts are compared in their IDN form
-    /// (<see cref="Uri.IdnHost"/>), without regard to case. An entry may name a port (<c>example.com:8443</c>); one without
-    /// matches the scheme's default port only.
+    /// An entry is a host, not an address: <c>docs.example.com</c> matches that host only, not its subdomains;
+    /// <c>*.cdn.example.com</c> matches the subdomains of <c>cdn.example.com</c>, not that host itself. Hosts are compared
+    /// in their IDN form (<see cref="Uri.IdnHost"/>), without regard to case. An entry may name a port
+    /// (<c>example.com:8443</c>); one without matches the scheme's default port only. An entry that names no host, such as
+    /// <c>https://example.com</c>, matches nothing. The set is read when a text is built, and again when an image is loaded.
     /// </para>
     /// <para>
-    /// List only hosts the application controls: a host where anyone can publish a file, or read the requests, gives no
-    /// protection. The Avalonia viewer's own loader follows a redirect only to an allowed address. The Blazor viewer's
-    /// images are loaded by the browser, which follows redirects anywhere, so an allowed host with an open redirect sends
-    /// the request on. The set decides where requests go, not what an image shows.
+    /// The check is on the address an image is written with. What follows a redirect from an allowed host differs:
+    /// the Avalonia viewer's own loader follows one only to an address the scheme and host sets allow; a host's own
+    /// <c>ImageLoader</c> answers for its redirects; and the Blazor viewer's images, like the images of a page from
+    /// <see cref="MarkdownHtml"/>, are loaded by the browser, which follows a redirect anywhere. So list only hosts the
+    /// application controls, with no open redirect: a host where anyone can publish a file, or read the requests, gives no
+    /// protection. The set decides where requests go, not what an image shows.
     /// </para>
     /// </remarks>
     public ISet<string> AllowedImageHosts { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

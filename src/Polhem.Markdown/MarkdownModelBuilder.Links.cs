@@ -62,7 +62,7 @@ internal sealed partial class MarkdownModelBuilder
 
     /// <summary>The URI of an image source the policy allows, or <see langword="null"/>.</summary>
     internal Uri? ImageSource(string? source) =>
-        TryCreateTarget(source, _options.AllowedImageSchemes, out var uri) && ImageHosts.Allows(_options.AllowedImageHosts, uri)
+        TryCreateTarget(source, _options.AllowedImageSchemes, out var uri) && _imageHosts.Allows(uri)
             ? uri
             : null;
 

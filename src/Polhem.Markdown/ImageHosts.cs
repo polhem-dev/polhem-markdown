@@ -3,54 +3,86 @@ using System.Globalization;
 namespace Polhem.Markdown;
 
 /// <summary>
-/// Matches an image's address against <see cref="MarkdownOptions.AllowedImageHosts"/>, for the model and for the
-/// Avalonia viewer's loader, which checks each redirect too.
+/// The hosts of <see cref="MarkdownOptions.AllowedImageHosts"/>, read once and kept in the form addresses are compared
+/// in, for the model and for the Avalonia viewer's loader, which checks each redirect too.
 /// </summary>
-internal static class ImageHosts
+/// <remarks>
+/// It copies the set when it is made, so a host that changes the options while a text is built, or an image is loaded,
+/// does not change what that build or load checks, nor makes it fail.
+/// </remarks>
+internal sealed class ImageHosts
 {
     private static readonly IdnMapping s_idn = new();
 
-    /// <summary>
-    /// Whether an image at <paramref name="uri"/> may load under <paramref name="hosts"/>: any address when the set is
-    /// empty, otherwise one whose host and port match an entry.
-    /// </summary>
-    public static bool Allows(IEnumerable<string> hosts, Uri uri)
+    private readonly List<Entry> _entries = [];
+
+    /// <summary>Reads <paramref name="hosts"/>, skipping entries no address can match.</summary>
+    public ImageHosts(IEnumerable<string> hosts)
     {
-        var any = false;
-        foreach (var entry in hosts)
+        foreach (var host in hosts.ToList())
         {
-            any = true;
-            if (Matches(entry, uri))
+            IsEmpty = false;
+            if (Parse(host) is { } entry)
             {
-                return true;
+                _entries.Add(entry);
             }
         }
-        return !any;
     }
 
+    /// <summary>Whether no host was listed, which allows any host.</summary>
+    public bool IsEmpty { get; } = true;
+
     /// <summary>
-    /// Whether <paramref name="entry"/> names <paramref name="uri"/>'s host: the same host, or with a <c>*.</c> prefix one
-    /// of its subdomains, compared by their IDN form without regard to case; and, when the entry names a port, that port,
-    /// otherwise the scheme's default one.
+    /// Whether an image at <paramref name="uri"/> may load: any address when no host was listed, otherwise one whose host
+    /// and port match an entry.
     /// </summary>
-    internal static bool Matches(string entry, Uri uri)
+    public bool Allows(Uri uri)
     {
-        if (!uri.IsAbsoluteUri || entry is null || !TrySplit(entry.Trim(), out var pattern, out var port))
+        if (IsEmpty)
+        {
+            return true;
+        }
+        if (!uri.IsAbsoluteUri)
         {
             return false;
         }
         var host = Normalize(uri.IdnHost);
-        if (host.Length == 0 || (port is { } named ? uri.Port != named : !uri.IsDefaultPort))
+        return host.Length > 0 && _entries.Exists(entry => entry.Matches(host, uri));
+    }
+
+    /// <summary>Whether a single <paramref name="entry"/> matches <paramref name="uri"/>, for the tests.</summary>
+    internal static bool Matches(string entry, Uri uri) => new ImageHosts([entry]).Allows(uri);
+
+    /// <summary>
+    /// An entry: a host, or with a <c>*.</c> prefix the subdomains of one, in ASCII form, and its port if it names one.
+    /// </summary>
+    private readonly record struct Entry(string Host, bool Subdomains, int? Port)
+    {
+        public bool Matches(string host, Uri uri)
         {
-            return false;
+            if (Port is { } port ? uri.Port != port : !uri.IsDefaultPort)
+            {
+                return false;
+            }
+            return Subdomains
+                ? host.Length > Host.Length + 1 && host.EndsWith("." + Host, StringComparison.OrdinalIgnoreCase)
+                : string.Equals(host, Host, StringComparison.OrdinalIgnoreCase);
         }
-        if (pattern.StartsWith("*.", StringComparison.Ordinal))
+    }
+
+    /// <summary>
+    /// The entry an item of the set names, or <see langword="null"/> when it names none: an address with a scheme, such
+    /// as <c>https://example.com</c>, is not a host.
+    /// </summary>
+    private static Entry? Parse(string? item)
+    {
+        if (item is null || !TrySplit(item.Trim(), out var pattern, out var port))
         {
-            var domain = Ascii(pattern[2..]);
-            return domain.Length > 0 && host.Length > domain.Length + 1
-                && host.EndsWith("." + domain, StringComparison.OrdinalIgnoreCase);
+            return null;
         }
-        return string.Equals(host, Ascii(pattern), StringComparison.OrdinalIgnoreCase);
+        var subdomains = pattern.StartsWith("*.", StringComparison.Ordinal);
+        var host = Ascii(subdomains ? pattern[2..] : pattern);
+        return host.Length == 0 ? null : new Entry(host, subdomains, port);
     }
 
     /// <summary>Splits an entry into its host and its port, if it names one: <c>example.com:8443</c>, <c>[::1]:8443</c>.</summary>

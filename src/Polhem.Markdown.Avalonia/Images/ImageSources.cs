@@ -10,13 +10,18 @@ internal static class ImageSources
     /// <summary>The most bytes an image may have; a larger one shows its alternative text.</summary>
     public const int MaxBytes = 10 * 1024 * 1024;
 
-    /// <summary>The most redirects followed for one image, as many as <see cref="HttpClient"/> follows by default.</summary>
-    private const int MaxRedirects = 50;
+    /// <summary>The most redirects followed for one image.</summary>
+    private const int MaxRedirects = 10;
+
+    /// <summary>How long one image may take, its redirects included, before it is given up.</summary>
+    private static readonly TimeSpan s_deadline = TimeSpan.FromSeconds(20);
 
     // NOTE: redirects are followed here rather than by the handler, so each address is checked before it is requested.
-    private static readonly HttpClient s_http = new(new SocketsHttpHandler { AllowAutoRedirect = false })
+    // HttpClientHandler keeps the platform's own handler on iOS and Android, with its proxy and certificate settings.
+    // In a browser, which cannot hand a redirect back, the browser follows it; the Avalonia viewer does not target one.
+    private static readonly HttpClient s_http = new(new HttpClientHandler { AllowAutoRedirect = OperatingSystem.IsBrowser() })
     {
-        Timeout = TimeSpan.FromSeconds(20),
+        Timeout = Timeout.InfiniteTimeSpan,
     };
 
     /// <summary>The client the loader uses, which tests replace to answer without a network.</summary>
@@ -47,6 +52,21 @@ internal static class ImageSources
 
     private static async Task<(Stream? Data, Uri Final)> FetchHttpAsync(Uri source, Func<Uri, bool> allowed, CancellationToken cancellationToken)
     {
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(s_deadline);
+        try
+        {
+            return await FollowAsync(source, allowed, deadline.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            // The image took longer than the deadline, as an HttpClient timeout would end it.
+            throw new TaskCanceledException($"The image did not load within {s_deadline.TotalSeconds} seconds.");
+        }
+    }
+
+    private static async Task<(Stream? Data, Uri Final)> FollowAsync(Uri source, Func<Uri, bool> allowed, CancellationToken cancellationToken)
+    {
         var address = source;
         for (var redirects = 0; ; redirects++)
         {
@@ -73,7 +93,7 @@ internal static class ImageSources
         }
     }
 
-    private static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is 301 or 302 or 303 or 307 or 308;
+    private static bool IsRedirect(HttpResponseMessage response) => (int)response.StatusCode is 300 or 301 or 302 or 303 or 307 or 308;
 
     /// <summary>
     /// Copies at most <see cref="MaxBytes"/> from <paramref name="stream"/>; returns <see langword="null"/> when it holds

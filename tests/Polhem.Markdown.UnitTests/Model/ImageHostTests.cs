@@ -41,6 +41,7 @@ public class ImageHostTests
     [InlineData("*.", "https://example.com/a.png", false)]
     [InlineData("example.com:x", "https://example.com/a.png", false)]
     [InlineData("example.com", "file:///home/me/a.png", false)]
+    [InlineData("https://example.com", "https://example.com/a.png", false)]
     public void Matches_Rules(string entry, string address, bool matches) =>
         Assert.Equal(matches, ImageHosts.Matches(entry, new Uri(address)));
 
@@ -60,6 +61,23 @@ public class ImageHostTests
         var text = string.Concat(document.Blocks.OfType<ParagraphNode>().Select(paragraph => Text(paragraph.Inlines)));
         Assert.Contains("leak", text, StringComparison.Ordinal);
         Assert.Contains("html", text, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "An entry that names no host matches nothing, and still keeps every other host out")]
+    public void AddressEntry_KeepsEveryHostOut() =>
+        Assert.Empty(Images("![a](https://example.com/a.png)", Hosts("https://example.com")));
+
+    [Fact(DisplayName = "The hosts are read once for a build, so changing the set after it starts changes nothing in it")]
+    public void Hosts_ReadOnceForBuild()
+    {
+        var options = Hosts("docs.example.com");
+        var hosts = new ImageHosts(options.AllowedImageHosts);
+
+        options.AllowedImageHosts.Clear();
+        options.AllowedImageHosts.Add("other.example");
+
+        Assert.True(hosts.Allows(new Uri("https://docs.example.com/a.png")));
+        Assert.False(hosts.Allows(new Uri("https://other.example/a.png")));
     }
 
     [Fact(DisplayName = "A relative source is checked after it is resolved against the base")]

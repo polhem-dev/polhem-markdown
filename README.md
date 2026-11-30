@@ -91,8 +91,8 @@ The sections below and each viewer's README give the details.
 
 - **Safety**: only links with an allowed scheme (by default `http`, `https` and `mailto`) can be clicked, and only
   images from an allowed scheme (by default `https`) load. An application that shows untrusted text, such as a model's
-  reply, can also list the hosts images may load from (`AllowedImageHosts`), so an image cannot carry the conversation
-  to any server. A host can add a scheme of its own and decide what such a link does.
+  reply, can also list the hosts images may load from (`AllowedImageHosts`), so an image it writes is requested only
+  from those hosts; a browser still follows their redirects. A host can add a scheme of its own and decide what such a link does.
 - **Streaming**: the text can be set again as a reply arrives, and only the blocks it changes are rendered again. With
   `IsStreaming` set, the syntax the reply leaves open, such as an unclosed emphasis or a link whose address is still
   arriving, shows as it will once the reply is complete, so markers do not show and then jump. The gallery's replay

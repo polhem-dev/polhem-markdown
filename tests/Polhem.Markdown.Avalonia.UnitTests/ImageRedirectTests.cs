@@ -94,4 +94,14 @@ public class ImageRedirectTests
         Assert.Single(server.Requested);
         Assert.Null(toFile);
     }
+
+    [Fact(DisplayName = "A redirect loop is given up after ten redirects")]
+    public async Task RedirectLoop_GivenUp()
+    {
+        var (data, server) = await FetchAsync("https://docs.example.com/a.png",
+            new() { ["https://docs.example.com/a.png"] = "https://docs.example.com/a.png" });
+
+        Assert.Null(data);
+        Assert.Equal(11, server.Requested.Count);
+    }
 }
