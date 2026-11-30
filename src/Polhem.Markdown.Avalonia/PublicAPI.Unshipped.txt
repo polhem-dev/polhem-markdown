@@ -19,6 +19,8 @@ Polhem.Markdown.Avalonia.MarkdownEditor.PreviewReplace(int start, int length, st
 Polhem.Markdown.Avalonia.MarkdownEditor.SelectAll() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.get -> double
 Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabel.get -> string!
+Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview
 Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Accept() -> bool
@@ -36,3 +38,4 @@ static readonly Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamilyPrope
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidthProperty -> Avalonia.StyledProperty<double>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabelProperty -> Avalonia.StyledProperty<string!>!
