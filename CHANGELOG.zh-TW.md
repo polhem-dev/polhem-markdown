@@ -9,6 +9,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- 閱讀器目錄的 pin 按鈕在固定時只顯示圖示，後面不再有實心方框；Avalonia 與 Blazor 閱讀器皆同。
+
 ## [0.7.1] - 2026-11-30
 
 詳細內容：[docs/zh-TW/changelogs/0.7.1.md](docs/zh-TW/changelogs/0.7.1.md)
