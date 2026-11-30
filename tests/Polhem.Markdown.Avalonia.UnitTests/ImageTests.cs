@@ -317,9 +317,30 @@ public class ImageTests(HeadlessSession session)
     [Theory(DisplayName = "The viewer's own loader reads only local files, never a network share")]
     [InlineData("file://attacker.example/share/x.png")]
     [InlineData("file:////attacker.example/share/x.png")]
+    [InlineData("file:///%2Fattacker.example/share/x.png")]
+    [InlineData("file:///%5Cattacker.example/share/x.png")]
+    [InlineData("file:///%5C%5Cattacker.example/share/x.png")]
     public async Task FetchAsync_FileWithHost_IsRefused(string source)
     {
         Assert.Null((await ImageSources.FetchAsync(new Uri(source), _ => true, null, CancellationToken.None)).Data);
+    }
+
+    [Fact(DisplayName = "The viewer's own loader reads a file on this computer")]
+    public async Task FetchAsync_LocalFile_IsRead()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"pmd-{Guid.NewGuid():N}.png");
+        await File.WriteAllBytesAsync(file, Png(2, 2));
+        try
+        {
+            var data = (await ImageSources.FetchAsync(new Uri(file), _ => true, null, CancellationToken.None)).Data;
+
+            Assert.NotNull(data);
+            Assert.Equal(Png(2, 2).Length, data.Length);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
     }
 
     [Fact(DisplayName = "An image written by reference is rebuilt when its definition points somewhere else")]
