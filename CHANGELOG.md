@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-11-30
+
+Details: [docs/en/changelogs/0.7.1.md](docs/en/changelogs/0.7.1.md)
+
 - The Avalonia viewer draws SonarCloud badges (`sonarcloud.io`) by default: the host is in `TrustedSvgHosts`.
 
 ## [0.7.0] - 2026-11-30
@@ -133,7 +137,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...HEAD
+[0.7.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.1...v0.7.0
 [0.6.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.5.0...v0.6.0
