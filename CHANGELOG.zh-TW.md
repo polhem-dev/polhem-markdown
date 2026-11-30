@@ -9,6 +9,19 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+詳細內容：[docs/zh-TW/changelogs/0.6.0.md](docs/zh-TW/changelogs/0.6.0.md)
+
+- Blazor 的 `MarkdownEditor` 可以讀取與設定選取範圍、以一個復原步驟取代範圍、標示範圍、告知範圍在畫面上的位置，並能先預覽再決定取代
+  （`PreviewReplaceAsync`）。
+- Avalonia 編輯器可以先預覽再決定取代（`PreviewReplace`），範圍標示也能改變文字顏色（`MarkdownRangeMarkStyle.Foreground`）。
+- Avalonia 編輯器可以設定行距、置中的文字欄與程式碼字型（`LineSpacing`、`TextMaxWidth`、`MonospaceFontFamily`），行號保持等寬字型並與文字留出間隔。
+- Avalonia 編輯器的工具列保持單行，放不下的按鈕收進選單。
+- Avalonia 編輯器新增 `Cut`、`Copy`、`PasteAsync` 與 `SelectAll`，在 macOS 上以 Cmd+Shift+Z 重做，可用按鍵跳到文件頭尾，
+  按住 Cmd 或 Ctrl 而沒有指令處理的按鍵不再輸入字元。
+- Avalonia 的編輯器與檢視器以 emoji 字型完整繪製 `1️⃣` 這類 emoji 序列。
+
 ## [0.5.0] - 2026-11-28
 
 詳細內容：[docs/zh-TW/changelogs/0.5.0.md](docs/zh-TW/changelogs/0.5.0.md)
@@ -90,7 +103,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.3.1...v0.4.0

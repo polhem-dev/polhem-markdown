@@ -23,7 +23,9 @@ Polhem.Markdown.Avalonia.MarkdownEditor.CodeStringBrush.get -> Avalonia.Media.IB
 Polhem.Markdown.Avalonia.MarkdownEditor.CodeStringBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.CodeTagBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.CodeTagBrush.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.Copy() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.CurrentFindMatch.get -> int
+Polhem.Markdown.Avalonia.MarkdownEditor.Cut() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.CycleHeading() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Find(string! text, Polhem.Markdown.MarkdownFindOptions options = Polhem.Markdown.MarkdownFindOptions.None) -> int
 Polhem.Markdown.Avalonia.MarkdownEditor.FindBarLabels.get -> System.Func<Polhem.Markdown.Avalonia.MarkdownFindBarItem, string?>?
@@ -36,6 +38,7 @@ Polhem.Markdown.Avalonia.MarkdownEditor.FindMatchCount.get -> int
 Polhem.Markdown.Avalonia.MarkdownEditor.FindNext() -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.FindPrevious() -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.FirstVisibleSourceOffset.get -> int
+Polhem.Markdown.Avalonia.MarkdownEditor.GetMarkdownWithoutPreview() -> string!
 Polhem.Markdown.Avalonia.MarkdownEditor.GetTextBounds(int start, int length) -> Avalonia.Rect?
 Polhem.Markdown.Avalonia.MarkdownEditor.HandleFindShortcuts.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.HandleFindShortcuts.set -> void
@@ -45,6 +48,12 @@ Polhem.Markdown.Avalonia.MarkdownEditor.IsFindOpen.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.IsReadOnly.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.IsReadOnly.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.IsReplaceOpen.get -> bool
+Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersFontFamily.get -> Avalonia.Media.FontFamily?
+Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersFontFamily.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersPadding.get -> double
+Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersPadding.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacing.get -> double
+Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacing.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.LinkForeground.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.LinkForeground.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Markdown.get -> string?
@@ -55,8 +64,16 @@ Polhem.Markdown.Avalonia.MarkdownEditor.MarkerBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Marks.get -> System.Collections.Generic.IReadOnlyList<Polhem.Markdown.Avalonia.MarkdownRangeMark!>!
 Polhem.Markdown.Avalonia.MarkdownEditor.MathBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.MathBrush.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamily.get -> Avalonia.Media.FontFamily?
+Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamily.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.OpenFind(string? text = null) -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.OpenReplace(string? text = null) -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.PasteAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrush.get -> Avalonia.Media.IBrush!
+Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrush.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrush.get -> Avalonia.Media.IBrush!
+Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrush.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.PreviewReplace(int start, int length, string! text) -> Polhem.Markdown.Avalonia.MarkdownReplacementPreview!
 Polhem.Markdown.Avalonia.MarkdownEditor.Redo() -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.RemoveMark(Polhem.Markdown.Avalonia.MarkdownRangeMark! mark) -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.Replace(System.Collections.Generic.IEnumerable<Polhem.Markdown.MarkdownReplacement!>! replacements) -> void
@@ -65,6 +82,7 @@ Polhem.Markdown.Avalonia.MarkdownEditor.ReplaceAllMatches(string! replacement) -
 Polhem.Markdown.Avalonia.MarkdownEditor.ReplaceCurrentMatch(string! replacement) -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.ScrollToSourceOffset(int sourceOffset) -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Select(int start, int length) -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.SelectAll() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.SelectedText.get -> string!
 Polhem.Markdown.Avalonia.MarkdownEditor.SelectionBrush.get -> Avalonia.Media.IBrush?
 Polhem.Markdown.Avalonia.MarkdownEditor.SelectionBrush.set -> void
@@ -75,12 +93,16 @@ Polhem.Markdown.Avalonia.MarkdownEditor.ShowLineNumbers.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.ShowLineNumbers.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.ShowToolbar.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.ShowToolbar.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.get -> double
+Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBackground.get -> Avalonia.Media.IBrush?
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBackground.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBorderBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBorderBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarLabels.get -> System.Func<Polhem.Markdown.MarkdownToolbarItem, string?>?
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarLabels.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabel.get -> string!
+Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Undo() -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.UrlBrush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownEditor.UrlBrush.set -> void
@@ -118,6 +140,7 @@ Polhem.Markdown.Avalonia.MarkdownRangeMark.Start.get -> int
 Polhem.Markdown.Avalonia.MarkdownRangeMark.Style.get -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Background = 0 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
+Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Strikethrough = 2 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Underline = 1 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownReader
@@ -137,6 +160,15 @@ Polhem.Markdown.Avalonia.MarkdownReader.UnpinOutlineLabel.get -> string!
 Polhem.Markdown.Avalonia.MarkdownReader.UnpinOutlineLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownReader.Viewer.get -> Polhem.Markdown.Avalonia.MarkdownViewer?
 Polhem.Markdown.Avalonia.MarkdownReader.Viewer.set -> void
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Accept() -> bool
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.IsPending.get -> bool
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Length.get -> int
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.PendingChanged -> System.EventHandler?
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.ProposedStart.get -> int
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Reject() -> bool
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Start.get -> int
+Polhem.Markdown.Avalonia.MarkdownReplacementPreview.Text.get -> string!
 Polhem.Markdown.Avalonia.MarkdownSourceRequestedEventArgs
 Polhem.Markdown.Avalonia.MarkdownSourceRequestedEventArgs.MarkdownSourceRequestedEventArgs(int sourceOffset) -> void
 Polhem.Markdown.Avalonia.MarkdownSourceRequestedEventArgs.SourceOffset.get -> int
@@ -243,16 +275,24 @@ static readonly Polhem.Markdown.Avalonia.MarkdownEditor.FirstVisibleSourceOffset
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.HandleFindShortcutsProperty -> Avalonia.StyledProperty<bool>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.HeadingBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.IsReadOnlyProperty -> Avalonia.StyledProperty<bool>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersFontFamilyProperty -> Avalonia.StyledProperty<Avalonia.Media.FontFamily?>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.LineNumbersPaddingProperty -> Avalonia.StyledProperty<double>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.LineSpacingProperty -> Avalonia.StyledProperty<double>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.LinkForegroundProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.MarkdownProperty -> Avalonia.StyledProperty<string?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.MarkerBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.MathBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.MonospaceFontFamilyProperty -> Avalonia.StyledProperty<Avalonia.Media.FontFamily?>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.PreviewAddedBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.PreviewRemovedBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.SelectionBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ShowLineNumbersProperty -> Avalonia.StyledProperty<bool>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ShowToolbarProperty -> Avalonia.StyledProperty<bool>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidthProperty -> Avalonia.StyledProperty<double>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBackgroundProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBorderBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarLabelsProperty -> Avalonia.StyledProperty<System.Func<Polhem.Markdown.MarkdownToolbarItem, string?>?>!
+static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabelProperty -> Avalonia.StyledProperty<string!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.UrlBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.WordWrapProperty -> Avalonia.StyledProperty<bool>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.OutlineLabelProperty -> Avalonia.StyledProperty<string!>!
