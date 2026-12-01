@@ -66,12 +66,12 @@ LaTeX, as on Avalonia. The highlights are `--pmd-find` and `--pmd-find-current`,
 Highlight API, so a page shows the matches of one viewer at a time. Some browsers' own find does not look inside a
 closed `<details>`; `FindAsync` does.
 
-A table wider than the viewer scrolls sideways and shows a button at its top right corner that opens the whole table
-in a dialog over the page, where it scrolls both ways; Escape, the close button or a click beside the table closes it.
-Whether a table fits is measured in the browser, so the script module loads once the text has a table, and a viewer
-rendered statically shows no button. Set `ExpandTables` to `false` to leave the button out, and `ExpandTableLabel` to
-translate its name. The dialog's backdrop is `--pmd-zoom-backdrop` and the sheet the table is on `--pmd-outline-bg`.
-Table cells keep their text on one line, as in the Avalonia viewer.
+A table wider than the viewer scrolls sideways and shows a button at the top right corner of the part in view that opens
+the whole table in a dialog over the page, where it scrolls both ways; Escape, the close button or a click beside the
+table closes it. Whether a table fits is measured in the browser, so the script module loads once the text has a table,
+and a viewer rendered statically shows no button. Set `ExpandTables` to `false` to leave the button out, and
+`ExpandTableLabel` to translate its name. The dialog's backdrop is `--pmd-zoom-backdrop` and the sheet the table is on
+`--pmd-outline-bg`. Table cells keep their text on one line, as in the Avalonia viewer.
 
 Set `ZoomImages` to open an image at full size over the page with a click or Enter, in a dialog where the wheel, a
 pinch or + and - zoom it, a drag pans it, a double click switches between fitting the window and the image's own

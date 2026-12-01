@@ -67,6 +67,34 @@ public class TableExpandTests(HeadlessSession session)
         Assert.True(table.ExpandButton.IsVisible);
     });
 
+    [Fact(DisplayName = "When the table is wider than what shows of it, the button sits at the right edge of the part in view and follows it")]
+    public Task Button_FollowsTheVisibleRightEdge() => session.RunAsync(() =>
+    {
+        // The viewer is wider than the window, in a scroll viewer that scrolls sideways, and the table wider still.
+        var viewer = new MarkdownViewer { ImageLoader = NoImages, Width = 1000 };
+        viewer.Markdown = Wide.Replace("| Referrers |", "| Referrers | Another column with a long heading | And one more long heading here |", StringComparison.Ordinal)
+            .Replace("|---|---|---|---|---|---|---|---|", "|---|---|---|---|---|---|---|---|---|---|", StringComparison.Ordinal)
+            .Replace("and more text |", "and more text | x | y |", StringComparison.Ordinal);
+        var outer = new ScrollViewer { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, Content = viewer };
+        var window = new Window { Width = 600, Height = 800, Content = outer };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var table = Table(viewer);
+        Assert.True(table.ExpandButton.IsVisible);
+
+        double ButtonRightInWindow() => table.ExpandButton.TranslatePoint(new Point(table.ExpandButton.Bounds.Width, 0), window)!.Value.X;
+
+        Assert.Equal(outer.Viewport.Width - 4, ButtonRightInWindow(), 1);
+
+        outer.Offset = new Vector(200, 0);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(outer.Viewport.Width - 4, ButtonRightInWindow(), 1);
+
+        outer.Offset = new Vector(outer.Extent.Width, 0);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(table.Bounds.Width - 4, table.ExpandButton.Bounds.Right, 1);
+    });
+
     [Fact(DisplayName = "With ExpandTables off, a wide table shows no button")]
     public Task ExpandTablesOff_HidesTheButton() => session.RunAsync(() =>
     {

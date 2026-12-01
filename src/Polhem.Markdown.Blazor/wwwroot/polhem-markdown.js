@@ -453,15 +453,51 @@ export function withExtension(name, type) {
 // Tables too wide for the viewer (MarkdownViewer.ExpandTables, polhem-dev/polhem-markdown#157). The script marks the frame
 // of each table that scrolls sideways, and the stylesheet shows its expand button only then. Tables come and go as the
 // text changes, so the root is watched for new ones, and each is measured again when it or the room it has changes size.
+// The frame can be wider than what shows of it, as when the page or a box around the viewer scrolls sideways, so the
+// button is moved to the right edge of the part in view, again whenever anything scrolls or the window is resized.
 const tableWatches = new WeakMap();
+const ExpandGap = 4;
 
 export function overflows(scroller) {
   return scroller.scrollWidth > scroller.clientWidth + 1;
 }
 
+// How far in from the frame's right edge the button goes: by as much of the frame as is out of view on the right, the
+// right edge of the view being the nearest of the edges that clip it, but never so far that it leaves the frame.
+export function expandOffset(frame, clipRights, buttonWidth) {
+  const visibleRight = Math.min(frame.right, ...clipRights);
+  const hidden = Math.max(0, frame.right - visibleRight);
+  return ExpandGap + Math.min(hidden, Math.max(0, frame.right - frame.left - buttonWidth - 2 * ExpandGap));
+}
+
+// The right edges, on screen, of the window and of each box around `element` that clips what overflows it sideways.
+function clipRights(element) {
+  const rights = [document.documentElement.clientWidth];
+  for (let box = element.parentElement; box && box !== document.body && box !== document.documentElement; box = box.parentElement) {
+    if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(box).overflowX)) {
+      rights.push(box.getBoundingClientRect().left + box.clientLeft + box.clientWidth);
+    }
+  }
+  return rights;
+}
+
+function placeButton(frame) {
+  const button = frame.querySelector(":scope > .pmd-table-expand");
+  if (!button) return;
+  if (!("overflows" in frame.dataset)) {
+    button.style.removeProperty("right");
+    return;
+  }
+  const offset = expandOffset(frame.getBoundingClientRect(), clipRights(frame), button.offsetWidth);
+  button.style.right = offset === ExpandGap ? "" : `${offset}px`;
+}
+
 function markTable(frame) {
   const scroller = frame?.querySelector(":scope > .pmd-table");
-  if (scroller) frame.toggleAttribute("data-overflows", overflows(scroller));
+  if (!scroller) return;
+  if (overflows(scroller)) frame.dataset.overflows = "";
+  else delete frame.dataset.overflows;
+  placeButton(frame);
 }
 
 export function watchTables(root) {
@@ -490,7 +526,19 @@ export function watchTables(root) {
   };
   const mutations = new MutationObserver(scan);
   mutations.observe(root, { childList: true, subtree: true });
-  tableWatches.set(root, { resize, mutations });
+
+  // Scrolling anything, the page or a box around the viewer, moves what shows of a table; the work waits for a frame.
+  let pending = 0;
+  const place = () => {
+    if (pending) return;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      for (const frame of root.querySelectorAll(".pmd-table-frame[data-overflows]")) placeButton(frame);
+    });
+  };
+  document.addEventListener("scroll", place, { capture: true, passive: true });
+  window.addEventListener("resize", place);
+  tableWatches.set(root, { resize, mutations, place });
   scan();
 }
 
@@ -499,8 +547,13 @@ export function unwatchTables(root) {
   if (!watch) return;
   watch.resize.disconnect();
   watch.mutations.disconnect();
+  document.removeEventListener("scroll", watch.place, { capture: true });
+  window.removeEventListener("resize", watch.place);
   tableWatches.delete(root);
-  for (const frame of root.querySelectorAll(".pmd-table-frame[data-overflows]")) frame.removeAttribute("data-overflows");
+  for (const frame of root.querySelectorAll(".pmd-table-frame[data-overflows]")) {
+    delete frame.dataset.overflows;
+    placeButton(frame);
+  }
 }
 
 // Opens a table over the page. Escape, the close button or a click on the backdrop closes it; a press that began on the
