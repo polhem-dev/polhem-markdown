@@ -103,6 +103,7 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
     // The find bar keeps clear of the scroll bars.
     root.style.setProperty("--pmd-scrollbar-width", textarea.offsetWidth - textarea.clientWidth + "px");
     root.style.setProperty("--pmd-scrollbar-height", textarea.offsetHeight - textarea.clientHeight + "px");
+    layoutToolbar(editor);
     scheduleViewReport(editor);
   });
   editor.resize.observe(textarea);
@@ -110,7 +111,7 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
   // NOTE: the toolbar's events are taken on the root, as the component adds and removes the toolbar with ShowToolbar.
   root.addEventListener("mousedown", e => {
     // Pressing a button would take the focus, and with it the selection the button acts on, from the textarea.
-    if (toolbarButton(e)) e.preventDefault();
+    if (toolbarButton(e) || menuEntry(e)) e.preventDefault();
     // A press on the gutter, beside the textarea, keeps the focus in the text rather than dropping it.
     else if (e.target === textarea.parentElement) {
       e.preventDefault();
@@ -118,11 +119,23 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
     }
   });
   root.addEventListener("click", e => {
-    const button = toolbarButton(e);
-    if (button && !button.disabled) onToolbarButton(editor, button);
+    const button = toolbarButton(e), entry = menuEntry(e);
+    if (button?.classList.contains("pmd-editor-more")) {
+      // A press with the keyboard, which has no pointer position, puts the focus in the menu.
+      if (editor.menuOutside) closeMenu(editor, false);
+      else openMenu(editor, e.detail === 0);
+    } else if (button && !button.disabled) onToolbarButton(editor, button);
+    else if (entry && !entry.disabled) {
+      closeMenu(editor, false);
+      onToolbarButton(editor, entry);
+    }
   });
   root.addEventListener("keydown", e => {
-    if (toolbarButton(e)) onToolbarKey(editor, e);
+    if (menuEntry(e)) onMenuKey(editor, e);
+    else if (toolbarButton(e)?.classList.contains("pmd-editor-more") && e.key === "ArrowDown") {
+      e.preventDefault();
+      openMenu(editor, true);
+    } else if (toolbarButton(e)) onToolbarKey(editor, e);
     else if (e.target?.closest?.(".pmd-editor-find")) onFindBarKey(editor, e);
   });
   // The component sets read-only on the textarea; undo and redo follow it.
@@ -144,6 +157,7 @@ export function dispose(root) {
   if (!editor) return;
   editor.resize.disconnect();
   editor.readOnlyWatch.disconnect();
+  closeMenu(editor, false);
   editors.delete(root);
 }
 
@@ -482,6 +496,117 @@ export function refreshToolbar(root) {
     }
   }
   updateHistoryButtons(editor);
+  // The toolbar comes and goes with ShowToolbar, so its size is watched once it is there.
+  const toolbar = root.querySelector(".pmd-editor-toolbar");
+  if (toolbar && toolbar !== editor.watchedToolbar) {
+    editor.watchedToolbar = toolbar;
+    editor.resize.observe(toolbar);
+  }
+  layoutToolbar(editor);
+}
+
+// Keeps the toolbar on one row (polhem-dev/polhem-markdown#166): the buttons that do not fit are left out, in order from
+// the end, and the button at the end of the row opens a menu of them, as in the Avalonia editor. A separator left last on
+// the row is left out too. The tab stop moves to that button when its own button is left out.
+function layoutToolbar(editor) {
+  const toolbar = editor.root.querySelector(".pmd-editor-toolbar"), more = toolbar?.querySelector(".pmd-editor-more");
+  if (!more) return;
+  const items = [...toolbar.children].filter(child => child !== more && child.tagName !== "DIV");
+  for (const item of items) item.removeAttribute("data-pmd-overflow");
+  more.hidden = true;
+  const style = getComputedStyle(toolbar), limit = toolbar.clientWidth - (Number.parseFloat(style.paddingRight) || 0);
+  const last = items[items.length - 1];
+  if (last && last.offsetLeft + last.offsetWidth > limit) {
+    more.hidden = false;
+    const room = limit - more.offsetWidth - (Number.parseFloat(style.columnGap) || 0);
+    let fit = 0;
+    while (fit < items.length && items[fit].offsetLeft + items[fit].offsetWidth <= room) fit++;
+    while (fit > 0 && items[fit - 1].tagName !== "BUTTON") fit--;
+    for (const item of items.slice(fit)) item.setAttribute("data-pmd-overflow", "");
+  }
+  const stop = items.find(item => item.tabIndex === 0);
+  if (more.hidden && more.tabIndex === 0) {
+    more.tabIndex = -1;
+    const first = items.find(item => item.tagName === "BUTTON");
+    if (first) first.tabIndex = 0;
+  } else if (!more.hidden && stop?.hasAttribute("data-pmd-overflow")) {
+    stop.tabIndex = -1;
+    more.tabIndex = 0;
+  }
+  // A menu laid out for another width would list the wrong buttons.
+  closeMenu(editor, false);
+}
+
+// The menu of the buttons left out of the toolbar's row: an entry for each, with its icon and label, in their order.
+function openMenu(editor, focusFirst) {
+  const toolbar = editor.root.querySelector(".pmd-editor-toolbar"), more = toolbar?.querySelector(".pmd-editor-more");
+  const menu = toolbar?.querySelector(".pmd-editor-menu");
+  if (!more || !menu) return;
+  const entries = [];
+  for (const source of toolbar.querySelectorAll(":scope > button[data-pmd-overflow]")) {
+    const entry = document.createElement("button");
+    entry.type = "button";
+    entry.className = "pmd-editor-menu-item";
+    entry.tabIndex = -1;
+    entry.disabled = source.disabled;
+    entry.setAttribute("role", "menuitem");
+    entry.setAttribute("data-pmd-item", source.getAttribute("data-pmd-item"));
+    const icon = source.querySelector("svg")?.cloneNode(true), label = document.createElement("span");
+    label.textContent = source.getAttribute("aria-label");
+    if (icon) entry.append(icon);
+    entry.append(label);
+    entries.push(entry);
+  }
+  menu.replaceChildren(...entries);
+  menu.hidden = false;
+  more.setAttribute("aria-expanded", "true");
+  // Under the button, its right edge on the button's.
+  menu.style.left = Math.max(0, more.offsetLeft + more.offsetWidth - menu.offsetWidth) + "px";
+  editor.menuOutside = e => {
+    if (!menu.contains(e.target) && !more.contains(e.target)) closeMenu(editor, false);
+  };
+  document.addEventListener("mousedown", editor.menuOutside, true);
+  if (focusFirst) entries.find(entry => !entry.disabled)?.focus();
+}
+
+function closeMenu(editor, focusMore) {
+  if (!editor.menuOutside) return;
+  document.removeEventListener("mousedown", editor.menuOutside, true);
+  editor.menuOutside = null;
+  const toolbar = editor.root.querySelector(".pmd-editor-toolbar"), more = toolbar?.querySelector(".pmd-editor-more");
+  const menu = toolbar?.querySelector(".pmd-editor-menu");
+  if (menu) {
+    menu.hidden = true;
+    menu.replaceChildren();
+  }
+  more?.setAttribute("aria-expanded", "false");
+  if (focusMore) more?.focus();
+}
+
+// The entry of the toolbar's menu an event happened on, if any.
+function menuEntry(e) {
+  return e.target?.closest?.(".pmd-editor-menu > button") ?? null;
+}
+
+// The keys of the toolbar's menu: the arrow keys, Home and End move between its entries, Escape closes it and goes back
+// to its button, and Tab closes it. Enter and Space press an entry, as on any button.
+function onMenuKey(editor, e) {
+  if (e.key === "Escape") {
+    e.preventDefault();
+    closeMenu(editor, true);
+    return;
+  }
+  if (e.key === "Tab") {
+    closeMenu(editor, false);
+    return;
+  }
+  const entries = [...e.target.closest(".pmd-editor-menu").children].filter(entry => !entry.disabled);
+  const current = entries.indexOf(e.target.closest("button"));
+  const next = { ArrowUp: (current + entries.length - 1) % entries.length, ArrowDown: (current + 1) % entries.length,
+    Home: 0, End: entries.length - 1 }[e.key];
+  if (next === undefined || !entries.length) return;
+  e.preventDefault();
+  entries[next].focus();
 }
 
 // The toolbar button an event happened on, if any.
@@ -506,7 +631,8 @@ function onToolbarKey(editor, e) {
     editor.textarea.focus({ preventScroll: true });
     return;
   }
-  const buttons = [...editor.root.querySelectorAll(".pmd-editor-toolbar > button")].filter(button => !button.disabled);
+  const buttons = [...editor.root.querySelectorAll(".pmd-editor-toolbar > button")]
+    .filter(button => !button.disabled && !button.hidden && !button.hasAttribute("data-pmd-overflow"));
   const current = buttons.indexOf(e.target.closest("button"));
   if (current < 0) return;
   const next = { ArrowLeft: (current + buttons.length - 1) % buttons.length, ArrowRight: (current + 1) % buttons.length,

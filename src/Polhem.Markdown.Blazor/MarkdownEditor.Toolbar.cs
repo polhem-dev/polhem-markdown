@@ -11,6 +11,9 @@ namespace Polhem.Markdown.Blazor;
 public partial class MarkdownEditor
 {
     /// <summary>Whether the toolbar was shown when the module last set it up, to set up a toolbar shown since.</summary>
+    // Three dots, the icon of the button that opens the menu of the buttons that do not fit, as in the Avalonia editor.
+    private const string MoreIconPath = "M3 8a1 1 0 1 0 2 0a1 1 0 1 0-2 0M7 8a1 1 0 1 0 2 0a1 1 0 1 0-2 0M11 8a1 1 0 1 0 2 0a1 1 0 1 0-2 0";
+
     private bool _toolbarReady;
 
     /// <summary>Gets or sets whether the toolbar shows above the text. The default is <see langword="true"/>.</summary>
@@ -32,6 +35,18 @@ public partial class MarkdownEditor
     /// </remarks>
     [Parameter]
     public Func<MarkdownToolbarItem, string?>? ToolbarLabels { get; set; }
+
+    /// <summary>
+    /// Gets or sets the label of the button at the end of the toolbar that opens a menu of the buttons that do not fit,
+    /// when the editor is narrower than the toolbar: its tooltip and its name for screen readers. "More" by default.
+    /// </summary>
+    /// <remarks>
+    /// The toolbar stays on one row: the buttons that do not fit leave it, from the end, for the menu, whose entries take
+    /// the labels of <see cref="ToolbarLabels"/>. The script module lays the row out, so a toolbar rendered statically
+    /// shows every button.
+    /// </remarks>
+    [Parameter]
+    public string ToolbarMoreLabel { get; set; } = "More";
 
     /// <summary>
     /// Makes the lines the selection touches headings one level deeper than the first of them is, as one step to undo:
@@ -71,7 +86,45 @@ public partial class MarkdownEditor
             }
             first = false;
         }
+        BuildMoreButton(builder);
         builder.CloseElement();
+    }
+
+    /// <summary>
+    /// The button that opens the menu of the buttons that do not fit, and the menu, which the module shows and fills. Both
+    /// are hidden until the module finds a button that does not fit.
+    /// </summary>
+    private void BuildMoreButton(RenderTreeBuilder builder)
+    {
+        builder.OpenRegion(30);
+        builder.OpenElement(0, "button");
+        builder.AddAttribute(1, "type", "button");
+        builder.AddAttribute(2, "class", "pmd-editor-button pmd-editor-more");
+        builder.AddAttribute(3, "tabindex", "-1");
+        builder.AddAttribute(4, "aria-label", ToolbarMoreLabel);
+        builder.AddAttribute(5, "title", ToolbarMoreLabel);
+        builder.AddAttribute(6, "aria-haspopup", "menu");
+        builder.AddAttribute(7, "aria-expanded", "false");
+        builder.AddAttribute(8, "hidden", true);
+        builder.OpenElement(9, "svg");
+        builder.AddAttribute(10, "viewBox", "0 0 16 16");
+        builder.AddAttribute(11, "width", "16");
+        builder.AddAttribute(12, "height", "16");
+        builder.AddAttribute(13, "aria-hidden", "true");
+        builder.OpenElement(14, "path");
+        builder.AddAttribute(15, "d", MoreIconPath);
+        builder.CloseElement();
+        builder.CloseElement();
+        builder.CloseElement();
+
+        // NOTE: Blazor renders the menu empty and never touches its content; the module fills it when it opens.
+        builder.OpenElement(16, "div");
+        builder.AddAttribute(17, "class", "pmd-editor-menu");
+        builder.AddAttribute(18, "role", "menu");
+        builder.AddAttribute(19, "aria-label", ToolbarMoreLabel);
+        builder.AddAttribute(20, "hidden", true);
+        builder.CloseElement();
+        builder.CloseRegion();
     }
 
     /// <remarks>

@@ -17,6 +17,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The Blazor editor has `CutAsync`, `CopyAsync`, `PasteAsync` and `SelectAllAsync` for a host's own Edit menu, and
   `CaretOffset`. Copying or cutting with nothing selected now takes the caret's whole line, keys included, as in the
   Avalonia editor (#165).
+- The Blazor editor's toolbar stays on one row: the buttons that do not fit go into a menu at its end, as in the Avalonia
+  editor (`ToolbarMoreLabel`), instead of wrapping onto a second row. `--pmd-popup-background` sets the background of
+  the menu and of the find bar (#166).
 
 ## [0.8.0] - 2026-12-02
 
