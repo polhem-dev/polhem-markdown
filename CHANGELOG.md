@@ -14,6 +14,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   replaces and opens the bar from code (`FindAsync`, `ReplaceCurrentMatchAsync`, `ReplaceAllMatchesAsync`,
   `OpenFindAsync`, `OpenReplaceAsync`, `CloseFindAsync`). `HandleFindShortcuts = false` leaves the keys to the browser
   (#164).
+- The Blazor editor has `CutAsync`, `CopyAsync`, `PasteAsync` and `SelectAllAsync` for a host's own Edit menu, and
+  `CaretOffset`. Copying or cutting with nothing selected now takes the caret's whole line, keys included, as in the
+  Avalonia editor (#165).
 
 ## [0.8.0] - 2026-12-02
 

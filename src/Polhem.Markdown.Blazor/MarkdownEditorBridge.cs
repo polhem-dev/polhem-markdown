@@ -25,7 +25,7 @@ internal sealed class MarkdownEditorBridge(MarkdownEditor editor)
 
     /// <summary>Takes the selection in the textarea's text.</summary>
     [JSInvokable]
-    public Task SelectionChanged(int start, int end) => editor.OnSelectionChangedAsync(start, end);
+    public Task SelectionChanged(int start, int end, bool backward) => editor.OnSelectionChangedAsync(start, end, backward);
 
     /// <summary>Takes word that the text may have moved on the screen.</summary>
     [JSInvokable]

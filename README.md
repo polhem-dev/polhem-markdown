@@ -148,7 +148,8 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
   with asynchronous methods (`SelectAsync`, `ReplaceAsync`, `AddMark`, `GetTextBoundsAsync`, `PreviewReplaceAsync`). Its
   find bar works as the Avalonia editor's, with the same keys, options and matches (`FindAsync`,
   `ReplaceAllMatchesAsync`, `OpenFindAsync`), in place of the browser's own find, which does not search a textarea
-  reliably.
+  reliably. A host's own Edit menu cuts, copies, pastes and selects all (`CutAsync`, `CopyAsync`, `PasteAsync`,
+  `SelectAllAsync`), and copying or cutting with nothing selected takes the caret's whole line, as on Avalonia.
 
 ![The sample text in the Blazor editor, beside the viewer, in a browser](docs/images/editor-blazor.png)
 

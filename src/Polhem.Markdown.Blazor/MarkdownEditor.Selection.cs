@@ -9,6 +9,9 @@ public partial class MarkdownEditor
     /// <summary>The selection as the module last reported it, in the textarea's text.</summary>
     private (int Start, int End) _selection;
 
+    /// <summary>Whether the caret is at the start of the selection, as after the user selected backwards.</summary>
+    private bool _caretAtStart;
+
     /// <summary>
     /// Gets or sets what happens when the caret moves or the selection changes, whether by the user, by an edit, or from
     /// code.
@@ -136,11 +139,20 @@ public partial class MarkdownEditor
         return await TakeSelectionAsync(await InvokeModuleAsync<int[]?>("replace", _root, _version, sent));
     }
 
-    /// <summary>Takes the selection the module reported, in the textarea's text.</summary>
+    /// <summary>
+    /// Takes the selection the module reported, in the textarea's text, with <paramref name="backward"/> set when the
+    /// caret is at its start.
+    /// </summary>
     /// <remarks>Under interactive server rendering the values come from the browser, so they are kept within the text.</remarks>
-    internal async Task OnSelectionChangedAsync(int start, int end)
+    internal async Task OnSelectionChangedAsync(int start, int end, bool backward = false)
     {
-        await TakeSelectionAsync([start, end]);
+        var (selection, caretAtStart) = (_selection, _caretAtStart);
+        await TakeSelectionAsync([start, end], backward);
+        if (_selection == selection && _caretAtStart != caretAtStart)
+        {
+            // The same range, with the caret moved to its other end.
+            await SelectionChanged.InvokeAsync();
+        }
         await OnSelectionMovedForFindAsync();
     }
 
@@ -148,7 +160,8 @@ public partial class MarkdownEditor
     /// Takes the selection a change left, as the module answered it, and tells the host if it moved.
     /// </summary>
     /// <returns>Whether there was a selection: the module's answer is <see langword="null"/> when it made no change.</returns>
-    private async Task<bool> TakeSelectionAsync(int[]? selection)
+    /// <remarks>A selection made from code has the caret at its end, unless <paramref name="backward"/> says otherwise.</remarks>
+    private async Task<bool> TakeSelectionAsync(int[]? selection, bool backward = false)
     {
         if (selection is not [var start, var end])
         {
@@ -156,6 +169,7 @@ public partial class MarkdownEditor
         }
         start = Math.Clamp(start, 0, _text.Length);
         end = Math.Clamp(end, start, _text.Length);
+        _caretAtStart = backward && start < end;
         if ((start, end) != _selection)
         {
             _selection = (start, end);
