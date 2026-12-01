@@ -1,8 +1,8 @@
 // The browser side of Polhem.Markdown.Blazor's MarkdownEditor, which loads it. A native textarea takes the input; its
 // text is transparent, and this module draws the same text with colors on the layer behind it, from the spans the
 // component's scan found. The textarea belongs to the user: the module reads each edit from it and sends the change to
-// the component, and only writes to it for a command (a format, continuing a list, indenting, a marker typed over the
-// selection), an undo, a redo, a change
+// the component, and only writes to it for a command (a format, continuing a list, indenting, a marker typed or an
+// address pasted over the selection), an undo, a redo, a change
 // or a preview the host makes, or a text the host sets. It also handles the toolbar the component renders above the
 // text: its clicks and keys, and the state of its undo and redo buttons, whose history the module keeps. The host's range
 // marks and a pending preview are drawn on the layer with the colors, and move with the edits.
@@ -34,6 +34,12 @@ const listItem = /^\s*(?:[-*+]|\d+[.)])\s/;
 // characters, and MarkdownFormatterInputTests checks the two agree.
 const wrapMarkers = "*_`~[(";
 
+// Pasted text that may be an address, which the component may make a link of: a scheme, then no white space. NOTE: longer
+// text is pasted as usual without asking, as a call to a server may not exceed 32 KB (see `part`) and an address that long
+// is not one a person pastes.
+const maybeAddress = /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/;
+const addressLimit = 2048;
+
 export function init(root, component, text, kindClasses, reportScroll = false, reportView = false) {
   const textarea = root.querySelector("textarea"), layer = root.querySelector("pre");
   const editor = {
@@ -49,6 +55,7 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
   on("input", e => onInput(editor, e));
   on("beforeinput", e => onBeforeInput(editor, e));
   on("keydown", e => onKeyDown(editor, e));
+  on("paste", e => onPaste(editor, e));
   // NOTE: not every browser fires `selectionchange` on a textarea, so the keys and the mouse that move the caret are
   // watched as well. The report waits for the next frame, so a burst of these is one report.
   for (const type of ["selectionchange", "select", "keyup", "mouseup", "focus"]) on(type, () => scheduleSelectionReport(editor));
@@ -916,6 +923,19 @@ function wrapsSelection(editor, e) {
   const { selectionStart: start, selectionEnd: end } = editor.textarea;
   return e.inputType === "insertText" && !e.isComposing && !editor.composing && start < end
     && typeof e.data === "string" && e.data.length === 1 && wrapMarkers.includes(e.data);
+}
+
+// Pasting an address over a selection on one line asks the component to make the selection a link to it; other text, and
+// an address the component refuses, is pasted as usual. A paste over the proposed text of a pending preview is left to
+// `beforeinput`, which refuses it.
+function onPaste(editor, e) {
+  const textarea = editor.textarea, { selectionStart: start, selectionEnd: end } = textarea;
+  if (textarea.readOnly || editor.composing || start === end || editor.local.slice(start, end).includes("\n")) return;
+  const data = e.clipboardData?.getData("text/plain");
+  if (!data || data.length > addressLimit || !maybeAddress.test(data.trim())) return;
+  if (changesProposed(editor, { inputType: "insertFromPaste" })) return;
+  e.preventDefault();
+  act(editor, { command: "pasteLink", argument: data, fallback: data.replace(/\r\n?/g, "\n") });
 }
 
 // What a key does in the editor, or null for what the browser does with it.

@@ -16,6 +16,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection in either editor wraps the selection in
   it and keeps it selected, so `*` twice makes it bold. With nothing selected, and for text an input method composes,
   typing is unchanged (#155).
+- Pasting an address (`http`, `https` or `mailto`) over a selection on one line in either editor makes the selection a
+  link to it, `[selection](address)`, in one step to undo; any other text is pasted as usual (#154).
 
 ## [0.7.3] - 2026-11-30
 
