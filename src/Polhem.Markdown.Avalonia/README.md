@@ -224,6 +224,10 @@ Editor.ApplyFormat(MarkdownFormat.Bold);   // toggles bold on the selection, as 
 Editor.CycleHeading();                     // plain text, then #, ##, ###, then plain text again
 ```
 
+Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection wraps the selection in it instead of
+replacing it, and keeps it selected, so `*` twice makes it bold. With nothing selected the character is typed as usual,
+and text an input method composes is never taken for a marker.
+
 A host that works on part of the text, such as a command that rewrites the selected paragraph, reads and sets the
 selection and replaces ranges from code. Each `Replace` is one step to undo, and several ranges replaced together are one
 step too, with their offsets in the text as it was before any of them:

@@ -5,10 +5,17 @@ using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
-// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out. Also
-// the keys to the start and the end of the document, which AvaloniaEdit misses on macOS.
+// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out. A
+// Markdown marker typed over the selection wraps it. Also the keys to the start and the end of the document, which
+// AvaloniaEdit misses on macOS.
 public partial class MarkdownEditor
 {
+    /// <summary>
+    /// The character the last key pressed types, until text arrives, to tell a marker typed with a key from one an input
+    /// method composed.
+    /// </summary>
+    private string? _keySymbol;
+
     /// <summary>
     /// Applies <paramref name="format"/> to the selection, or removes it when the selection already has it, as one step
     /// to undo. Nothing happens when the editor is read-only.
@@ -56,6 +63,7 @@ public partial class MarkdownEditor
     /// <summary>Handles the keys before the editor inside does, so a list item continues instead of a plain new line.</summary>
     private void OnTextAreaKeyDown(object? sender, KeyEventArgs e)
     {
+        _keySymbol = e.Key == Key.ImeProcessed ? null : e.KeySymbol;
         if (DocumentKey(e.Key, e.KeyModifiers, CommandModifiers()) is var (toEnd, extend))
         {
             MoveToDocumentEdge(toEnd, extend);
@@ -79,6 +87,33 @@ public partial class MarkdownEditor
         if (edit is { } change)
         {
             Apply(change);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>
+    /// Wraps the selection in a Markdown marker typed over it, such as <c>*</c>, instead of replacing it, as one step to
+    /// undo.
+    /// </summary>
+    /// <remarks>
+    /// Only a character the key just pressed types counts. Text an input method composed arrives after the key that ends
+    /// the composition, whose character is a different one, so it is typed as usual. So is a marker over the proposed
+    /// text of a pending preview, which the read-only sections then refuse as they refuse any typing there.
+    /// </remarks>
+    private void OnTextAreaTextInput(object? sender, TextInputEventArgs e)
+    {
+        var typedByKey = e.Text is { Length: > 0 } typed && typed == _keySymbol;
+        _keySymbol = null;
+        var start = _editor.SelectionStart;
+        var length = _editor.SelectionLength;
+        if (!typedByKey || IsReadOnly || length == 0 || _editor.TextArea.Selection is RectangleSelection
+            || (PendingPreviewSpan is { } span && span.Touches(start, length)))
+        {
+            return;
+        }
+        if (MarkdownFormatter.WrapSelection(_editor.Text, start, length, e.Text!) is { } edit)
+        {
+            Apply(edit);
             e.Handled = true;
         }
     }

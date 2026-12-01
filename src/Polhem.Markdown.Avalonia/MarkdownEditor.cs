@@ -109,6 +109,9 @@ public partial class MarkdownEditor : Control
         };
         _editor.TextArea.AddHandler(KeyDownEvent, OnTextAreaKeyDown, RoutingStrategies.Tunnel);
         AddEditCommandHandlers();
+
+        // NOTE: after the edit commands' handler, which drops the text of a key with Cmd or Ctrl before this sees it.
+        _editor.TextArea.AddHandler(TextInputEvent, OnTextAreaTextInput, RoutingStrategies.Tunnel);
         AddHandler(KeyDownEvent, OnKeyDownForFind, RoutingStrategies.Tunnel);
         _editor.TemplateApplied += OnEditorTemplateApplied;
         _editor.TextArea.TextView.ScrollOffsetChanged += (_, _) => OnViewChanged();

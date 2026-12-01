@@ -44,9 +44,10 @@ export class FakeTextarea {
     this.focusOptions = options;
   }
 
-  // What the browser does when the user types `text` over the selection: the value changes, then `input` fires.
+  // What the browser does when the user types `text` over the selection: the value changes, then `input` fires, unless
+  // the page cancels `beforeinput`.
   type(text, inputType = "insertText") {
-    this.dispatch("beforeinput", { inputType, data: text });
+    if (this.dispatch("beforeinput", { inputType, data: text }).defaultPrevented) return;
     this.setRangeText(text, this.selectionStart, this.selectionEnd);
     this.dispatch("input", { inputType, data: text });
   }
