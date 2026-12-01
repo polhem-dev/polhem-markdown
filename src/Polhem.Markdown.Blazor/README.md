@@ -87,6 +87,24 @@ saves it. With `OnImageSaveRequested` set, the host saves the image its own way.
 <MarkdownViewer Markdown="@reply" ZoomImages="true" />
 ```
 
+To hold back images until the user agrees, as a mail client does with images from other sites, set
+`ImageRequestFilter`. It is asked once for each image source the options allow, theme sources included, and an image it
+refuses shows its alternative text, with nothing on the page that would request it. `HeldBackImages` lists the sources
+held back, and `OnHeldBackImagesChanged` reports a change, so the host can show a bar; once the user agrees,
+`ReloadHeldBackImagesAsync` asks the filter again and renders only the blocks of the images held back. The browser
+follows an image's redirects itself, so the filter sees only the address the text names:
+
+```razor
+<MarkdownViewer @ref="viewer" Markdown="@document" ImageRequestFilter="Allow"
+                OnHeldBackImagesChanged="sources => heldBack = sources.Count" />
+
+@code {
+    private bool allowAll;
+    private bool Allow(Uri source) => allowAll || source.Host == documentHost;
+    private Task LoadImages() { allowAll = true; return viewer.ReloadHeldBackImagesAsync(); }
+}
+```
+
 `CodeBlockActions` adds a host's own buttons to code blocks, before the copy button, such as "Insert at cursor" or
 "Run". Each receives the block's code and its language, and runs on the renderer's dispatcher in WebAssembly and on the
 server alike. A button shows its label, or with `IconPath` an icon (SVG path data in a 24 by 24 box) with the label as
