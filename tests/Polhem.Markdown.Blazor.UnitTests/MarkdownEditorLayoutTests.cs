@@ -30,7 +30,7 @@ public class MarkdownEditorLayoutTests : BunitContext
         var editor = Edit();
 
         Assert.False(editor.Find(".pmd-editor-body").HasAttribute("style"));
-        Assert.Equal(0.0, Assert.Single(_module.Invocations["init"]).Arguments[7]);
+        Assert.Equal(0.0, Assert.IsType<object[]>(Assert.Single(_module.Invocations["init"]).Arguments[6])[1]);
     }
 
     [Fact(DisplayName = "A text width and the space after the line numbers become CSS variables of the text's area")]
@@ -53,7 +53,7 @@ public class MarkdownEditorLayoutTests : BunitContext
     {
         var editor = Edit(parameters => parameters.Add(component => component.LineSpacing, 1.25));
 
-        Assert.Equal(1.25, Assert.Single(_module.Invocations["init"]).Arguments[7]);
+        Assert.Equal(1.25, Assert.IsType<object[]>(Assert.Single(_module.Invocations["init"]).Arguments[6])[1]);
 
         editor.Render(parameters => parameters.Add(component => component.LineSpacing, 1.25));
         Assert.Empty(_module.Invocations["lineSpacing"]);

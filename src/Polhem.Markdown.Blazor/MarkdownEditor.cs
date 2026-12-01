@@ -375,8 +375,10 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             _reportingView = ViewChanged.HasDelegate;
             _findKeys = HandleFindShortcuts;
             _sentLineSpacing = LineSpacingFactor;
+            // An array rather than an object, so trimming cannot remove what serializes it.
+            object[] settings = [_findKeys, _sentLineSpacing];
             await _module.InvokeVoidAsync(
-                "init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView, _findKeys, _sentLineSpacing);
+                "init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView, settings);
             _toolbarReady = ShowToolbar;
         }
         catch (JSException)

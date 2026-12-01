@@ -56,8 +56,10 @@ const findBarMargin = 8;
 // server may not exceed 32 KB (see `part`).
 const findQueryLimit = 1000;
 
-export function init(root, component, text, kindClasses, reportScroll = false, reportView = false, findKeys = true,
-  lineSpacing = 0) {
+// `settings` holds whether the editor takes the keys of find (MarkdownEditor.HandleFindShortcuts) and its line spacing,
+// in that order, as an array the component's trimmed WebAssembly build can serialize.
+export function init(root, component, text, kindClasses, reportScroll = false, reportView = false, settings = []) {
+  const [findKeys = true, lineSpacing = 0] = settings;
   const textarea = root.querySelector("textarea"), layer = root.querySelector("pre");
   const editor = {
     root, textarea, layer, component, kindClasses,
@@ -113,7 +115,7 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
   editor.resize.observe(textarea);
   applyLineSpacing(editor);
   // A web font that loads later has another natural line height.
-  globalThis.document?.fonts?.ready.then(() => { if (editors.has(root)) applyLineSpacing(editor); });
+  void globalThis.document?.fonts?.ready.then(() => { if (editors.has(root)) applyLineSpacing(editor); });
 
   // NOTE: the toolbar's events are taken on the root, as the component adds and removes the toolbar with ShowToolbar.
   root.addEventListener("mousedown", e => {
@@ -385,7 +387,7 @@ export function lineSpacing(root, factor) {
 // of the editor's font, laid out beside the text and taken away at once.
 function applyLineSpacing(editor) {
   const style = editor.root.style, body = editor.textarea.parentElement;
-  if (!(editor.lineSpacing > 0) || !body?.append) {
+  if (!editor.lineSpacing || editor.lineSpacing <= 0 || !body?.append) {
     style.removeProperty?.("--pmd-editor-line-height");
     return;
   }

@@ -313,7 +313,7 @@ test("a line spacing sets the line height to that many times the font's natural 
     root.textarea.parentElement = body;
     root.style.removeProperty = name => { delete root.style[name]; };
 
-    editor.init(root, component, "text", ["", "pmd-sx-marker"], false, false, true, 1.25);
+    editor.init(root, component, "text", ["", "pmd-sx-marker"], false, false, [true, 1.25]);
     assert.equal(root.style["--pmd-editor-line-height"], "20px");
     assert.equal(appended.length, 1);
     assert.equal(appended[0].style.cssText.includes("line-height:normal"), true);

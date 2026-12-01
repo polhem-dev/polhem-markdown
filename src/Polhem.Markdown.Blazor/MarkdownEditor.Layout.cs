@@ -73,7 +73,7 @@ public partial class MarkdownEditor
     /// <summary>Tells the module the line spacing, when it changed.</summary>
     private async Task RefreshLineSpacingAsync()
     {
-        if (_module is not null && LineSpacingFactor != _sentLineSpacing)
+        if (_module is not null && !LineSpacingFactor.Equals(_sentLineSpacing))
         {
             _sentLineSpacing = LineSpacingFactor;
             await CallModuleAsync("lineSpacing", _root, _sentLineSpacing);
