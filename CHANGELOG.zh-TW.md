@@ -21,6 +21,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - Blazor 編輯器的工具列維持一列：放不下的按鈕收進列尾的選單，與 Avalonia 編輯器相同（`ToolbarMoreLabel`），不再換到第二列。
   `--pmd-popup-background` 設定選單與搜尋列的背景（#166）。
 - Blazor 編輯器的範圍標示可以直接改變文字顏色（`MarkdownRangeMarkStyle.Foreground`），與 Avalonia 編輯器相同（#167）。
+- Blazor 編輯器加入 `LineSpacing`、`TextMaxWidth` 與 `LineNumbersPadding`，與 Avalonia 編輯器相同：行高以字型本身行高的倍數設定、
+  文字置中成一欄且行號在旁，以及行號與文字的間距。不設定時維持現有版面；主題也可用 `--pmd-editor-line-height`、
+  `--pmd-editor-text-width` 與 `--pmd-line-number-gap` 設定（#168）。
 
 ## [0.8.0] - 2026-12-02
 

@@ -38,6 +38,10 @@
     --pmd-preview-removed, --pmd-preview-added
                        a replacement shown by MarkdownEditor.PreviewReplaceAsync: the line through the original range
                        and the tint behind it, and the tint behind the proposed text
+    --pmd-editor-line-height, --pmd-editor-text-width, --pmd-line-number-gap
+                       the editor's line height (1.5 by default), the width of its text's column (none by default), and
+                       the space between the line numbers and the text (20px), which MarkdownEditor.LineSpacing,
+                       TextMaxWidth and LineNumbersPadding set
     --pmd-popup-background
                        the background of the find bar and of the toolbar's menu, which must hide the text under them;
                        otherwise the page's Canvas
@@ -476,6 +480,11 @@
   --pmd-gutter-digits. The textarea starts to the right of the gutter, so its caret and selection never reach it. Each
   line of the layer is a block holding a block of text; the number is the outer block's ::before, placed against the
   layer, so it stays put while the text inside is moved sideways for a textarea that scrolls sideways.
+
+  MarkdownEditor.TextMaxWidth keeps the text in a column of that width with the numbers beside it, centred by an inset
+  on both sides of the textarea and the layer: the scroll bar stays at the edge of the editor. The inset is worked out
+  from the width of the text's area, which the script sets in --pmd-body-width, so the layer and the numbers in it,
+  narrower than the textarea by its scroll bar, put the text and the numbers where the textarea does.
 */
 .pmd-editor {
   --pmd-gutter: 0px;
@@ -484,7 +493,7 @@
   min-height: 8em;
   font-family: var(--pmd-code-font, "Cascadia Mono", Consolas, Menlo, ui-monospace, monospace);
   font-size: 0.9em;
-  line-height: 1.5;
+  line-height: var(--pmd-editor-line-height, 1.5);
 }
 
 .pmd-editor > .pmd-editor-body > .pmd-editor-layer,
@@ -513,9 +522,17 @@
 
 /* The text sits under the toolbar, in the rest of the editor's height. */
 .pmd-editor > .pmd-editor-body {
+  --pmd-text-indent: 12px;
+  --pmd-column-inset: max(0px, calc((var(--pmd-body-width, 100%) - var(--pmd-editor-text-width, 100000px) - var(--pmd-gutter)
+    - var(--pmd-text-indent) - 12px) / 2));
   position: relative;
   flex: 1;
   min-height: 0;
+}
+
+/* With line numbers, the space between them and the text is MarkdownEditor.LineNumbersPadding. */
+.pmd-editor.pmd-editor-lines.pmd-editor-ready > .pmd-editor-body {
+  --pmd-text-indent: var(--pmd-line-number-gap, 20px);
 }
 
 /* The toolbar stays on one row: the script module leaves out the buttons that do not fit and shows a button at the end
@@ -639,11 +656,12 @@
 
 /* The gutter opens once the script draws the numbers, so a statically rendered editor keeps its text at the left. */
 .pmd-editor.pmd-editor-lines.pmd-editor-ready {
-  --pmd-gutter: calc(var(--pmd-gutter-digits, 2) * 1ch + 16px);
+  --pmd-gutter: calc(var(--pmd-gutter-digits, 2) * 1ch + 8px);
 }
 
 .pmd-editor > .pmd-editor-body > .pmd-editor-layer {
-  padding-left: calc(var(--pmd-gutter) + 12px);
+  padding-left: calc(var(--pmd-gutter) + var(--pmd-text-indent) + var(--pmd-column-inset));
+  padding-right: calc(12px + var(--pmd-column-inset));
   counter-reset: pmd-line;
   overflow: hidden;
   pointer-events: none;
@@ -671,10 +689,9 @@
 .pmd-editor.pmd-editor-lines > .pmd-editor-body > .pmd-editor-layer > span::before {
   content: counter(pmd-line);
   position: absolute;
-  left: 0;
+  left: var(--pmd-column-inset);
   box-sizing: border-box;
   width: var(--pmd-gutter);
-  padding-right: 8px;
   text-align: right;
   color: var(--pmd-line-number, #8a8f98);
   font-weight: normal;
@@ -682,8 +699,10 @@
 }
 
 .pmd-editor > .pmd-editor-body > .pmd-editor-input {
-  left: var(--pmd-gutter);
-  width: calc(100% - var(--pmd-gutter));
+  left: calc(var(--pmd-gutter) + var(--pmd-column-inset));
+  width: calc(100% - var(--pmd-gutter) - var(--pmd-column-inset));
+  padding-left: var(--pmd-text-indent);
+  padding-right: calc(12px + var(--pmd-column-inset));
   height: 100%;
   resize: none;
   outline: none;

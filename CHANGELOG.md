@@ -26,6 +26,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   the menu and of the find bar (#166).
 - A range mark in the Blazor editor can color the text itself (`MarkdownRangeMarkStyle.Foreground`), as in the Avalonia
   editor (#167).
+- The Blazor editor has `LineSpacing`, `TextMaxWidth` and `LineNumbersPadding`, as the Avalonia editor does, for a
+  line height in multiples of the font's natural one, a centred text column with the line numbers beside it, and the
+  space after the numbers. Unset, they keep today's layout; `--pmd-editor-line-height`, `--pmd-editor-text-width` and
+  `--pmd-line-number-gap` set them from a theme (#168).
 
 ## [0.8.0] - 2026-12-02
 
