@@ -145,8 +145,10 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
 - **On Blazor** the text is typed into a native textarea, so input methods and screen readers work as anywhere on the
   page, under interactive server, WebAssembly and auto rendering. A host reads and sets the selection, replaces ranges
   as one step to undo, marks ranges, finds where a range is on the screen, and previews a replacement, as on Avalonia,
-  with asynchronous methods (`SelectAsync`, `ReplaceAsync`, `AddMark`, `GetTextBoundsAsync`, `PreviewReplaceAsync`). It
-  has no search panel yet.
+  with asynchronous methods (`SelectAsync`, `ReplaceAsync`, `AddMark`, `GetTextBoundsAsync`, `PreviewReplaceAsync`). Its
+  find bar works as the Avalonia editor's, with the same keys, options and matches (`FindAsync`,
+  `ReplaceAllMatchesAsync`, `OpenFindAsync`), in place of the browser's own find, which does not search a textarea
+  reliably.
 
 ![The sample text in the Blazor editor, beside the viewer, in a browser](docs/images/editor-blazor.png)
 

@@ -114,26 +114,35 @@ public partial class MarkdownEditor
         {
             return true;
         }
+        return await ReplaceTextareaAsync([.. ordered.Select(replacement => (
+            ToTextareaOffset(replacement.Start),
+            ToTextareaOffset(replacement.Start + replacement.Length),
+            EditorLineEndings.ToTextarea(replacement.Text)))]);
+    }
+
+    /// <summary>
+    /// Makes <paramref name="changes"/>, ordered and apart, in the textarea's text as it is after edit
+    /// <see cref="_version"/>, as one step to undo. Returns whether the page made them.
+    /// </summary>
+    private async Task<bool> ReplaceTextareaAsync(IReadOnlyList<(int Start, int End, string Text)> changes)
+    {
         if (_module is null)
         {
             return false;
         }
 
         // An array of arrays rather than objects, so trimming cannot remove what serializes them.
-        var changes = ordered
-            .Select(replacement => new object[]
-            {
-                ToTextareaOffset(replacement.Start),
-                ToTextareaOffset(replacement.Start + replacement.Length),
-                EditorLineEndings.ToTextarea(replacement.Text),
-            })
-            .ToArray();
-        return await TakeSelectionAsync(await InvokeModuleAsync<int[]?>("replace", _root, _version, changes));
+        var sent = changes.Select(change => new object[] { change.Start, change.End, change.Text }).ToArray();
+        return await TakeSelectionAsync(await InvokeModuleAsync<int[]?>("replace", _root, _version, sent));
     }
 
     /// <summary>Takes the selection the module reported, in the textarea's text.</summary>
     /// <remarks>Under interactive server rendering the values come from the browser, so they are kept within the text.</remarks>
-    internal Task OnSelectionChangedAsync(int start, int end) => TakeSelectionAsync([start, end]);
+    internal async Task OnSelectionChangedAsync(int start, int end)
+    {
+        await TakeSelectionAsync([start, end]);
+        await OnSelectionMovedForFindAsync();
+    }
 
     /// <summary>
     /// Takes the selection a change left, as the module answered it, and tells the host if it moved.

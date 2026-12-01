@@ -1,1 +1,28 @@
 #nullable enable
+Polhem.Markdown.Blazor.MarkdownEditor.CloseFindAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.CurrentFindMatch.get -> int
+Polhem.Markdown.Blazor.MarkdownEditor.FindAsync(string! text, Polhem.Markdown.MarkdownFindOptions options = Polhem.Markdown.MarkdownFindOptions.None) -> System.Threading.Tasks.Task<int>!
+Polhem.Markdown.Blazor.MarkdownEditor.FindBarLabels.get -> System.Func<Polhem.Markdown.Blazor.MarkdownFindBarItem, string?>?
+Polhem.Markdown.Blazor.MarkdownEditor.FindBarLabels.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.FindMatchCount.get -> int
+Polhem.Markdown.Blazor.MarkdownEditor.FindNextAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.FindPreviousAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.HandleFindShortcuts.get -> bool
+Polhem.Markdown.Blazor.MarkdownEditor.HandleFindShortcuts.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.IsFindOpen.get -> bool
+Polhem.Markdown.Blazor.MarkdownEditor.IsReplaceOpen.get -> bool
+Polhem.Markdown.Blazor.MarkdownEditor.OpenFindAsync(string? text = null) -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.OpenReplaceAsync(string? text = null) -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.ReplaceAllMatchesAsync(string! replacement) -> System.Threading.Tasks.Task<int>!
+Polhem.Markdown.Blazor.MarkdownEditor.ReplaceCurrentMatchAsync(string! replacement) -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.Close = 4 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.Field = 0 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.MatchCase = 1 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.Next = 3 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.Previous = 2 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.RegularExpression = 6 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.Replace = 8 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.ReplaceAll = 9 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.ReplaceField = 7 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownFindBarItem.WholeWord = 5 -> Polhem.Markdown.Blazor.MarkdownFindBarItem

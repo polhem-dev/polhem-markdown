@@ -65,5 +65,12 @@ public partial class MarkdownEditor
         _sentSpans = spans;
         _sentLength = text.Length;
         await CallModuleAsync("applySpans", _root, version, MemoryMarshal.AsBytes(patch.AsSpan()).ToArray());
+
+        // The matches of a find are found again with the colors, a moment after typing stops; until then the module
+        // moves them with the edits.
+        if (_finder is not null && _foundVersion != _version && !token.IsCancellationRequested)
+        {
+            await KeepFindAsync();
+        }
     }
 }

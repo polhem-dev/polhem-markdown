@@ -29,6 +29,9 @@ internal sealed class MarkdownEditorBridge(MarkdownEditor editor)
 
     /// <summary>Takes word that the text may have moved on the screen.</summary>
     [JSInvokable]
+    public Task FindKey(string action, string? selection) => editor.OnFindKeyAsync(action, selection);
+
+    [JSInvokable]
     public Task ViewChanged() => editor.OnViewChangedAsync();
 
     /// <summary>Takes where the preview is and its state; see <see cref="MarkdownEditor.OnPreviewChanged"/>.</summary>

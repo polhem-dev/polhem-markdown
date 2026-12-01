@@ -275,6 +275,21 @@ if (preview is not null)
 `--pmd-preview-removed` and `--pmd-preview-added` set its colors. The gallery in the repository shows a change this way,
 with buttons under it to accept or reject it.
 
+Ctrl+F (⌘F) opens a find bar over the top right of the text, and Ctrl+H (⌥⌘F) adds a row to replace the current match
+or every match, each as one step to undo, as in the Avalonia editor. Its buttons match case, whole words and regular
+expressions, whose replacements may refer to groups as `$1`; Enter and Shift+Enter go through the matches, and F3 and
+Shift+F3 do in the text. The browser's own find does not search a textarea reliably, so the editor takes these keys;
+`HandleFindShortcuts = false` leaves them to the browser, or to a host that opens the bar from its own menu.
+`FindBarLabels` translates the bar, and `--pmd-find`, `--pmd-find-current` and `--pmd-find-bar-background` set its
+colors:
+
+```csharp
+await editor.OpenFindAsync("order");                                    // the bar, with "order" found
+var count = await editor.FindAsync(@"\bv(\d+)", MarkdownFindOptions.RegularExpression);
+await editor.ReplaceAllMatchesAsync("version $1");                      // one step to undo
+await editor.CloseFindAsync();
+```
+
 The editor fills the height its host gives it, and loads its own script module. Keep `--pmd-code-font` monospaced: the
 colors are drawn behind the textarea and must line up with it. The gallery in the repository keeps the editor and the
 viewer scrolling together.

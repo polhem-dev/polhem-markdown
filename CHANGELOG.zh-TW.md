@@ -9,6 +9,11 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Blazor 編輯器加入搜尋與取代，與 Avalonia 編輯器相同：Ctrl+F（⌘F）在文字上叫出搜尋列，Ctrl+H（⌥⌘F）多一列取代，
+  可選擇大小寫相符、全字相符與正規表示式；宿主也能從程式碼搜尋、取代與開啟搜尋列（`FindAsync`、
+  `ReplaceCurrentMatchAsync`、`ReplaceAllMatchesAsync`、`OpenFindAsync`、`OpenReplaceAsync`、`CloseFindAsync`）。
+  設 `HandleFindShortcuts = false` 則把按鍵留給瀏覽器（#164）。
+
 ## [0.8.0] - 2026-12-02
 
 詳細內容：[docs/zh-TW/changelogs/0.8.0.md](docs/zh-TW/changelogs/0.8.0.md)

@@ -5,7 +5,8 @@
 // address pasted over the selection, moving between the cells of a table), an undo, a redo, a change
 // or a preview the host makes, or a text the host sets. It also handles the toolbar the component renders above the
 // text: its clicks and keys, and the state of its undo and redo buttons, whose history the module keeps. The host's range
-// marks and a pending preview are drawn on the layer with the colors, and move with the edits.
+// marks and a pending preview are drawn on the layer with the colors, and move with the edits, as are the matches of a
+// find, which the component finds and its find bar drives (polhem-dev/polhem-markdown#164).
 
 const editors = new WeakMap();
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -48,7 +49,14 @@ const delimiterCell = /^\s*:?-+:?\s*$/;
 // The opening of a fenced code block, which also closes one.
 const fenceOpening = /^ {0,3}(`{3,}|~{3,})/;
 
-export function init(root, component, text, kindClasses, reportScroll = false, reportView = false) {
+// The space between the find bar and the edge of the text, as in the Avalonia editor.
+const findBarMargin = 8;
+
+// A selection longer than this is not offered to the find bar: it is not a text a person searches for, and a call to a
+// server may not exceed 32 KB (see `part`).
+const findQueryLimit = 1000;
+
+export function init(root, component, text, kindClasses, reportScroll = false, reportView = false, findKeys = true) {
   const textarea = root.querySelector("textarea"), layer = root.querySelector("pre");
   const editor = {
     root, textarea, layer, component, kindClasses,
@@ -58,6 +66,7 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
     reportScroll, frame: 0, firstVisible: -1,
     reportView, viewFrame: 0, selectionFrame: 0, reportedSelection: [0, 0],
     marks: [], preview: null, reportedPreview: null,
+    find: null, findKeys,
   };
   const on = (type, handler) => textarea.addEventListener(type, handler);
   on("input", e => onInput(editor, e));
@@ -89,6 +98,9 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
   editor.resize = new ResizeObserver(() => {
     layer.style.width = "calc(100% - " + (textarea.offsetWidth - textarea.clientWidth) + "px)";
     layer.style.height = "calc(100% - " + (textarea.offsetHeight - textarea.clientHeight) + "px)";
+    // The find bar keeps clear of the scroll bars.
+    root.style.setProperty("--pmd-scrollbar-width", textarea.offsetWidth - textarea.clientWidth + "px");
+    root.style.setProperty("--pmd-scrollbar-height", textarea.offsetHeight - textarea.clientHeight + "px");
     scheduleViewReport(editor);
   });
   editor.resize.observe(textarea);
@@ -109,6 +121,7 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
   });
   root.addEventListener("keydown", e => {
     if (toolbarButton(e)) onToolbarKey(editor, e);
+    else if (e.target?.closest?.(".pmd-editor-find")) onFindBarKey(editor, e);
   });
   // The component sets read-only on the textarea; undo and redo follow it.
   editor.readOnlyWatch = new MutationObserver(() => updateHistoryButtons(editor));
@@ -182,6 +195,8 @@ export function setText(root, text) {
   editor.undo.length = 0;
   editor.redo.length = 0;
   editor.marks = [];
+  // The component finds again in the new text and sends the matches.
+  if (editor.find) editor.find = { matches: [], current: null };
   if (editor.preview) endPreview(editor);
   render(editor);
   updateHistoryButtons(editor);
@@ -299,6 +314,132 @@ export function textBounds(root, start, end) {
 export function watchView(root, report) {
   const editor = editors.get(root);
   if (editor) editor.reportView = report;
+}
+
+// Shows the matches of a find, `matches` holding the start and the end of each in turn, in the text as it was after edit
+// `version`. They are moved past the edits made since, and then with each edit, until the component sends others. With
+// `select`, the match at `current` is selected and scrolled into view, clear of the find bar. The answer is the selection.
+export function showFind(root, version, matches, current, select) {
+  const editor = editors.get(root);
+  if (!editor) return null;
+  const edits = editsSince(editor, version), found = [];
+  for (let index = 0; index + 1 < matches.length; index += 2) {
+    const match = { start: matches[index], end: matches[index + 1] };
+    for (const edit of edits) moveRange(match, edit);
+    found.push(match);
+  }
+  const currentMatch = found[current] ?? null;
+  editor.find = { matches: found.filter(match => match.end > match.start), current: currentMatch };
+  render(editor);
+  if (select && currentMatch && currentMatch.end > currentMatch.start) {
+    editor.textarea.setSelectionRange(currentMatch.start, currentMatch.end);
+    revealMatch(editor, currentMatch.start, currentMatch.end);
+  }
+  return answer(editor);
+}
+
+// Takes the matches of a find away, and the focus from the find bar back to the text, as the bar closes.
+export function endFind(root) {
+  const editor = editors.get(root);
+  if (!editor) return;
+  editor.find = null;
+  render(editor);
+  const bar = findBar(editor);
+  if (bar && globalThis.document && bar.contains(document.activeElement)) editor.textarea.focus({ preventScroll: true });
+  bar?.removeAttribute("data-pmd-at");
+}
+
+// Whether the editor opens find and replace on their keys, as MarkdownEditor.HandleFindShortcuts says.
+export function findKeys(root, handle) {
+  const editor = editors.get(root);
+  if (editor) editor.findKeys = handle;
+}
+
+// Moves the focus to the find bar's text box, or to the replacement's, and selects what it holds.
+export function focusFind(root, replace) {
+  const field = root.querySelector(replace ? ".pmd-editor-find-replace" : ".pmd-editor-find-field");
+  field?.focus();
+  field?.select();
+}
+
+function findBar(editor) {
+  return editor.root.querySelector(".pmd-editor-find");
+}
+
+// What a key in the text does to find, or null: the command shortcut with F finds, Ctrl+H (Option+Cmd+F on a Mac)
+// replaces, and F3 and Shift+F3 go through the matches, as in the Avalonia editor.
+function findKeyAction(editor, e) {
+  const letter = e.key.length === 1 ? e.key.toLowerCase() : "";
+  // NOTE: with Option held a Mac types another character for F, so the key's code says which key it is.
+  const isF = letter === "f" || e.code === "KeyF";
+  const command = isMac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
+  if (command && !e.altKey && !e.shiftKey && isF) return "open";
+  if (isMac ? command && e.altKey && !e.shiftKey && isF : command && !e.altKey && !e.shiftKey && letter === "h") return "openReplace";
+  if (e.key === "F3" && !e.ctrlKey && !e.metaKey && !e.altKey && editor.find?.matches.length) {
+    return e.shiftKey ? "previous" : "next";
+  }
+  return null;
+}
+
+// Asks the component to carry out a key of find, with the selection, on one line, as the text to find.
+function askFind(editor, action) {
+  const { selectionStart: start, selectionEnd: end } = editor.textarea;
+  const selected = editor.local.slice(start, end);
+  const query = selected && selected.length <= findQueryLimit && !selected.includes("\n") ? selected : null;
+  editor.component.invokeMethodAsync("FindKey", action, query).catch(() => { /* The component is gone. */ });
+}
+
+// The keys of the find bar: Enter goes to the next match and Shift+Enter to the previous one; in the replacement's text
+// box Enter replaces the current match, and with the command key every match; Escape closes the bar.
+function onFindBarKey(editor, e) {
+  const command = isMac ? e.metaKey : e.ctrlKey, inReplace = !!e.target.closest(".pmd-editor-find-replace");
+  let action = null;
+  if (e.key === "Enter" && inReplace) action = command ? "replaceAll" : "replace";
+  else if (e.key === "Enter" || e.key === "F3") action = e.shiftKey ? "previous" : "next";
+  else if (e.key === "Escape") action = "close";
+  else if (command && !e.altKey && (e.key.toLowerCase() === "f" || e.code === "KeyF")) action = "open";
+  if (!action) return;
+  // NOTE: Enter would also submit a form the editor is in, and the command key with F open the browser's find.
+  e.preventDefault();
+  editor.component.invokeMethodAsync("FindKey", action, null).catch(() => { /* The component is gone. */ });
+}
+
+// Scrolls a match into view, a third of the way down, when it is out of view or under the find bar, so it does not sit
+// at the very edge. When scrolling cannot take it out from under the bar, as on the first lines of the text with the bar
+// at the top, the bar moves to the other edge of the text and stays there until a match is under it there, as in the
+// Avalonia editor (polhem-dev/polhem-markdown#108).
+function revealMatch(editor, start, end) {
+  const rects = rangeRects(editor, start, end);
+  if (!rects.length) {
+    reveal(editor, end);
+    return;
+  }
+  const textarea = editor.textarea, layerBox = editor.layer.getBoundingClientRect(), scrolled = editor.layer.scrollTop;
+  const top = rects[0].top - layerBox.top + scrolled;
+  const bottom = Math.max(...rects.map(rect => rect.top + rect.height)) - layerBox.top + scrolled;
+  const bar = findBar(editor), atBottom = bar?.getAttribute("data-pmd-at") === "bottom";
+  const covered = bar ? bar.offsetHeight + findBarMargin : 0, view = textarea.clientHeight;
+  let offset = textarea.scrollTop;
+  const clearTop = atBottom ? 0 : covered, clearBottom = atBottom ? covered : 0;
+  if (top < offset + clearTop || bottom > offset + view - clearBottom) {
+    const most = Math.max(0, textarea.scrollHeight - view);
+    textarea.scrollTop = Math.min(Math.max(top - view / 3, 0), most);
+    // The layer follows at once, so what is measured next is where the text now is.
+    editor.layer.scrollTop = textarea.scrollTop;
+    offset = textarea.scrollTop;
+  }
+  if (!bar) return;
+
+  // The match's columns: from its start to its end on one row, the whole row when it wraps onto another.
+  const oneRow = rects.every(rect => Math.abs(rect.top - rects[0].top) < 1);
+  const last = rects[rects.length - 1], box = bar.getBoundingClientRect();
+  const left = oneRow ? rects[0].left : -Infinity, right = oneRow ? last.left + last.width : Infinity;
+  if (right < box.left || left > box.right) return;
+  const underTop = top < offset + covered, underBottom = bottom > offset + view - covered;
+  if (atBottom ? underBottom && !underTop : underTop && !underBottom) {
+    if (atBottom) bar.removeAttribute("data-pmd-at");
+    else bar.setAttribute("data-pmd-at", "bottom");
+  }
 }
 
 export function undo(root) {
@@ -772,6 +913,10 @@ function commit(editor, edit, replaying = false) {
     for (const mark of editor.marks) moveRange(mark, sent);
     editor.marks = editor.marks.filter(mark => mark.end > mark.start);
   }
+  if (editor.find?.matches.length) {
+    for (const match of editor.find.matches) moveRange(match, sent);
+    editor.find.matches = editor.find.matches.filter(match => match.end > match.start);
+  }
   followPreview(editor, sent, replaying);
   render(editor);
   scheduleViewReport(editor);
@@ -1007,7 +1152,14 @@ function inFencedCode(lines, end) {
 }
 
 function onKeyDown(editor, e) {
-  if (e.isComposing || editor.composing || e.altKey) return;
+  if (e.isComposing || editor.composing) return;
+  const find = editor.findKeys ? findKeyAction(editor, e) : null;
+  if (find) {
+    e.preventDefault();
+    askFind(editor, find);
+    return;
+  }
+  if (e.altKey) return;
   const action = keyAction(e);
   if (!action) return;
   if (action.history) {
@@ -1183,10 +1335,19 @@ const markLayers = [
 const removedColor = "var(--pmd-preview-removed,#e5484d)", addedColor = "var(--pmd-preview-added,#22a35a)";
 const translucent = color => "color-mix(in srgb," + color + " 25%,transparent)";
 
+// The colors of the matches of a find, the viewer's.
+const findColor = "var(--pmd-find,rgba(255,213,0,.4))", findCurrentColor = "var(--pmd-find-current,rgba(255,150,50,.8))";
+
 // The marks as runs of the text that are apart, each with the style of all the marks over it: those added later, and
-// the preview's, drawn over the others.
+// the preview's, drawn over the others, and the matches of a find under them all.
 function markBands(editor) {
-  const marks = editor.marks.map(mark => ({ start: mark.start, end: mark.end, layer: markLayers[mark.style](mark.color) }));
+  const find = editor.find, marks = [];
+  if (find) {
+    for (const match of find.matches) {
+      marks.push({ start: match.start, end: match.end, layer: markLayers[0](match === find.current ? findCurrentColor : findColor) });
+    }
+  }
+  for (const mark of editor.marks) marks.push({ start: mark.start, end: mark.end, layer: markLayers[mark.style](mark.color) });
   const preview = editor.preview;
   if (preview?.applied) {
     const { os, ps, pl } = preview.span;
@@ -1197,10 +1358,19 @@ function markBands(editor) {
   }
   if (!marks.length) return [];
   const points = [...new Set(marks.flatMap(mark => [mark.start, mark.end]))].sort((a, b) => a - b), bands = [];
+  // NOTE: a sweep, rather than a look at every mark for every run, as a find can have thousands of matches. A mark is
+  // over a run when it starts at or before the run and ends after the run's start, which is at or after its end.
+  const byStart = marks.map((mark, index) => ({ ...mark, index })).sort((a, b) => a.start - b.start);
+  let next = 0, active = [];
   for (let index = 0; index + 1 < points.length; index++) {
     const start = points[index], end = points[index + 1];
-    const layers = marks.filter(mark => mark.start <= start && mark.end >= end).map(mark => mark.layer);
-    if (layers.length) bands.push({ start, end, style: escapeAttribute("background:" + layers.reverse().join(",")) });
+    active = active.filter(mark => mark.end > start);
+    for (; next < byStart.length && byStart[next].start <= start; next++) {
+      if (byStart[next].end > start) active.push(byStart[next]);
+    }
+    if (!active.length) continue;
+    const layers = [...active].sort((a, b) => b.index - a.index).map(mark => mark.layer);
+    bands.push({ start, end, style: escapeAttribute("background:" + layers.join(",")) });
   }
   return bands;
 }
