@@ -2,7 +2,7 @@
 // from code, range marks and a previewed replacement. Run by `node --test tests/js`.
 import { test, beforeEach, mock } from "node:test";
 import assert from "node:assert/strict";
-import { FakeRoot, FakeComponent, FakeResizeObserver, FakeMutationObserver } from "./fake-dom.mjs";
+import { FakeRoot, FakeComponent, FakeResizeObserver, FakeMutationObserver, patchBytes } from "./fake-dom.mjs";
 
 Object.defineProperty(globalThis, "navigator", { value: { platform: "Linux x86_64" }, configurable: true });
 globalThis.ResizeObserver = FakeResizeObserver;
@@ -14,7 +14,7 @@ const runFrames = () => { while (frames.length) frames.shift()(); };
 const editor = await import("../../src/Polhem.Markdown.Blazor/wwwroot/polhem-markdown-editor.js");
 
 const kinds = ["", "pmd-sx-marker"];
-const Background = 0, Underline = 1, Strikethrough = 2;
+const Background = 0, Underline = 1, Strikethrough = 2, Foreground = 3;
 
 beforeEach(() => {
   frames.length = 0;
@@ -138,6 +138,24 @@ test("marks are drawn behind the text in their colors, and the one added last on
     ["one ", "background:linear-gradient(yellow,yellow)"],
     ["two", "background:linear-gradient(red,red) 0 100%/100% max(1px,.08em) no-repeat,linear-gradient(yellow,yellow)"],
     [" three", "background:linear-gradient(red,red) 0 100%/100% max(1px,.08em) no-repeat"],
+  ]);
+});
+
+test("a foreground mark colors its text over the syntax colors, with the one added last winning, and the marks behind it", () => {
+  const { root, layer } = start("one two three");
+  editor.applySpans(root, 0, patchBytes(0, 0, 0, [[0, 3, 1]]));
+
+  editor.addMark(root, 1, 0, 0, 7, Foreground, "green");
+  editor.addMark(root, 2, 0, 4, 13, Foreground, "rgb(255 0 0)");
+  editor.addMark(root, 3, 0, 8, 13, Background, "yellow");
+
+  // The color is on the span that has the syntax class, so it is drawn instead of the class's color.
+  assert.match(layer.children[0].html, /^<span class="pmd-sx-marker" style="color:green">one<\/span>/);
+  assert.deepEqual(marked(layer), [
+    [" ", "color:green"],
+    ["two", "color:rgb(255 0 0)"],
+    [" ", "color:rgb(255 0 0)"],
+    ["three", "background:linear-gradient(yellow,yellow);color:rgb(255 0 0)"],
   ]);
 });
 

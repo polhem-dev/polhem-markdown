@@ -17,6 +17,7 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
   `CaretOffset`。沒有選取文字時複製或剪下（包括按鍵）現在會取游標所在的整行，與 Avalonia 編輯器相同（#165）。
 - Blazor 編輯器的工具列維持一列：放不下的按鈕收進列尾的選單，與 Avalonia 編輯器相同（`ToolbarMoreLabel`），不再換到第二列。
   `--pmd-popup-background` 設定選單與搜尋列的背景（#166）。
+- Blazor 編輯器的範圍標示可以直接改變文字顏色（`MarkdownRangeMarkStyle.Foreground`），與 Avalonia 編輯器相同（#167）。
 
 ## [0.8.0] - 2026-12-02
 

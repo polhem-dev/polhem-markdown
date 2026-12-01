@@ -11,4 +11,10 @@ public enum MarkdownRangeMarkStyle
 
     /// <summary>A line in the mark's color runs through the middle of the range.</summary>
     Strikethrough,
+
+    /// <summary>
+    /// The range's text is drawn in the mark's color, in place of its syntax color. Where several of these marks cover the
+    /// same text, the one added last wins.
+    /// </summary>
+    Foreground,
 }

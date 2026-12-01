@@ -91,6 +91,18 @@ public class MarkdownEditorRangeTests : BunitContext
         Assert.Single(_module.Invocations["replace"]);
     }
 
+    [Fact(DisplayName = "A mark that colors the text goes to the page with its style, as the Avalonia editor's does")]
+    public void AddMark_Foreground_SendsStyle()
+    {
+        var editor = Edit("one two");
+
+        var mark = editor.Instance.AddMark(4, 3, MarkdownRangeMarkStyle.Foreground, "#e5484d");
+
+        Assert.Equal(MarkdownRangeMarkStyle.Foreground, mark.Style);
+        Assert.Equal(3, (int)MarkdownRangeMarkStyle.Foreground);
+        Assert.Equal(3, Assert.Single(_module.Invocations["addMark"]).Arguments[5]);
+    }
+
     [Fact(DisplayName = "A mark goes to the page with its color, and moves with the edits the page sends")]
     public async Task AddMark_MovesWithEdits()
     {
