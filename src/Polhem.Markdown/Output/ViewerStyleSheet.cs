@@ -15,10 +15,11 @@ internal static class ViewerStyleSheet
 {
     private const string ResourceName = "Polhem.Markdown.Output.polhem-markdown.css";
 
-    // The rules of parts the exported HTML never has: the editor, the reader, the full-size image dialog, the matches of
-    // a search, the buttons on code (copying it and a host's own actions), and the button that opens an image.
-    private static readonly string[] s_droppedPrefixes = [".pmd-editor", ".pmd-zoom", ".pmd-reader", "::highlight"];
-    private static readonly string[] s_droppedClasses = [".pmd-copy", ".pmd-code-action", ".pmd-image-button"];
+    // The rules of parts the exported HTML never has: the editor, the reader, the full-size image dialog and the dialog of
+    // a table opened over the page, the matches of a search, the buttons on code (copying it and a host's own actions),
+    // and the buttons that open an image and a table.
+    private static readonly string[] s_droppedPrefixes = [".pmd-editor", ".pmd-zoom", ".pmd-table-view", ".pmd-reader", "::highlight"];
+    private static readonly string[] s_droppedClasses = [".pmd-copy", ".pmd-code-action", ".pmd-image-button", ".pmd-table-expand"];
 
     private static readonly Lazy<string> s_content = new(() => Filter(Read()));
 
@@ -38,6 +39,7 @@ internal static class ViewerStyleSheet
           html { color-scheme: light; }
           body > .pmd { max-width: none; padding: 0; }
           .pmd .pmd-code pre code { white-space: pre-wrap; }
+          .pmd :where(th, td) { white-space: normal; }
           .pmd :where(.pmd-code, .pmd-diagram, .pmd-math, tr, img) { break-inside: avoid; }
         }
 

@@ -28,6 +28,12 @@ internal sealed partial class MarkdownRenderTree
     private readonly HashSet<Type> _rendered = [];
     private readonly HashSet<Type> _renderedShapes = [];
 
+    /// <summary>
+    /// Whether the nodes being written are the copy of a table shown over the page, whose elements are not the anchors
+    /// that links in the text scroll to.
+    /// </summary>
+    private bool _inTableView;
+
     public MarkdownRenderTree(MarkdownViewer viewer, RenderTreeBuilder builder)
     {
         _viewer = viewer;
@@ -203,11 +209,50 @@ internal sealed partial class MarkdownRenderTree
         _builder.CloseElement();
     }
 
+    /// <summary>
+    /// Writes a table in an element that scrolls sideways when the table is wider than the text. With
+    /// <see cref="MarkdownViewer.ExpandTables"/> on, a frame around it also holds the button that opens the table over the
+    /// page, which the stylesheet shows only once the script marks the frame as overflowing (polhem-dev/polhem-markdown#157).
+    /// </summary>
     private void Table(TableNode table)
     {
         _rendered.Add(typeof(TableRowNode));
         _rendered.Add(typeof(TableCellNode));
 
+        if (!_viewer.ExpandTables || _inTableView)
+        {
+            _builder.OpenRegion(0);
+            TableScroller(table);
+            _builder.CloseRegion();
+            return;
+        }
+        _builder.OpenElement(1, "div");
+        _builder.AddAttribute(2, ClassAttribute, "pmd-table-frame");
+        _builder.OpenRegion(3);
+        TableScroller(table);
+        _builder.CloseRegion();
+        _builder.OpenElement(4, ButtonElement);
+        _builder.AddAttribute(5, TypeAttribute, ButtonElement);
+        _builder.AddAttribute(6, ClassAttribute, "pmd-table-expand");
+        _builder.AddAttribute(7, "aria-label", _viewer.ExpandTableLabel);
+        _builder.AddAttribute(8, "title", _viewer.ExpandTableLabel);
+        _builder.AddAttribute(9, OnClickAttribute, EventCallback.Factory.Create<MouseEventArgs>(_viewer, () => _viewer.ExpandTable(table)));
+        _builder.OpenElement(10, "svg");
+        _builder.AddAttribute(11, "viewBox", "0 0 20 20");
+        _builder.AddAttribute(12, "aria-hidden", "true");
+        _builder.OpenElement(13, "path");
+        _builder.AddAttribute(14, "d", ExpandIconPath);
+        _builder.CloseElement();
+        _builder.CloseElement();
+        _builder.CloseElement();
+        _builder.CloseElement();
+    }
+
+    // NOTE: drawn on the 20 by 20 grid of the overlay icons, the same path as the Avalonia viewer's in OverlayChrome.cs.
+    private const string ExpandIconPath = "M11.5 4.5h4v4M15.5 4.5 11 9M8.5 15.5h-4v-4M4.5 15.5 9 11";
+
+    private void TableScroller(TableNode table)
+    {
         _builder.OpenElement(0, "div");
         _builder.AddAttribute(1, ClassAttribute, "pmd-table");
         _builder.OpenElement(2, "table");
@@ -215,6 +260,46 @@ internal sealed partial class MarkdownRenderTree
         Rows(4, "tbody", "td", table.Rows, table.Alignments);
         _builder.CloseElement();
         _builder.CloseElement();
+    }
+
+    /// <summary>
+    /// Writes the dialog that shows <paramref name="table"/> over the page, on a sheet where it scrolls both ways, which the
+    /// script opens and closes. It sits beside the viewer's root element, with its classes, so the variables a host sets
+    /// on them reach it.
+    /// </summary>
+    public void TableDialog(TableNode table, string? extraClass)
+    {
+        _inTableView = true;
+        _builder.OpenElement(0, "dialog");
+        _builder.AddAttribute(1, ClassAttribute, string.IsNullOrWhiteSpace(extraClass) ? "pmd pmd-table-view" : "pmd pmd-table-view " + extraClass);
+        _builder.AddElementReferenceCapture(2, _viewer.SetTableDialog);
+        _builder.OpenElement(3, "div");
+        _builder.AddAttribute(4, ClassAttribute, "pmd-table-view-sheet");
+
+        // The sheet scrolls, and takes the focus when the dialog opens so the arrow keys scroll it.
+        _builder.AddAttribute(5, "tabindex", "-1");
+        _builder.OpenRegion(6);
+        Table(table);
+        _builder.CloseRegion();
+        _builder.CloseElement();
+        _builder.OpenElement(7, "div");
+        _builder.AddAttribute(8, ClassAttribute, "pmd-zoom-toolbar");
+        _builder.OpenElement(9, ButtonElement);
+        _builder.AddAttribute(10, TypeAttribute, ButtonElement);
+        _builder.AddAttribute(11, ClassAttribute, "pmd-zoom-close");
+        _builder.AddAttribute(12, "aria-label", MarkdownViewer.ZoomCloseLabel);
+        _builder.AddAttribute(13, "title", MarkdownViewer.ZoomCloseLabel);
+        _builder.OpenElement(14, "svg");
+        _builder.AddAttribute(15, "viewBox", "0 0 20 20");
+        _builder.AddAttribute(16, "aria-hidden", "true");
+        _builder.OpenElement(17, "path");
+        _builder.AddAttribute(18, "d", CloseIconPath);
+        _builder.CloseElement();
+        _builder.CloseElement();
+        _builder.CloseElement();
+        _builder.CloseElement();
+        _builder.CloseElement();
+        _inTableView = false;
     }
 
     private void Rows(int sequence, string section, string cellElement, IReadOnlyList<TableRowNode> rows, IReadOnlyList<ColumnAlignment> alignments)

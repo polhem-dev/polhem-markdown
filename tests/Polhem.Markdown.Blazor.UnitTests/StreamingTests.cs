@@ -5,6 +5,12 @@ namespace Polhem.Markdown.Blazor.UnitTests;
 /// <summary>A reply shown while it arrives, its open syntax closed (polhem-dev/polhem-markdown#69).</summary>
 public class StreamingTests : BunitContext
 {
+    public StreamingTests()
+    {
+        // A table makes the viewer load its script to watch whether the table fits (polhem-dev/polhem-markdown#157).
+        JSInterop.SetupModule("./_content/Polhem.Markdown.Blazor/polhem-markdown.js").SetupVoid("watchTables", _ => true).SetVoidResult();
+    }
+
     private IRenderedComponent<MarkdownViewer> Stream(string markdown) =>
         Render<MarkdownViewer>(parameters => parameters
             .Add(viewer => viewer.Markdown, markdown)

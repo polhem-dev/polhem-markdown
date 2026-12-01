@@ -6,6 +6,12 @@ namespace Polhem.Markdown.Blazor.UnitTests;
 /// <summary>Math, which the Blazor viewer writes as MathML for the browser to lay out.</summary>
 public class MathTests : BunitContext
 {
+    public MathTests()
+    {
+        // A table makes the viewer load its script to watch whether the table fits (polhem-dev/polhem-markdown#157).
+        JSInterop.SetupModule("./_content/Polhem.Markdown.Blazor/polhem-markdown.js").SetupVoid("watchTables", _ => true).SetVoidResult();
+    }
+
     private IRenderedComponent<MarkdownViewer> Show(string markdown) =>
         Render<MarkdownViewer>(parameters => parameters.Add(viewer => viewer.Markdown, markdown));
 

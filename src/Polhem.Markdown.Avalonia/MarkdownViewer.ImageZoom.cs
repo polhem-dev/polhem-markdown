@@ -49,7 +49,7 @@ public partial class MarkdownViewer
             return;
         }
         var args = new MarkdownImageActivatedEventArgs(view.Source, view.AlternativeText);
-        view.RaiseEvent(args);
+        EventSource(view).RaiseEvent(args);
         if (args.Handled || ImageZoom is not null || OverlayLayer.GetOverlayLayer(this) is not { } layer)
         {
             return;

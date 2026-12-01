@@ -6,6 +6,12 @@ namespace Polhem.Markdown.Blazor.UnitTests;
 
 public class MarkdownViewerTests : BunitContext
 {
+    public MarkdownViewerTests()
+    {
+        // A table makes the viewer load its script to watch whether the table fits (polhem-dev/polhem-markdown#157).
+        JSInterop.SetupModule("./_content/Polhem.Markdown.Blazor/polhem-markdown.js").SetupVoid("watchTables", _ => true).SetVoidResult();
+    }
+
     private const string ClipboardWrite = "navigator.clipboard.writeText";
 
     private IRenderedComponent<MarkdownViewer> Show(string? markdown, MarkdownOptions? options = null) =>
