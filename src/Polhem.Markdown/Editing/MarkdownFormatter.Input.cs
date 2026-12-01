@@ -8,7 +8,7 @@ internal static partial class MarkdownFormatter
     /// </summary>
     /// <remarks>
     /// IMPORTANT: polhem-markdown-editor.js keeps the same characters in <c>wrapMarkers</c>, to know which keys to send;
-    /// <c>MarkdownFormatterTests</c> checks the two agree.
+    /// <c>MarkdownFormatterInputTests</c> checks the two agree.
     /// </remarks>
     internal const string WrapMarkers = "*_`~[(";
 
