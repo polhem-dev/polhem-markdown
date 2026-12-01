@@ -319,29 +319,30 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
 
         builder.OpenElement(4, "div");
         builder.AddAttribute(5, "class", "pmd-editor-body");
+        builder.AddAttribute(6, "style", LayoutStyle);
 
         // The layer the module draws the colors on. Blazor renders it empty and never touches its content.
-        builder.OpenElement(6, "pre");
-        builder.AddAttribute(7, "class", "pmd-editor-layer");
-        builder.AddAttribute(8, "aria-hidden", "true");
+        builder.OpenElement(7, "pre");
+        builder.AddAttribute(8, "class", "pmd-editor-layer");
+        builder.AddAttribute(9, "aria-hidden", "true");
         builder.CloseElement();
 
-        builder.OpenElement(9, "textarea");
-        builder.AddMultipleAttributes(10, AdditionalAttributes);
-        builder.AddAttribute(11, "class", "pmd-editor-input");
-        builder.AddAttribute(12, "spellcheck", "false");
-        builder.AddAttribute(13, "wrap", WordWrap ? "soft" : "off");
-        builder.AddAttribute(14, "readonly", IsReadOnly || !RendererInfo.IsInteractive);
+        builder.OpenElement(10, "textarea");
+        builder.AddMultipleAttributes(11, AdditionalAttributes);
+        builder.AddAttribute(12, "class", "pmd-editor-input");
+        builder.AddAttribute(13, "spellcheck", "false");
+        builder.AddAttribute(14, "wrap", WordWrap ? "soft" : "off");
+        builder.AddAttribute(15, "readonly", IsReadOnly || !RendererInfo.IsInteractive);
 
         // NOTE: the value is the same in every render, so Blazor sets it once. After that the textarea is the user's,
         // and the module changes it when the host sets another text: writing it from here while the user types would
         // throw away what they typed since the last round trip.
-        builder.AddAttribute(15, "value", _initialText);
+        builder.AddAttribute(16, "value", _initialText);
         builder.CloseElement();
 
         if (_findOpen)
         {
-            builder.OpenRegion(16);
+            builder.OpenRegion(17);
             BuildFindBar(builder);
             builder.CloseRegion();
         }
@@ -357,6 +358,7 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         {
             await RefreshToolbarAsync();
             await RefreshFindAsync();
+            await RefreshLineSpacingAsync();
             return;
         }
         if (!RendererInfo.IsInteractive)
@@ -372,8 +374,9 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             _reportingScroll = FirstVisibleSourceOffsetChanged.HasDelegate;
             _reportingView = ViewChanged.HasDelegate;
             _findKeys = HandleFindShortcuts;
+            _sentLineSpacing = LineSpacingFactor;
             await _module.InvokeVoidAsync(
-                "init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView, _findKeys);
+                "init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView, _findKeys, _sentLineSpacing);
             _toolbarReady = ShowToolbar;
         }
         catch (JSException)

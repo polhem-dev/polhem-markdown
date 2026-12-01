@@ -297,6 +297,16 @@ await editor.ReplaceAllMatchesAsync("version $1");                      // one s
 await editor.CloseFindAsync();
 ```
 
+For prose, `LineSpacing` sets the height of a line as a multiple of the font's natural line height (about 1.25 reads
+well), `TextMaxWidth` keeps the text in a centred column of that many pixels with the line numbers beside it, and
+`LineNumbersPadding` sets the space between the numbers and the text, as on the Avalonia editor. Unset, the stylesheet's
+layout stays; a theme sets the same through `--pmd-editor-line-height`, `--pmd-editor-text-width` and
+`--pmd-line-number-gap`:
+
+```razor
+<MarkdownEditor @bind-Markdown="text" LineSpacing="1.25" TextMaxWidth="720" LineNumbersPadding="10" />
+```
+
 The editor fills the height its host gives it, and loads its own script module. Keep `--pmd-code-font` monospaced: the
 colors are drawn behind the textarea and must line up with it. The gallery in the repository keeps the editor and the
 viewer scrolling together.

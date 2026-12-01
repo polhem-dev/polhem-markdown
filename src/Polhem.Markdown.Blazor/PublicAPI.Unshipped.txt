@@ -34,3 +34,9 @@ Polhem.Markdown.Blazor.MarkdownEditor.SelectAllAsync() -> System.Threading.Tasks
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.get -> string!
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.set -> void
 Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownEditor.LineNumbersPadding.get -> double?
+Polhem.Markdown.Blazor.MarkdownEditor.LineNumbersPadding.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.LineSpacing.get -> double?
+Polhem.Markdown.Blazor.MarkdownEditor.LineSpacing.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.TextMaxWidth.get -> double?
+Polhem.Markdown.Blazor.MarkdownEditor.TextMaxWidth.set -> void
