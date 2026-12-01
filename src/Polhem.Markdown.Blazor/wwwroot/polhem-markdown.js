@@ -484,7 +484,7 @@ function clipRights(element) {
 function placeButton(frame) {
   const button = frame.querySelector(":scope > .pmd-table-expand");
   if (!button) return;
-  if (!frame.hasAttribute("data-overflows")) {
+  if (!("overflows" in frame.dataset)) {
     button.style.removeProperty("right");
     return;
   }
@@ -495,7 +495,8 @@ function placeButton(frame) {
 function markTable(frame) {
   const scroller = frame?.querySelector(":scope > .pmd-table");
   if (!scroller) return;
-  frame.toggleAttribute("data-overflows", overflows(scroller));
+  if (overflows(scroller)) frame.dataset.overflows = "";
+  else delete frame.dataset.overflows;
   placeButton(frame);
 }
 
@@ -550,7 +551,7 @@ export function unwatchTables(root) {
   window.removeEventListener("resize", watch.place);
   tableWatches.delete(root);
   for (const frame of root.querySelectorAll(".pmd-table-frame[data-overflows]")) {
-    frame.removeAttribute("data-overflows");
+    delete frame.dataset.overflows;
     placeButton(frame);
   }
 }
