@@ -100,10 +100,10 @@ Ctrl+A and Ctrl+C (⌘A and ⌘C) select all of the viewer's text and copy the s
 keys calls `SelectAll` and `CopyAsync` from it instead, which do the same; `SelectedText` is what they copy, with images
 and formulas as text.
 
-A table wider than the viewer scrolls sideways and shows a button at its top right corner that opens the whole table
-over the window, where it scrolls both ways; Escape, the close button or a click beside the table closes it. A link in
-the open table raises `LinkActivated` on the viewer, as one in the text does. Set `ExpandTables` to `false` to leave the
-button out, and `ExpandTableLabel` to translate its name.
+A table wider than the viewer scrolls sideways and shows a button at the top right corner of the part in view that opens
+the whole table over the window, where it scrolls both ways; Escape, the close button or a click beside the table closes
+it. A link in the open table raises `LinkActivated` on the viewer, as one in the text does. Set `ExpandTables` to
+`false` to leave the button out, and `ExpandTableLabel` to translate its name.
 
 Set `ZoomImages` to open an image at full size over the window with a click or Enter, where the wheel, a pinch or
 + and - zoom it, a drag pans it, a double click switches between fitting the window and the image's own size, and

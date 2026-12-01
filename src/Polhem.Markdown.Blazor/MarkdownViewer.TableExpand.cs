@@ -13,8 +13,9 @@ public partial class MarkdownViewer
     private bool _tablesWatched;
 
     /// <summary>
-    /// Gets or sets whether a table wider than the viewer, which scrolls sideways, shows a button at its top right corner
-    /// that opens the whole table over the page. On by default; a table that fits shows no button.
+    /// Gets or sets whether a table wider than the viewer, which scrolls sideways, shows a button at the top right
+    /// corner of the part of it in view that opens the whole table over the page. On by default; a table that fits
+    /// shows no button.
     /// </summary>
     /// <remarks>
     /// Whether a table fits is measured in the browser, so the package's script module loads once the text has a table,

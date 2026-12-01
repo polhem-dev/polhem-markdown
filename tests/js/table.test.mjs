@@ -79,3 +79,16 @@ test("closeDialog closes an open dialog and leaves a closed one alone", () => {
   viewer.closeDialog(dialog);
   assert.deepEqual(calls, ["TableViewClosed"]);
 });
+
+test("The button stays at the frame's right edge while the frame is all in view", () => {
+  assert.equal(viewer.expandOffset({ left: 100, right: 700 }, [800, 1200], 28), 4);
+});
+
+test("The button moves in by as much of the frame as the nearest clipping edge hides", () => {
+  assert.equal(viewer.expandOffset({ left: 100, right: 900 }, [600, 1200], 28), 4 + 300);
+  assert.equal(viewer.expandOffset({ left: -200, right: 900 }, [1200, 650], 28), 4 + 250);
+});
+
+test("The button never leaves the frame, however much of it is out of view", () => {
+  assert.equal(viewer.expandOffset({ left: 100, right: 900 }, [50], 28), 4 + 800 - 28 - 8);
+});

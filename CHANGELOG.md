@@ -9,7 +9,7 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- A table wider than the viewer shows a button at its top right corner that opens the whole table over the window or
+- A table wider than the viewer shows a button at the top right corner of the part in view that opens the whole table over the window or
   page, where it scrolls both ways (`ExpandTables`, on by default; `ExpandTableLabel` translates the button). Table cells
   in the Blazor viewer now keep their text on one line, as the Avalonia viewer's do, so a wide table scrolls sideways
   instead of breaking its words (#157).

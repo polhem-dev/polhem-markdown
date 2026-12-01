@@ -234,7 +234,8 @@
 
 /* A table that can open over the page (MarkdownViewer.ExpandTables): a frame around it holds the button, which floats
    over the table's top right corner, as the Avalonia viewer's does, and shows only while the script marks the table as
-   wider than the text. The button is the overlay toolbar's dark pill, so it shows on a light or a dark page. */
+   wider than the text. When the frame is wider than what shows of it, the script moves the button in to the right edge
+   of the part in view. The button is the overlay toolbar's dark pill, so it shows on a light or a dark page. */
 .pmd .pmd-table-frame {
   position: relative;
 }
