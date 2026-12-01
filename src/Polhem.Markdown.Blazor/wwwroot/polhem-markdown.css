@@ -17,7 +17,7 @@
                      behind an image opened at full size (MarkdownViewer.ZoomImages) and a table opened over the page
                      (MarkdownViewer.ExpandTables)
     --pmd-find, --pmd-find-current
-                     behind the matches of MarkdownViewer.FindAsync, and behind the current one
+                     behind the matches of a find, in the viewer and the editor, and behind the current one
     --pmd-outline-bg the background of a MarkdownReader's table of contents, which must hide the text under it when it
                      slides out, and of the sheet a table opened over the page is on
 
@@ -37,6 +37,8 @@
     --pmd-preview-removed, --pmd-preview-added
                        a replacement shown by MarkdownEditor.PreviewReplaceAsync: the line through the original range
                        and the tint behind it, and the tint behind the proposed text
+    --pmd-find-bar-background
+                       the find bar's background, which must hide the text under it; otherwise the page's Canvas
 */
 
 .pmd {
@@ -648,6 +650,109 @@
 .pmd-editor .pmd-sx-bold { font-weight: bold; }
 .pmd-editor .pmd-sx-italic { font-style: italic; }
 .pmd-editor .pmd-sx-strike { text-decoration: line-through; }
+
+/* The editor's find bar (MarkdownEditor.OpenFindAsync), over the top right of the text and clear of its scroll bar, or
+   over the bottom right while the current match would be under it. The script module sets the scroll bars' sizes. */
+.pmd-editor > .pmd-editor-body > .pmd-editor-find {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: calc(var(--pmd-scrollbar-width, 0px) + 8px);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: calc(100% - var(--pmd-scrollbar-width, 0px) - 16px);
+  padding: 4px 6px;
+  border: 1px solid var(--pmd-toolbar-border, rgba(138, 143, 152, 0.35));
+  border-radius: 6px;
+  background: var(--pmd-find-bar-background, Canvas);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.19);
+  font: 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-fill-color: currentColor;
+}
+
+.pmd-editor > .pmd-editor-body > .pmd-editor-find[data-pmd-at="bottom"] {
+  top: auto;
+  bottom: calc(var(--pmd-scrollbar-height, 0px) + 8px);
+}
+
+.pmd-editor-find > .pmd-editor-find-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pmd-editor-find-row > input {
+  width: 180px;
+  min-width: 0;
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--pmd-toolbar-border, rgba(138, 143, 152, 0.35));
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+
+.pmd-editor-find-row > input:focus-visible {
+  outline: 2px solid var(--pmd-link, #3b82f6);
+  outline-offset: -1px;
+}
+
+.pmd-editor-find-row > input.pmd-editor-find-invalid {
+  border-color: #e5484d;
+}
+
+.pmd-editor-find-row > .pmd-editor-find-count {
+  min-width: 44px;
+  text-align: center;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.pmd-editor-find-row > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: 600 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+
+.pmd-editor-find-row > button:hover,
+.pmd-editor-find-row > button[aria-pressed="true"] {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.pmd-editor-find-row > button[aria-pressed="true"] {
+  color: var(--pmd-link, #3b82f6);
+}
+
+.pmd-editor-find-row > button:focus-visible {
+  outline: 2px solid var(--pmd-link, #3b82f6);
+  outline-offset: -2px;
+}
+
+.pmd-editor-find-row > .pmd-editor-find-word {
+  text-decoration: underline;
+}
+
+.pmd-editor-find-row > button > svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 /* An image that opens at full size: a button that looks like the image. */
 .pmd .pmd-image-button {

@@ -265,6 +265,11 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             await CallModuleAsync("watchView", _root, _reportingView);
         }
 
+        if (IsReadOnly)
+        {
+            _replaceOpen = false;
+        }
+
         var markdown = Markdown ?? "";
         if (string.Equals(markdown, _reported, StringComparison.Ordinal)
             || _reporting.Contains(markdown, StringComparer.Ordinal))
@@ -292,6 +297,7 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         {
             await CallModuleAsync("setText", _root, text);
             ScheduleScan(immediately: true);
+            await KeepFindAsync();
         }
     }
 
@@ -333,6 +339,13 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         builder.AddAttribute(15, "value", _initialText);
         builder.CloseElement();
 
+        if (_findOpen)
+        {
+            builder.OpenRegion(16);
+            BuildFindBar(builder);
+            builder.CloseRegion();
+        }
+
         builder.CloseElement();
         builder.CloseElement();
     }
@@ -343,6 +356,7 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         if (!firstRender)
         {
             await RefreshToolbarAsync();
+            await RefreshFindAsync();
             return;
         }
         if (!RendererInfo.IsInteractive)
@@ -357,7 +371,9 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             _sentLength = 0;
             _reportingScroll = FirstVisibleSourceOffsetChanged.HasDelegate;
             _reportingView = ViewChanged.HasDelegate;
-            await _module.InvokeVoidAsync("init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView);
+            _findKeys = HandleFindShortcuts;
+            await _module.InvokeVoidAsync(
+                "init", _root, _bridge, _text, s_kindClasses, _reportingScroll, _reportingView, _findKeys);
             _toolbarReady = ShowToolbar;
         }
         catch (JSException)
@@ -400,6 +416,11 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
         _version = version;
         RemoveEmptyMarks();
         ScheduleScan(immediately: false);
+        if (_findAfterReplace is not null)
+        {
+            // The replacement of the current match arrived: the next match is selected now, not after the scan.
+            await KeepFindAsync();
+        }
         var reported = EditorLineEndings.ToHost(_text, _crLf);
         _reported = reported;
         _reporting.Add(reported);

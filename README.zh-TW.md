@@ -127,7 +127,8 @@
 - **Blazor 版**在原生的 textarea 裡輸入，輸入法與螢幕閱讀器的行為與頁面上其他地方相同；支援 interactive server、WebAssembly
   與 auto 渲染。宿主同樣能讀取與設定選取範圍、以一個復原步驟取代範圍、在範圍上畫標示、取得範圍在畫面上的位置，
   以及先預覽再決定取代，只是方法為非同步（`SelectAsync`、`ReplaceAsync`、`AddMark`、`GetTextBoundsAsync`、
-  `PreviewReplaceAsync`）。目前還沒有搜尋面板。
+  `PreviewReplaceAsync`）。搜尋列與 Avalonia 版相同，按鍵、選項與找到的結果都一樣（`FindAsync`、
+  `ReplaceAllMatchesAsync`、`OpenFindAsync`），取代瀏覽器原生的搜尋，因為原生搜尋找不到 textarea 裡的文字時有時無。
 
 ![範例文字在瀏覽器裡的 Blazor 編輯器中，旁邊是檢視器](docs/images/editor-blazor.png)
 

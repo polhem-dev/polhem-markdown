@@ -75,6 +75,11 @@ class FakeLine {
     return unescape(this.html.replace(/<[^>]+>/g, ""));
   }
 
+  // The line's text as one text node, which knows its line, for a fake range to measure.
+  get childNodes() {
+    return [{ nodeType: 3, data: this.textContent, line: this }];
+  }
+
   // Lines are 20 high unless the layer says otherwise, as a wrapped line is, start below the layer's padding of 8, and
   // move up as the layer scrolls.
   getBoundingClientRect() {

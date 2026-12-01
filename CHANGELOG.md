@@ -9,6 +9,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The Blazor editor has find and replace, as the Avalonia editor does: Ctrl+F (⌘F) opens a find bar over the text and
+  Ctrl+H (⌥⌘F) adds a row to replace, with options for case, whole words and regular expressions, and a host finds,
+  replaces and opens the bar from code (`FindAsync`, `ReplaceCurrentMatchAsync`, `ReplaceAllMatchesAsync`,
+  `OpenFindAsync`, `OpenReplaceAsync`, `CloseFindAsync`). `HandleFindShortcuts = false` leaves the keys to the browser
+  (#164).
+
 ## [0.8.0] - 2026-12-02
 
 Details: [docs/en/changelogs/0.8.0.md](docs/en/changelogs/0.8.0.md)
