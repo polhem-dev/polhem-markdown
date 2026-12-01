@@ -147,14 +147,20 @@ export class FakeButton {
     this.title = item + " (pc)";
     this.disabled = item === "Undo" || item === "Redo";
     this.tabIndex = item === "Bold" ? 0 : -1;
+    this.classList = { contains: () => false };
   }
 
   getAttribute(name) {
     return this.attributes[name] ?? null;
   }
 
+  hasAttribute(name) {
+    return name in this.attributes;
+  }
+
+  // A toolbar button matches the toolbar's selectors, not those of its menu's entries.
   closest(selector) {
-    return selector.includes("button") ? this : null;
+    return selector === "button" || selector.startsWith(".pmd-editor-toolbar") ? this : null;
   }
 
   focus() {
@@ -211,6 +217,7 @@ export class FakeRoot {
 
   // The toolbar's buttons, all of them, those with a Mac tooltip, or the one of an item.
   querySelectorAll(selector) {
+    if (!selector.includes("button")) return [];
     const item = /data-pmd-item=(\w+)/.exec(selector);
     return item ? this.buttons.filter(button => button.getAttribute("data-pmd-item") === item[1]) : this.buttons;
   }

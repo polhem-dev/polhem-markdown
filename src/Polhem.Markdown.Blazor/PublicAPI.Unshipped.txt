@@ -31,3 +31,5 @@ Polhem.Markdown.Blazor.MarkdownEditor.CopyAsync() -> System.Threading.Tasks.Task
 Polhem.Markdown.Blazor.MarkdownEditor.CutAsync() -> System.Threading.Tasks.Task<bool>!
 Polhem.Markdown.Blazor.MarkdownEditor.PasteAsync() -> System.Threading.Tasks.Task<bool>!
 Polhem.Markdown.Blazor.MarkdownEditor.SelectAllAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.get -> string!
+Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.set -> void

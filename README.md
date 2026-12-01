@@ -127,7 +127,8 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
   up the columns (`FormatTable`, `FormatTableAsync` on Blazor, does it from a host's menu). A Markdown marker (`*`, `_`, `` ` ``, `~`, `[`, `(`)
   typed over a selection wraps it instead of replacing it, and an address pasted over a selection makes it a link.
 - **A toolbar** above the text, with a button for each format, the heading cycle, undo and redo. Its labels are
-  English unless the host gives its own; `ShowToolbar = false` hides it.
+  English unless the host gives its own; `ShowToolbar = false` hides it. It stays on one row: in a narrow editor the
+  buttons that do not fit go into a menu at its end.
 - **Keeps in step with the viewer**: the editor reports the source at the top of its view and scrolls to a source
   offset; the viewer maps source offsets to positions and back, and a command-click asks for the source of what was
   clicked. The gallery wires the two together.

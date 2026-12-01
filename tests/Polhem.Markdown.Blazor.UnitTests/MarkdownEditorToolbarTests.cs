@@ -25,7 +25,7 @@ public class MarkdownEditorToolbarTests : BunitContext
         });
 
     private static IEnumerable<AngleSharp.Dom.IElement> Buttons(IRenderedComponent<MarkdownEditor> editor) =>
-        editor.FindAll(".pmd-editor-toolbar > button");
+        editor.FindAll(".pmd-editor-toolbar > button[data-pmd-item]");
 
     private static AngleSharp.Dom.IElement Button(IRenderedComponent<MarkdownEditor> editor, MarkdownToolbarItem item) =>
         editor.Find($".pmd-editor-toolbar > button[data-pmd-item={item}]");
@@ -150,5 +150,33 @@ public class MarkdownEditorToolbarTests : BunitContext
 
         Assert.Single(_module.Invocations["refreshToolbar"]);
         Assert.Single(editor.FindAll(".pmd-editor-toolbar"));
+    }
+
+    [Fact(DisplayName = "The toolbar ends with a hidden button for a menu of the buttons that do not fit, named by its label")]
+    public void MoreButton_HiddenUntilNeeded()
+    {
+        var editor = Edit(parameters => parameters.Add(component => component.ToolbarMoreLabel, "Plus"));
+
+        var toolbar = editor.Find(".pmd-editor-toolbar");
+        var more = editor.Find(".pmd-editor-toolbar > button.pmd-editor-more");
+        Assert.Equal("Plus", more.GetAttribute("aria-label"));
+        Assert.Equal("Plus", more.GetAttribute("title"));
+        Assert.Equal("menu", more.GetAttribute("aria-haspopup"));
+        Assert.Equal("-1", more.GetAttribute("tabindex"));
+        Assert.True(more.HasAttribute("hidden"));
+        var menu = editor.Find(".pmd-editor-toolbar > .pmd-editor-menu");
+        Assert.Equal("menu", menu.GetAttribute("role"));
+        Assert.True(menu.HasAttribute("hidden"));
+        Assert.Empty(menu.Children);
+        Assert.Equal("pmd-editor-menu", toolbar.Children[^1].ClassName);
+        Assert.Equal("pmd-editor-button pmd-editor-more", toolbar.Children[^2].ClassName);
+    }
+
+    [Fact(DisplayName = "The button for the menu is labelled More unless the host says otherwise")]
+    public void MoreButton_DefaultLabel()
+    {
+        var editor = Edit();
+
+        Assert.Equal("More", editor.Find(".pmd-editor-more").GetAttribute("aria-label"));
     }
 }

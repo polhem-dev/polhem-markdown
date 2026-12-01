@@ -205,8 +205,9 @@ Pasting an address, such as `https://example.com`, over a selection on one line 
 `[selection](https://example.com)`, in one step to undo. Only an address with a scheme the viewer opens by default
 (the default `MarkdownOptions.AllowedLinkSchemes`) does; any other text is pasted as usual.
 
-The toolbar's labels are English; give your own, or `null` to keep one. Set `ShowToolbar="false"` to lay out buttons of
-your own instead:
+The toolbar stays on one row: in a narrow editor the buttons that do not fit go, from the end, into a menu opened by a
+button at the end of the row, labelled by `ToolbarMoreLabel` ("More"). The toolbar's labels are English; give your own,
+or `null` to keep one. Set `ShowToolbar="false"` to lay out buttons of your own instead:
 
 ```razor
 <MarkdownEditor @bind-Markdown="text" ToolbarLabels="Label" />
@@ -286,7 +287,7 @@ or every match, each as one step to undo, as in the Avalonia editor. Its buttons
 expressions, whose replacements may refer to groups as `$1`; Enter and Shift+Enter go through the matches, and F3 and
 Shift+F3 do in the text. The browser's own find does not search a textarea reliably, so the editor takes these keys;
 `HandleFindShortcuts = false` leaves them to the browser, or to a host that opens the bar from its own menu.
-`FindBarLabels` translates the bar, and `--pmd-find`, `--pmd-find-current` and `--pmd-find-bar-background` set its
+`FindBarLabels` translates the bar, and `--pmd-find`, `--pmd-find-current` and `--pmd-popup-background` set its
 colors:
 
 ```csharp

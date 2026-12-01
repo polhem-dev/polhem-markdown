@@ -33,12 +33,14 @@
     --pmd-line-number  line numbers
     --pmd-toolbar-background, --pmd-toolbar-border
                        the toolbar's background, and the line under it and between its groups of buttons
-    --pmd-toolbar-icon the toolbar's icons, which otherwise have the color of the text
+    --pmd-toolbar-icon the toolbar's icons, and the entries of its menu of the buttons that do not fit, which otherwise
+                       have the color of the text
     --pmd-preview-removed, --pmd-preview-added
                        a replacement shown by MarkdownEditor.PreviewReplaceAsync: the line through the original range
                        and the tint behind it, and the tint behind the proposed text
-    --pmd-find-bar-background
-                       the find bar's background, which must hide the text under it; otherwise the page's Canvas
+    --pmd-popup-background
+                       the background of the find bar and of the toolbar's menu, which must hide the text under them;
+                       otherwise the page's Canvas
 */
 
 .pmd {
@@ -516,9 +518,13 @@
   min-height: 0;
 }
 
+/* The toolbar stays on one row: the script module leaves out the buttons that do not fit and shows a button at the end
+   of the row for a menu of them. Clipped sideways only, so the menu can drop below the row. */
 .pmd-editor > .pmd-editor-toolbar {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: clip;
   align-items: center;
   gap: 2px;
   padding: 2px 4px;
@@ -526,7 +532,67 @@
   background: var(--pmd-toolbar-background, transparent);
 }
 
+/* NOTE: as specific as the rules that show these elements, which come later, so that leaving them out wins. */
+.pmd-editor-toolbar > .pmd-editor-button[data-pmd-overflow],
+.pmd-editor-toolbar > .pmd-editor-separator[data-pmd-overflow],
+.pmd-editor-toolbar > .pmd-editor-button[hidden],
+.pmd-editor-toolbar > .pmd-editor-menu[hidden] {
+  display: none;
+}
+
+.pmd-editor-toolbar > .pmd-editor-menu {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  padding: 4px;
+  border: 1px solid var(--pmd-toolbar-border, rgba(138, 143, 152, 0.35));
+  border-radius: 6px;
+  background: var(--pmd-popup-background, Canvas);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.19);
+  font: 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.pmd-editor-menu > .pmd-editor-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--pmd-toolbar-icon, inherit);
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pmd-editor-menu > .pmd-editor-menu-item:hover:not(:disabled),
+.pmd-editor-menu > .pmd-editor-menu-item:focus-visible {
+  outline: none;
+  background: rgba(128, 128, 128, 0.15);
+}
+
+.pmd-editor-menu > .pmd-editor-menu-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pmd-editor-menu > .pmd-editor-menu-item > svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .pmd-editor-toolbar > .pmd-editor-separator {
+  flex: none;
   width: 1px;
   height: 16px;
   margin: 0 4px;
@@ -535,6 +601,7 @@
 
 .pmd-editor-toolbar > .pmd-editor-button {
   display: inline-flex;
+  flex: none;
   margin: 0;
   border: 0;
   border-radius: 4px;
@@ -665,7 +732,7 @@
   padding: 4px 6px;
   border: 1px solid var(--pmd-toolbar-border, rgba(138, 143, 152, 0.35));
   border-radius: 6px;
-  background: var(--pmd-find-bar-background, Canvas);
+  background: var(--pmd-popup-background, Canvas);
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.19);
   font: 13px/1.2 system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-text-fill-color: currentColor;
