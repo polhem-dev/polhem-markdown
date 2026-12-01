@@ -99,19 +99,22 @@ public partial class MarkdownEditor : Control
         _editor.Document.UpdateFinished += OnDocumentUpdateFinished;
         _editor.TextArea.Caret.PositionChanged += (_, _) =>
         {
+            _keysSinceText = 0;
             ScheduleSelectionReport();
             OnSelectionMovedForFind();
         };
         _editor.TextArea.SelectionChanged += (_, _) =>
         {
+            _keysSinceText = 0;
             ScheduleSelectionReport();
             OnSelectionMovedForFind();
         };
         _editor.TextArea.AddHandler(KeyDownEvent, OnTextAreaKeyDown, RoutingStrategies.Tunnel);
         AddEditCommandHandlers();
 
-        // NOTE: after the edit commands' handler, which drops the text of a key with Cmd or Ctrl before this sees it.
-        _editor.TextArea.AddHandler(TextInputEvent, OnTextAreaTextInput, RoutingStrategies.Tunnel);
+        // NOTE: after the edit commands' handler, which drops the text of a key with Cmd or Ctrl; text dropped still ends
+        // the count of keys the marker check keeps.
+        _editor.TextArea.AddHandler(TextInputEvent, OnTextAreaTextInput, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnKeyDownForFind, RoutingStrategies.Tunnel);
         _editor.TemplateApplied += OnEditorTemplateApplied;
         _editor.TextArea.TextView.ScrollOffsetChanged += (_, _) => OnViewChanged();

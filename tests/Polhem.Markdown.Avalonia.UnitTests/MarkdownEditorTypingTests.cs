@@ -18,12 +18,21 @@ public class MarkdownEditorTypingTests(HeadlessSession session)
         return editor;
     }
 
-    /// <summary>Types a character with a key, as a keyboard does: the key, whose symbol is the character, then the text.</summary>
+    private static void Press(MarkdownEditor editor, Key key, KeyModifiers modifiers = KeyModifiers.None) =>
+        editor.TextEditor.TextArea.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = key, KeyModifiers = modifiers });
+
+    private static void Text(MarkdownEditor editor, string text) =>
+        editor.TextEditor.TextArea.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = text });
+
+    /// <summary>
+    /// Types a character with Shift and a key, as macOS reports it: Shift, then the key as one an input source processed,
+    /// then the text.
+    /// </summary>
     private static void TypeKey(MarkdownEditor editor, string character)
     {
-        var area = editor.TextEditor.TextArea;
-        area.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.D8, KeySymbol = character });
-        area.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = character });
+        Press(editor, Key.LeftShift, KeyModifiers.Shift);
+        Press(editor, Key.ImeProcessed, KeyModifiers.Shift);
+        Text(editor, character);
     }
 
     [Theory(DisplayName = "A marker typed over the selection wraps it, keeps it selected, and one undo takes it back")]
@@ -71,22 +80,38 @@ public class MarkdownEditorTypingTests(HeadlessSession session)
         Assert.Equal("a *(b", editor.Markdown);
     });
 
-    [Fact(DisplayName = "A marker an input method composed replaces the selection, as other text does")]
+    [Fact(DisplayName = "A marker an input method composed from several keys, or text with no key, replaces the selection")]
     public Task Marker_FromInputMethod_TypedAsUsual() => session.RunAsync(() =>
     {
         var editor = Show("a word b");
-        var area = editor.TextEditor.TextArea;
 
-        // The key that ends a composition types a character of its own, and an input method's keys type none.
         editor.Select(2, 4);
-        area.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Space, KeySymbol = " " });
-        area.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "*" });
+        Press(editor, Key.ImeProcessed);
+        Press(editor, Key.ImeProcessed);
+        Press(editor, Key.ImeProcessed);
+        Text(editor, "*");
         Assert.Equal("a * b", editor.Markdown);
 
         editor.Select(2, 1);
-        area.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.ImeProcessed, KeySymbol = "_" });
-        area.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "_" });
+        Text(editor, "_");
         Assert.Equal("a _ b", editor.Markdown);
+    });
+
+    [Fact(DisplayName = "A marker still wraps a selection made with the keyboard, and after a command shortcut")]
+    public Task Marker_AfterKeyboardSelectionAndShortcut_Wraps() => session.RunAsync(() =>
+    {
+        var editor = Show("a word b");
+        editor.CaretOffset = 2;
+
+        for (var i = 0; i < 4; i++)
+        {
+            Press(editor, Key.Right, KeyModifiers.Shift);
+        }
+        Press(editor, Key.LeftCtrl, KeyModifiers.Control);
+        Press(editor, Key.C, KeyModifiers.Control);
+        TypeKey(editor, "*");
+
+        Assert.Equal("a *word* b", editor.Markdown);
     });
 
     [Fact(DisplayName = "A marker typed over the proposed text of a pending preview does not wrap it")]
