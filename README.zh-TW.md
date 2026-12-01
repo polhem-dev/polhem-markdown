@@ -109,7 +109,7 @@
 - **依檢視器的解讀為原始碼上色**：記號、標題、強調、行內程式碼、連結與網址、raw HTML、數學公式，
   程式碼區塊則用與檢視器相同的語法上色。
 - **格式指令與清單按鍵**：`ApplyFormat`（Blazor 為 `ApplyFormatAsync`）可切換粗體、斜體、刪除線、行內程式碼、連結、圖片、標題、清單、待辦清單、引言與程式碼區塊，
-  也能插入表格與分隔線；行內格式的快捷鍵是 Ctrl 或 Cmd 加 B、I、K、E。`CycleHeading`（Blazor 為 `CycleHeadingAsync`）讓一行依序成為一到三級標題，再回到一般文字。Enter 會延續清單，Tab 與 Shift+Tab 調整項目層級。選取文字時輸入 Markdown 記號（`*`、`_`、`` ` ``、`~`、`[`、`(`）
+  也能插入表格與分隔線；行內格式的快捷鍵是 Ctrl 或 Cmd 加 B、I、K、E。`CycleHeading`（Blazor 為 `CycleHeadingAsync`）讓一行依序成為一到三級標題，再回到一般文字。Enter 會延續清單，Tab 與 Shift+Tab 調整項目層級；在表格中則在儲存格之間移動並對齊各欄（宿主的選單可呼叫 `FormatTable`，Blazor 為 `FormatTableAsync`）。選取文字時輸入 Markdown 記號（`*`、`_`、`` ` ``、`~`、`[`、`(`）
   會把選取範圍包起來，而不是取代它；在選取文字上貼上網址則會讓它成為連結。
 - **工具列**：文字上方的工具列，每種格式、標題循環、復原與重做各一顆按鈕。按鈕標籤預設為英文，宿主可換成自己的；
   設 `ShowToolbar = false` 可隱藏。

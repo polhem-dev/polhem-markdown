@@ -393,6 +393,28 @@ public class MarkdownEditorTests : BunitContext
         Assert.Null(bridge.Command("pasteLink", 0, 4, 4, null));
     }
 
+    [Fact(DisplayName = "Moving between the cells of a table and aligning it come back as the formatter's edits")]
+    public void Command_TableCommands_ReturnEdits()
+    {
+        var editor = Edit("|a|b|\n|-|-|");
+        var bridge = new MarkdownEditorBridge(editor.Instance);
+
+        Assert.Equal([1, 9, " a   | b   |\n| --- | --- ", 8, 1], bridge.Command("nextCell", 0, 2, 0, null));
+        Assert.Equal([1, 9, " a   | b   |\n| --- | --- ", 2, 1], bridge.Command("previousCell", 0, 3, 0, null));
+        Assert.Equal([1, 9, " a   | b   |\n| --- | --- ", 3, 0], bridge.Command("formatTable", 0, 2, 0, null));
+        Assert.Null(bridge.Command("nextCell", 0, 0, 11, null));
+    }
+
+    [Fact(DisplayName = "Aligning a table asks the module, which asks for the edit as Tab does")]
+    public async Task FormatTable_CallsModule()
+    {
+        var editor = Edit("|a|b|\n|-|-|");
+
+        await editor.InvokeAsync(() => editor.Instance.FormatTableAsync());
+
+        Assert.Single(_module.Invocations["formatTable"]);
+    }
+
     [Theory(DisplayName = "A command for an older text, or one the editor does not know, does nothing")]
     [InlineData("format", 1, "Bold")]
     [InlineData("format", 0, "NoSuchFormat")]

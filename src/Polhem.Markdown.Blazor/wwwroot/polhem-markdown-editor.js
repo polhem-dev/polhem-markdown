@@ -2,7 +2,7 @@
 // text is transparent, and this module draws the same text with colors on the layer behind it, from the spans the
 // component's scan found. The textarea belongs to the user: the module reads each edit from it and sends the change to
 // the component, and only writes to it for a command (a format, continuing a list, indenting, a marker typed or an
-// address pasted over the selection), an undo, a redo, a change
+// address pasted over the selection, moving between the cells of a table), an undo, a redo, a change
 // or a preview the host makes, or a text the host sets. It also handles the toolbar the component renders above the
 // text: its clicks and keys, and the state of its undo and redo buttons, whose history the module keeps. The host's range
 // marks and a pending preview are drawn on the layer with the colors, and move with the edits.
@@ -39,6 +39,14 @@ const wrapMarkers = "*_`~[(";
 // is not one a person pastes.
 const maybeAddress = /^[A-Za-z][A-Za-z0-9+.-]*:\S+$/;
 const addressLimit = 2048;
+
+// A line that may be a row of a pipe table: it has a bar that is not escaped. Whether a bar is in inline code is left to
+// the component, which decides with MarkdownFormatter.MoveTableCell.
+const tableBar = /(^|[^\\])\|/;
+const delimiterCell = /^\s*:?-+:?\s*$/;
+
+// The opening of a fenced code block, which also closes one.
+const fenceOpening = /^ {0,3}(`{3,}|~{3,})/;
 
 export function init(root, component, text, kindClasses, reportScroll = false, reportView = false) {
   const textarea = root.querySelector("textarea"), layer = root.querySelector("pre");
@@ -313,6 +321,12 @@ export function command(root, format) {
 export function cycleHeading(root) {
   const editor = editors.get(root);
   if (editor) act(editor, { command: "cycleHeading" });
+}
+
+// Aligns the pipe table the caret is in, as Tab in it does.
+export function formatTable(root) {
+  const editor = editors.get(root);
+  if (editor) act(editor, { command: "formatTable" });
 }
 
 // Sets up a toolbar the component rendered: its tooltips written for the platform, and undo and redo for the history.
@@ -957,6 +971,41 @@ function onListItem(editor) {
   return !text.slice(start, end).includes("\n") && listItem.test(text.slice(lineStart, start));
 }
 
+// Whether the caret is in a pipe table, with nothing selected across lines: on a line with a bar, in a run of such lines
+// where a header row, at or above the caret's line, is followed by a delimiter row, and not in a fenced code block. It
+// follows MarkdownFormatter.MoveTableCell, which has the last word, closely enough to know whether to take Tab.
+function inTable(editor) {
+  const { selectionStart: start, selectionEnd: end } = editor.textarea, text = editor.local;
+  if (text.slice(start, end).includes("\n")) return false;
+  const lines = text.split("\n"), caret = count(text, "\n", start);
+  const isRow = line => line.trim() !== "" && tableBar.test(line);
+  if (!isRow(lines[caret])) return false;
+  let index = caret;
+  while (index > 0 && isRow(lines[index - 1])) index--;
+  for (; index < caret + 1 && index + 1 < lines.length && isRow(lines[index + 1]); index++) {
+    if (!isDelimiterRow(lines[index]) && isDelimiterRow(lines[index + 1])) return !inFencedCode(lines, index);
+  }
+  return false;
+}
+
+function isDelimiterRow(line) {
+  const cells = line.trim().replace(/^\|/, "").replace(/\|$/, "").split("|");
+  return line.includes("|") && cells.every(cell => delimiterCell.test(cell));
+}
+
+// Whether the line at `end` is inside a fenced code block.
+function inFencedCode(lines, end) {
+  let fence = "";
+  for (let index = 0; index < end; index++) {
+    const match = fenceOpening.exec(lines[index]);
+    if (!match) continue;
+    const run = match[1];
+    if (!fence) fence = run;
+    else if (run[0] === fence[0] && run.length >= fence.length && !lines[index].slice(match[0].length).trim()) fence = "";
+  }
+  return fence !== "";
+}
+
 function onKeyDown(editor, e) {
   if (e.isComposing || editor.composing || e.altKey) return;
   const action = keyAction(e);
@@ -969,15 +1018,16 @@ function onKeyDown(editor, e) {
   } else if (editor.busy) {
     e.preventDefault();
     editor.queue.push(action);
-  } else if (action.command || onListItem(editor)) {
-    // NOTE: Tab is taken only on a list item. Elsewhere it moves the focus on, so a keyboard user can leave the editor.
+  } else if (action.command || onListItem(editor) || (action.key === "Tab" && inTable(editor))) {
+    // NOTE: Tab is taken only on a list item or in a table. Elsewhere it moves the focus on, so a keyboard user can leave
+    // the editor.
     e.preventDefault();
     act(editor, action);
   }
 }
 
-// Carries out a key or a command: Enter and Tab become commands on a list item, and type as usual elsewhere. A command
-// with a `fallback` types it when the component has no edit for it.
+// Carries out a key or a command: Enter and Tab become commands on a list item, Tab in a table too, and they type as
+// usual elsewhere. A command with a `fallback` types it when the component has no edit for it.
 function act(editor, action) {
   if (editor.textarea.readOnly) return;
   if (editor.busy) {
@@ -988,6 +1038,7 @@ function act(editor, action) {
   if (action.command) run(editor, action.command, action.argument, action.fallback ?? null);
   else if (action.key === "Enter") onListItem(editor) ? run(editor, "continueList", null, "\n") : apply(editor, start, end, "\n", "other");
   else if (action.key === "Tab" && onListItem(editor)) run(editor, action.outdent ? "outdent" : "indent", null, null);
+  else if (action.key === "Tab" && inTable(editor)) run(editor, action.outdent ? "previousCell" : "nextCell", null, null);
 }
 
 // Asks the component for the edit of a command and applies it as one step to undo; `fallback` is typed when there is
@@ -1004,7 +1055,12 @@ function run(editor, command, argument, fallback) {
       if (generation === editor.generation && version === editor.version) {
         if (answer) {
           const [at, removed, text, selectionStart, selectionLength] = answer;
-          apply(editor, at, at + removed, text, "command", [selectionStart, selectionStart + selectionLength]);
+          if (removed || text) apply(editor, at, at + removed, text, "command", [selectionStart, selectionStart + selectionLength]);
+          else {
+            // An edit that changes no text, such as Tab in a table already aligned, only selects, with nothing to undo.
+            textarea.setSelectionRange(selectionStart, selectionStart + selectionLength);
+            scheduleSelectionReport(editor);
+          }
         } else if (fallback) {
           apply(editor, textarea.selectionStart, textarea.selectionEnd, fallback, "other");
         }
