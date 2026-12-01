@@ -253,8 +253,8 @@ takes the caret's whole line, and an address pasted over a selection makes it a 
 clipboard only in a secure context, and may ask the user before a page reads it, so the clipboard methods answer whether
 they could.
 
-A host that shows something about parts of the text marks ranges with a background, an underline or a strikethrough in a
-CSS color of its own. The marks move with the edits, a mark goes away when all of its text is deleted, and an owner key
+A host that shows something about parts of the text marks ranges with a background, an underline, a strikethrough, or
+a color for the text itself (`Foreground`, which takes the place of the syntax color), in a CSS color of its own. The marks move with the edits, a mark goes away when all of its text is deleted, and an owner key
 clears one host's marks without touching others'. `GetTextBoundsAsync` tells where a range is, measured from the editor's
 top left corner, or `null` while it is out of view, and `ViewChanged` tells when to ask again:
 

@@ -20,6 +20,8 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - The Blazor editor's toolbar stays on one row: the buttons that do not fit go into a menu at its end, as in the Avalonia
   editor (`ToolbarMoreLabel`), instead of wrapping onto a second row. `--pmd-popup-background` sets the background of
   the menu and of the find bar (#166).
+- A range mark in the Blazor editor can color the text itself (`MarkdownRangeMarkStyle.Foreground`), as in the Avalonia
+  editor (#167).
 
 ## [0.8.0] - 2026-12-02
 

@@ -1534,7 +1534,9 @@ function wrap(text, names, style) {
     + escape(text) + "</span>";
 }
 
-// How each style of MarkdownRangeMarkStyle draws: as a background image, so marks that overlap draw one over another.
+// How each style of MarkdownRangeMarkStyle but Foreground draws: as a background image, so marks that overlap draw one
+// over another. Foreground (3) colors the text instead.
+const foregroundStyle = 3;
 const markLayers = [
   color => "linear-gradient(" + color + "," + color + ")",
   color => "linear-gradient(" + color + "," + color + ") 0 100%/100% max(1px,.08em) no-repeat",
@@ -1558,7 +1560,11 @@ function markBands(editor) {
       marks.push({ start: match.start, end: match.end, layer: markLayers[0](match === find.current ? findCurrentColor : findColor) });
     }
   }
-  for (const mark of editor.marks) marks.push({ start: mark.start, end: mark.end, layer: markLayers[mark.style](mark.color) });
+  for (const mark of editor.marks) {
+    marks.push(mark.style === foregroundStyle
+      ? { start: mark.start, end: mark.end, color: mark.color }
+      : { start: mark.start, end: mark.end, layer: markLayers[mark.style](mark.color) });
+  }
   const preview = editor.preview;
   if (preview?.applied) {
     const { os, ps, pl } = preview.span;
@@ -1580,8 +1586,11 @@ function markBands(editor) {
       if (byStart[next].end > start) active.push(byStart[next]);
     }
     if (!active.length) continue;
-    const layers = [...active].sort((a, b) => b.index - a.index).map(mark => mark.layer);
-    bands.push({ start, end, style: escapeAttribute("background:" + layers.join(",")) });
+    // The text takes the color of the Foreground mark added last, over its syntax color, which its class gives it.
+    const over = [...active].sort((a, b) => b.index - a.index), layers = over.filter(mark => mark.layer).map(mark => mark.layer);
+    const color = over.find(mark => mark.color)?.color;
+    const style = [layers.length ? "background:" + layers.join(",") : "", color ? "color:" + color : ""].filter(Boolean).join(";");
+    bands.push({ start, end, style: escapeAttribute(style) });
   }
   return bands;
 }
