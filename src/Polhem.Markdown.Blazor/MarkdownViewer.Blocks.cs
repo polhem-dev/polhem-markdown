@@ -57,7 +57,7 @@ public partial class MarkdownViewer
     /// reference definition elsewhere in the text keeps its old target when only that definition changes; passing new
     /// options renders every block again.
     /// </remarks>
-    private static (string Key, int Occurrence)[] BlockKeys(string markdown, DocumentNode document)
+    private (string Key, int Occurrence)[] BlockKeys(string markdown, DocumentNode document)
     {
         var occurrences = new Dictionary<string, int>(StringComparer.Ordinal);
         var keys = new (string Key, int Occurrence)[document.Blocks.Count];
@@ -68,7 +68,8 @@ public partial class MarkdownViewer
                 .Select(node => NodeTree.TextDependentKey(node) ?? node switch
                 {
                     // An image written by reference (`![a][r]`) takes its sources from a definition elsewhere in the text.
-                    ImageNode image => "!" + image.Source.AbsoluteUri + "\0" + image.DarkSource?.AbsoluteUri + "\0" + image.LightSource?.AbsoluteUri,
+                    // A source loaded again after it was held back changes its key, so the block shows it.
+                    ImageNode image => "!" + ImageKey(image.Source) + "\0" + ImageKey(image.DarkSource) + "\0" + ImageKey(image.LightSource),
                     _ => null,
                 })
                 .OfType<string>()

@@ -8,6 +8,9 @@ namespace Polhem.Markdown.Blazor;
 // it aligned at any of these, as each applies to both.
 public partial class MarkdownEditor
 {
+    /// <summary>A change in line spacing smaller than this is no change.</summary>
+    private const double LineSpacingTolerance = 1e-9;
+
     /// <summary>The line spacing the module last heard of, or 0 for the stylesheet's.</summary>
     private double _sentLineSpacing;
 
@@ -73,7 +76,7 @@ public partial class MarkdownEditor
     /// <summary>Tells the module the line spacing, when it changed.</summary>
     private async Task RefreshLineSpacingAsync()
     {
-        if (_module is not null && !LineSpacingFactor.Equals(_sentLineSpacing))
+        if (_module is not null && Math.Abs(LineSpacingFactor - _sentLineSpacing) > LineSpacingTolerance)
         {
             _sentLineSpacing = LineSpacingFactor;
             await CallModuleAsync("lineSpacing", _root, _sentLineSpacing);

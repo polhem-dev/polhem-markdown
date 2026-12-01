@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The Blazor viewer can hold back images by address and load them later, as the Avalonia viewer can:
+  `ImageRequestFilter` decides for each source, `HeldBackImages` and `OnHeldBackImagesChanged` tell the host which were
+  held back, and `ReloadHeldBackImagesAsync` loads them, rendering only their blocks again (#170).
+
 - The Blazor editor has find and replace, as the Avalonia editor does: Ctrl+F (⌘F) opens a find bar over the text and
   Ctrl+H (⌥⌘F) adds a row to replace, with options for case, whole words and regular expressions, and a host finds,
   replaces and opens the bar from code (`FindAsync`, `ReplaceCurrentMatchAsync`, `ReplaceAllMatchesAsync`,
