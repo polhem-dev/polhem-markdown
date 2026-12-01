@@ -13,7 +13,7 @@ public partial class MarkdownViewer
 
     private readonly HashSet<MarkdownBlock> _shownBlocks = [];
     private int _generation;
-    private (MarkdownOptions? Options, string CopyCodeLabel, bool HandlesLinks, bool ZoomImages, string Page)? _blockSettings;
+    private (MarkdownOptions? Options, string CopyCodeLabel, bool HandlesLinks, bool ZoomImages, bool ExpandTables, string ExpandTableLabel, string Page)? _blockSettings;
 
     /// <summary>How many times a top-level block has rendered, for tests.</summary>
     internal int BlockRenderCount { get; set; }
@@ -33,12 +33,12 @@ public partial class MarkdownViewer
 
     /// <summary>
     /// A number that changes when a setting that blocks show changes, which renders every block again: the options, the
-    /// copy button's label, whether the host handles links, whether images open at full size, and the page that links
-    /// to headings name.
+    /// copy button's label, whether the host handles links, whether images open at full size, whether tables open over
+    /// the page and the label of their button, and the page that links to headings name.
     /// </summary>
     private int BlockGeneration()
     {
-        var settings = (_parsedOptions, CopyCodeLabel, HandlesLinks, ZoomImages, AnchorHref(""));
+        var settings = (_parsedOptions, CopyCodeLabel, HandlesLinks, ZoomImages, ExpandTables, ExpandTableLabel, AnchorHref(""));
         if (_blockSettings != settings)
         {
             _blockSettings = settings;

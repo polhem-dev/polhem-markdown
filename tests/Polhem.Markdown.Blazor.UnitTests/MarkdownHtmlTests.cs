@@ -11,6 +11,12 @@ namespace Polhem.Markdown.Blazor.UnitTests;
 /// </summary>
 public class MarkdownHtmlTests : BunitContext
 {
+    public MarkdownHtmlTests()
+    {
+        // A table makes the viewer load its script to watch whether the table fits (polhem-dev/polhem-markdown#157).
+        JSInterop.SetupModule("./_content/Polhem.Markdown.Blazor/polhem-markdown.js").SetupVoid("watchTables", _ => true).SetVoidResult();
+    }
+
     private static IElement Parse(string fragment) =>
         new HtmlParser().ParseDocument("<!DOCTYPE html><html><body>" + fragment + "</body></html>").Body!.FirstElementChild!;
 
@@ -21,11 +27,16 @@ public class MarkdownHtmlTests : BunitContext
         var viewer = Render<MarkdownViewer>(parameters => parameters.Add(component => component.Markdown, markdown));
         var rendered = viewer.Find("div.pmd");
 
-        // What the viewer has for a reader and its script, and the HTML does not: the button that copies code, the
-        // focus the script moves to a heading or a note, and lazy loading.
-        foreach (var button in rendered.QuerySelectorAll("button.pmd-copy").ToList())
+        // What the viewer has for a reader and its script, and the HTML does not: the buttons that copy code and open a
+        // table over the page, with the frame that holds the latter, the focus the script moves to a heading or a note,
+        // and lazy loading.
+        foreach (var button in rendered.QuerySelectorAll("button.pmd-copy, button.pmd-table-expand").ToList())
         {
             button.Remove();
+        }
+        foreach (var frame in rendered.QuerySelectorAll("div.pmd-table-frame").ToList())
+        {
+            frame.Replace([.. frame.ChildNodes]);
         }
         foreach (var element in rendered.QuerySelectorAll("*"))
         {

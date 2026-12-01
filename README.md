@@ -60,6 +60,7 @@ shows the start of the sample text in each.
 | Headings | Listed for a table of contents, and scrolled to by id | ✓ | ✓ |
 | Table of contents | `MarkdownReader` scrolls a viewer with a rail of its headings along the edge; the list slides out over the text or is pinned beside it, marking the section being read | ✓ | ✓ |
 | Finding text | A find bar on Ctrl+F (⌘F) on Avalonia, the browser's own find on Blazor, and the same API on both | ✓ | ✓ |
+| Wide tables | A table wider than the viewer scrolls sideways, and `ExpandTables` (on by default) adds a button that opens it over the window | ✓ | ✓ |
 | Opening an image | `ZoomImages` opens an image at full size over the window, to zoom and pan; a handler can show it instead. A save button saves the original file | ✓ | ✓ |
 | Screen readers and keyboard | Headings with their level, links, lists, tables and alerts are announced; Tab moves through links and buttons, Enter follows a link | ✓ | ✓ |
 
@@ -101,7 +102,7 @@ The sections below and each viewer's README give the details.
 - **Reading**: text is selected and copied across blocks as in a browser. `Headings` lists the headings for a table of
   contents, and `MarkdownReader` shows one itself: a rail along the viewer's edge, with a list that slides out over the
   text or is pinned beside it and marks the section being read. `ZoomImages` opens an image at full size to zoom and
-  pan.
+  pan, and a table too wide for the viewer opens over the window with the button at its corner.
 - **Finding text**: Ctrl+F (⌘F) opens a find bar in the Avalonia viewer, the browser's own find works in the Blazor
   one, and both have the same API for a host's own search box (`Find` on Avalonia, `FindAsync` on Blazor).
 - **Accessibility**: screen readers hear headings with their level, links, lists, tables and alerts in both viewers,

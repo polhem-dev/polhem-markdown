@@ -1,1 +1,5 @@
 #nullable enable
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTableLabel.get -> string!
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTableLabel.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTables.get -> bool
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTables.set -> void

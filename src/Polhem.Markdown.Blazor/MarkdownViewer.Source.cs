@@ -105,6 +105,11 @@ public partial class MarkdownViewer
         {
             await OpenZoomAsync();
         }
+        await WatchTablesAsync();
+        if (_tableViewPending)
+        {
+            await OpenTableViewAsync();
+        }
     }
 
     /// <summary>

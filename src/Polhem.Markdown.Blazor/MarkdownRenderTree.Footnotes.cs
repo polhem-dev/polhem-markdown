@@ -49,7 +49,10 @@ internal sealed partial class MarkdownRenderTree
         _builder.AddAttribute(3, "href", _viewer.AnchorHref(noteId));
         _builder.AddAttribute(4, OnClickAttribute, EventCallback.Factory.Create<MouseEventArgs>(_viewer, () => _viewer.MoveToAnchorAsync(noteId)));
         _builder.AddEventPreventDefaultAttribute(5, OnClickAttribute, true);
-        _builder.AddElementReferenceCapture(6, element => _viewer.SetAnchorElement(id, element));
+        if (!_inTableView)
+        {
+            _builder.AddElementReferenceCapture(6, element => _viewer.SetAnchorElement(id, element));
+        }
         _builder.AddContent(7, reference.Number.ToString(CultureInfo.InvariantCulture));
         _builder.CloseElement();
         _builder.CloseElement();

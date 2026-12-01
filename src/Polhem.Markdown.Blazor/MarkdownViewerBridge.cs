@@ -26,4 +26,8 @@ internal sealed class MarkdownViewerBridge(MarkdownViewer viewer)
     /// <summary>Takes the closing of the dialog that shows an image at full size.</summary>
     [JSInvokable]
     public void ZoomClosed() => viewer.OnZoomClosed();
+
+    /// <summary>Takes the closing of the dialog that shows a table over the page.</summary>
+    [JSInvokable]
+    public void TableViewClosed() => viewer.OnTableViewClosed();
 }

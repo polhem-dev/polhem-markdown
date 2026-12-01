@@ -371,7 +371,10 @@ internal sealed partial class MarkdownRenderer
         return marker;
     }
 
-    private ScrollViewer Table(TableNode table)
+    private TableView Table(TableNode table) => new(_viewer, table, TableGrid(table));
+
+    /// <summary>The grid of a table's cells, for the table in the text and for the larger view of it.</summary>
+    public Grid TableGrid(TableNode table)
     {
         _rendered.Add(typeof(TableRowNode));
         _rendered.Add(typeof(TableCellNode));
@@ -402,12 +405,7 @@ internal sealed partial class MarkdownRenderer
             }
         }
 
-        return new ScrollViewer
-        {
-            HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-            Content = grid,
-        };
+        return grid;
     }
 
     private Border TableCell(IReadOnlyList<InlineNode> inlines, ColumnAlignment alignment, bool header)

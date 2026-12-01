@@ -1,5 +1,5 @@
-// Loaded by MarkdownViewer the first time a link within the text is clicked or an image is opened, or when the host keeps
-// an editor in step with it; the host page does not link it.
+// Loaded by MarkdownViewer the first time a link within the text is clicked or an image is opened, when the text has a
+// table to measure, or when the host keeps an editor in step with it; the host page does not link it.
 
 // Scrolls a heading, a footnote or a footnote reference to the top of the view and moves focus to it, so a screen
 // reader follows. Focus alone does not scroll when the target already has focus, as after a second click on a link.
@@ -448,4 +448,83 @@ const imageExtensions = {
 export function withExtension(name, type) {
   if (/\.[a-z0-9]{2,5}$/i.test(name)) return name;
   return name + (imageExtensions[type] ?? "");
+}
+
+// Tables too wide for the viewer (MarkdownViewer.ExpandTables, polhem-dev/polhem-markdown#157). The script marks the frame
+// of each table that scrolls sideways, and the stylesheet shows its expand button only then. Tables come and go as the
+// text changes, so the root is watched for new ones, and each is measured again when it or the room it has changes size.
+const tableWatches = new WeakMap();
+
+export function overflows(scroller) {
+  return scroller.scrollWidth > scroller.clientWidth + 1;
+}
+
+function markTable(frame) {
+  const scroller = frame?.querySelector(":scope > .pmd-table");
+  if (scroller) frame.toggleAttribute("data-overflows", overflows(scroller));
+}
+
+export function watchTables(root) {
+  if (tableWatches.has(root)) return;
+  const watched = new Set();
+  const resize = new ResizeObserver(entries => {
+    for (const entry of entries) markTable(entry.target.closest(".pmd-table-frame"));
+  });
+  const scan = () => {
+    for (const element of watched) {
+      if (!root.contains(element)) {
+        resize.unobserve(element);
+        watched.delete(element);
+      }
+    }
+    for (const frame of root.querySelectorAll(".pmd-table-frame")) {
+      const scroller = frame.querySelector(":scope > .pmd-table");
+      for (const element of [scroller, scroller?.firstElementChild]) {
+        if (element && !watched.has(element)) {
+          watched.add(element);
+          resize.observe(element);
+        }
+      }
+      markTable(frame);
+    }
+  };
+  const mutations = new MutationObserver(scan);
+  mutations.observe(root, { childList: true, subtree: true });
+  tableWatches.set(root, { resize, mutations });
+  scan();
+}
+
+export function unwatchTables(root) {
+  const watch = tableWatches.get(root);
+  if (!watch) return;
+  watch.resize.disconnect();
+  watch.mutations.disconnect();
+  tableWatches.delete(root);
+  for (const frame of root.querySelectorAll(".pmd-table-frame[data-overflows]")) frame.removeAttribute("data-overflows");
+}
+
+// Opens a table over the page. Escape, the close button or a click on the backdrop closes it; a press that began on the
+// table, as when selecting its text, and ended on the backdrop does not. The focus goes back to where it was, the button.
+export function openTableView(dialog, component) {
+  const returnTo = document.activeElement;
+  let pressedOnBackdrop = false;
+  const handlers = {
+    pointerdown: e => { pressedOnBackdrop = e.target === dialog; },
+    click: e => {
+      if (e.target.closest?.(".pmd-zoom-close") || (pressedOnBackdrop && e.target === dialog)) dialog.close();
+      pressedOnBackdrop = false;
+    },
+    close: () => {
+      for (const [type, handler] of Object.entries(handlers)) dialog.removeEventListener(type, handler);
+      if (returnTo?.isConnected) returnTo.focus?.({ preventScroll: true });
+      component.invokeMethodAsync("TableViewClosed").catch(() => { /* The viewer is gone. */ });
+    },
+  };
+  for (const [type, handler] of Object.entries(handlers)) dialog.addEventListener(type, handler);
+  dialog.showModal();
+  dialog.querySelector(".pmd-table-view-sheet")?.focus({ preventScroll: true });
+}
+
+export function closeDialog(dialog) {
+  if (dialog.open) dialog.close();
 }

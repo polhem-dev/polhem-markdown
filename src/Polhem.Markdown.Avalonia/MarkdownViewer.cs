@@ -349,6 +349,7 @@ public partial class MarkdownViewer : Control
         base.OnPropertyChanged(change);
         OnFindPropertyChanged(change);
         OnCodeBlockActionsPropertyChanged(change);
+        OnTableExpandPropertyChanged(change);
 
         // NOTE: a change of theme rebuilds only the blocks with a picture whose source depends on it, since the block key
         // holds the source shown.
@@ -359,7 +360,8 @@ public partial class MarkdownViewer : Control
         }
         else if (change.Property == OptionsProperty || change.Property == TextElement.FontSizeProperty
             || change.Property == CodeFontFamilyProperty || change.Property == CjkFontFamilyProperty
-            || change.Property == CopyCodeLabelProperty || change.Property == ZoomImagesProperty)
+            || change.Property == CopyCodeLabelProperty || change.Property == ZoomImagesProperty
+            || change.Property == ExpandTableLabelProperty)
         {
             Update(fullRebuild: true);
         }
@@ -388,6 +390,9 @@ public partial class MarkdownViewer : Control
     /// </summary>
     internal bool ScrollToAnchor(string anchorId, bool moveFocus = false)
     {
+        // A link to a heading in the table open over the window goes to the heading in the text, which the overlay
+        // would hide.
+        CloseTableExpand();
         var target = _panel.GetLogicalDescendants()
             .OfType<Control>()
             .FirstOrDefault(control => control.GetValue(AnchorIdsProperty).Contains(anchorId, StringComparer.Ordinal));
@@ -428,7 +433,7 @@ public partial class MarkdownViewer : Control
     internal void ActivateLink(Control source, Uri uri)
     {
         var args = new MarkdownLinkActivatedEventArgs(uri);
-        source.RaiseEvent(args);
+        EventSource(source).RaiseEvent(args);
         if (!args.Handled && CanLaunch(uri) && TopLevel.GetTopLevel(this)?.Launcher is { } launcher)
         {
             _ = launcher.LaunchUriAsync(uri);

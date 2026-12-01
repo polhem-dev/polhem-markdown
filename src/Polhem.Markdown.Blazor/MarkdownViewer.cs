@@ -14,8 +14,8 @@ namespace Polhem.Markdown.Blazor;
 /// The markup is built with a render tree, never from an HTML string, so no text reaches the page as markup. Styles are
 /// in <c>_content/Polhem.Markdown.Blazor/polhem-markdown.css</c>, which the host page links; they inherit the font and
 /// colors of the surrounding page, and the <c>--pmd-*</c> CSS variables listed in the package README set the rest. A
-/// link to a heading of the text loads the package's <c>polhem-markdown.js</c> module on its first click; the page does
-/// not link it.
+/// link to a heading of the text loads the package's <c>polhem-markdown.js</c> module on its first click, and a table
+/// loads it to measure whether the table fits (<see cref="ExpandTables"/>); the page does not link it.
 /// </remarks>
 public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
 {
@@ -163,6 +163,10 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
         {
             tree.ZoomDialog(zoomed, Class);
         }
+        if (_expandedTable is { } table)
+        {
+            tree.TableDialog(table, Class);
+        }
     }
 
     internal bool HandlesLinks => OnLinkActivated.HasDelegate;
@@ -214,6 +218,7 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
         {
             return false;
         }
+        await CloseTableViewAsync();
         try
         {
             // NOTE: `ElementReference.FocusAsync` alone does not scroll when the target already has focus, as it does
