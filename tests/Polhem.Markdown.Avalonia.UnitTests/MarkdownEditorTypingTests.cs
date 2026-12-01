@@ -1,10 +1,12 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Threading;
 
 namespace Polhem.Markdown.Avalonia.UnitTests;
 
-/// <summary>What typing over a selection does: a Markdown marker wraps it.</summary>
+/// <summary>What typing or pasting over a selection does: a Markdown marker wraps it, and an address makes it a link.</summary>
 [Collection(HeadlessCollection.Name)]
 public class MarkdownEditorTypingTests(HeadlessSession session)
 {
@@ -137,5 +139,86 @@ public class MarkdownEditorTypingTests(HeadlessSession session)
         TypeKey(editor, "*");
 
         Assert.Equal("a word b", editor.Markdown);
+    });
+
+    private static KeyModifiers Command =>
+        Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+
+    private static Task SetClipboardAsync(MarkdownEditor editor, string text) =>
+        TopLevel.GetTopLevel(editor)!.Clipboard!.SetTextAsync(text);
+
+    [Fact(DisplayName = "PasteAsync makes the selection a link to an address on the clipboard, and one undo takes it back")]
+    public Task PasteAsync_Address_MakesLink() => session.RunAsync(async () =>
+    {
+        var editor = Show("see docs now");
+        await SetClipboardAsync(editor, "https://example.com/docs");
+        editor.Select(4, 4);
+
+        await editor.PasteAsync();
+
+        Assert.Equal("see [docs](https://example.com/docs) now", editor.Markdown);
+        Assert.Equal(36, editor.CaretOffset);
+        Assert.True(editor.Undo());
+        Assert.Equal("see docs now", editor.Markdown);
+    });
+
+    [Fact(DisplayName = "The paste key makes the selection a link to an address on the clipboard")]
+    public Task PasteKey_Address_MakesLink() => session.RunAsync(async () =>
+    {
+        var editor = Show("see docs now");
+        await SetClipboardAsync(editor, "mailto:ann@example.com");
+        editor.Select(4, 4);
+
+        Press(editor, Key.V, Command);
+        await editor.KeyPaste;
+
+        Assert.Equal("see [docs](mailto:ann@example.com) now", editor.Markdown);
+    });
+
+    [Fact(DisplayName = "The paste key over a selection pastes other text as usual")]
+    public Task PasteKey_OtherText_PastesAsUsual() => session.RunAsync(async () =>
+    {
+        var editor = Show("see docs now");
+        await SetClipboardAsync(editor, "the guide");
+        editor.Select(4, 4);
+
+        Press(editor, Key.V, Command);
+        await editor.KeyPaste;
+        for (var i = 0; i < 10 && editor.Markdown == "see docs now"; i++)
+        {
+            await Task.Delay(10);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Equal("see the guide now", editor.Markdown);
+    });
+
+    [Theory(DisplayName = "An address with a refused scheme, or one pasted over lines or nothing, is pasted as usual")]
+    [InlineData("javascript:alert(1)", 4, 4, "see javascript:alert(1) now")]
+    [InlineData("https://example.com", 4, 0, "see https://example.comdocs now")]
+    [InlineData("https://example.com", 0, 12, "https://example.com")]
+    public Task PasteAsync_Otherwise_PastesAsUsual(string pasted, int start, int length, string expected) => session.RunAsync(async () =>
+    {
+        var editor = Show(length == 12 ? "see\ndocs\nnow" : "see docs now");
+        await SetClipboardAsync(editor, pasted);
+        editor.Select(start, length);
+
+        await editor.PasteAsync();
+
+        Assert.Equal(expected, editor.Markdown);
+    });
+
+    [Fact(DisplayName = "An address pasted over the proposed text of a pending preview makes no link")]
+    public Task PasteAsync_OverPreview_MakesNoLink() => session.RunAsync(async () =>
+    {
+        var editor = Show("one two three");
+        var preview = editor.PreviewReplace(4, 3, "2");
+        await SetClipboardAsync(editor, "https://example.com");
+        editor.Select(7, 1);
+
+        await editor.PasteAsync();
+
+        Assert.DoesNotContain("](", editor.Markdown, StringComparison.Ordinal);
+        Assert.True(preview.IsPending);
     });
 }

@@ -192,6 +192,10 @@ Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection w
 replacing it, and keeps it selected, so `*` twice makes it bold. With nothing selected the character is typed as usual,
 and text an input method composes is never taken for a marker.
 
+Pasting an address, such as `https://example.com`, over a selection on one line makes the selection a link to it,
+`[selection](https://example.com)`, in one step to undo. Only an address with a scheme the viewer opens by default
+(the default `MarkdownOptions.AllowedLinkSchemes`) does; any other text is pasted as usual.
+
 The toolbar's labels are English; give your own, or `null` to keep one. Set `ShowToolbar="false"` to lay out buttons of
 your own instead:
 

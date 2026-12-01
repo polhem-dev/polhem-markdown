@@ -381,6 +381,18 @@ public class MarkdownEditorTests : BunitContext
         Assert.Null(bridge.Command("wrap", 0, 2, 0, "*"));
     }
 
+    [Fact(DisplayName = "An address pasted over the selection comes back as the formatter's link, and other text as nothing")]
+    public void Command_PasteLink_ReturnsEdit()
+    {
+        var editor = Edit("see docs");
+        var bridge = new MarkdownEditorBridge(editor.Instance);
+
+        Assert.Equal([4, 4, "[docs](https://example.com)", 31, 0], bridge.Command("pasteLink", 0, 4, 4, "https://example.com\n"));
+        Assert.Null(bridge.Command("pasteLink", 0, 4, 4, "javascript:alert(1)"));
+        Assert.Null(bridge.Command("pasteLink", 0, 4, 4, "plain text"));
+        Assert.Null(bridge.Command("pasteLink", 0, 4, 4, null));
+    }
+
     [Theory(DisplayName = "A command for an older text, or one the editor does not know, does nothing")]
     [InlineData("format", 1, "Bold")]
     [InlineData("format", 0, "NoSuchFormat")]

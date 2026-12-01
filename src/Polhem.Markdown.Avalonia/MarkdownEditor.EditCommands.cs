@@ -1,18 +1,25 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using AvaloniaEdit.Document;
+using AvaloniaEdit.Editing;
+using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
-// The commands of an Edit menu, for a host that builds one, and the keys of those AvaloniaEdit misses on macOS.
+// The commands of an Edit menu, for a host that builds one, and the keys of those AvaloniaEdit misses on macOS. An
+// address pasted over a selection makes it a link.
 public partial class MarkdownEditor
 {
     /// <summary>
     /// Whether the last key pressed held Cmd or Ctrl and the editor did not take it, so the text it would type is dropped.
     /// </summary>
     private bool _dropTextOfKey;
+
+    /// <summary>The paste the paste key started over a selection, for the tests to wait for.</summary>
+    private Task _keyPaste = Task.CompletedTask;
 
     /// <summary>Removes the selection and puts it on the clipboard, as one step to undo.</summary>
     /// <remarks>
@@ -26,8 +33,15 @@ public partial class MarkdownEditor
 
     /// <summary>Replaces the selection with the text on the clipboard, as one step to undo, and scrolls to the caret.</summary>
     /// <remarks>
+    /// <para>
     /// It does nothing when the editor is read-only, the clipboard holds no text, or the selection is in the proposed text
     /// of a pending preview. Line breaks take the form of those of the line the caret is on.
+    /// </para>
+    /// <para>
+    /// When the clipboard holds one address, such as <c>https://example.com</c>, and the selection is text on one line,
+    /// the selection becomes a link to it instead, <c>[text](https://example.com)</c>, as the paste key does. The address
+    /// must use a scheme the viewer opens by default.
+    /// </para>
     /// </remarks>
     /// <returns>A task that completes when the text has been pasted, or nothing will be.</returns>
     public async Task PasteAsync()
@@ -39,6 +53,11 @@ public partial class MarkdownEditor
         var text = await clipboard.TryGetTextAsync();
         if (string.IsNullOrEmpty(text) || IsReadOnly)
         {
+            return;
+        }
+        if (LinkPaste(text) is { } link)
+        {
+            Apply(link);
             return;
         }
         var textArea = _editor.TextArea;
@@ -70,7 +89,13 @@ public partial class MarkdownEditor
         modifiers.HasFlag(KeyModifiers.Meta)
         || (modifiers.HasFlag(KeyModifiers.Control) && !modifiers.HasFlag(KeyModifiers.Alt));
 
-    /// <summary>Redoes on the platform's redo keys, which AvaloniaEdit misses on macOS.</summary>
+    /// <summary>The paste the paste key started, for the tests to wait for.</summary>
+    internal Task KeyPaste => _keyPaste;
+
+    /// <summary>
+    /// Redoes on the platform's redo keys, which AvaloniaEdit misses on macOS, and takes the paste key over a selection, so
+    /// an address pasted there makes a link.
+    /// </summary>
     private void OnEditKeyDown(object? sender, KeyEventArgs e)
     {
         _dropTextOfKey = false;
@@ -79,6 +104,54 @@ public partial class MarkdownEditor
             Redo();
             e.Handled = true;
         }
+        else if (!IsReadOnly && _editor.SelectionLength > 0 && IsPasteKey(e))
+        {
+            e.Handled = true;
+            _keyPaste = PasteOverSelectionAsync();
+        }
+    }
+
+    /// <summary>Whether a key is one of the platform's paste keys: Cmd+V on macOS, Ctrl+V and Shift+Insert elsewhere.</summary>
+    private static bool IsPasteKey(KeyEventArgs e) =>
+        Application.Current?.PlatformSettings?.HotkeyConfiguration.Paste is { } gestures
+            ? gestures.Any(gesture => gesture.Matches(e))
+            : e.Key == Key.V && e.KeyModifiers == KeyModifiers.Control;
+
+    /// <summary>
+    /// Makes the selection a link to the address on the clipboard, or, when the clipboard holds anything else, pastes as
+    /// AvaloniaEdit does, which keeps its own ways, such as pasting a copied line above the caret's.
+    /// </summary>
+    private async Task PasteOverSelectionAsync()
+    {
+        var text = TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;
+        if (IsReadOnly)
+        {
+            return;
+        }
+        if (text is not null && LinkPaste(text) is { } link)
+        {
+            Apply(link);
+        }
+        else
+        {
+            _editor.Paste();
+        }
+    }
+
+    /// <summary>
+    /// The edit that makes the selection a link to <paramref name="pasted"/>, when that is one address and the selection is
+    /// text on one line outside the proposed text of a pending preview; otherwise <see langword="null"/>.
+    /// </summary>
+    private MarkdownEdit? LinkPaste(string pasted)
+    {
+        var start = _editor.SelectionStart;
+        var length = _editor.SelectionLength;
+        if (length == 0 || _editor.TextArea.Selection is RectangleSelection
+            || (PendingPreviewSpan is { } span && span.Touches(start, length)))
+        {
+            return null;
+        }
+        return MarkdownFormatter.PasteLink(_editor.Text, start, length, pasted);
     }
 
     /// <summary>
