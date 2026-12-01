@@ -185,8 +185,17 @@ preview:
 
     // Toggles bold on the selection, as Ctrl+B or Command+B does.
     private Task Bold() => editor.ApplyFormatAsync(MarkdownFormat.Bold);
+
+    // Lines up the pipe table the caret is in.
+    private Task AlignTable() => editor.FormatTableAsync();
 }
 ```
+
+In a pipe table, Tab and Shift+Tab move to the next and the previous cell and select its text, and Tab in the last cell
+adds a row. Each time the table is aligned: the cells are padded so the bars line up, and the delimiter row is drawn
+again to the columns' widths with their alignment colons. A wide character, such as a Chinese one, counts as two columns,
+so the table lines up in a monospaced font. Outside a list item and a table, Tab moves the focus on, as it does anywhere
+on the page.
 
 Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection wraps the selection in it instead of
 replacing it, and keeps it selected, so `*` twice makes it bold. With nothing selected the character is typed as usual,

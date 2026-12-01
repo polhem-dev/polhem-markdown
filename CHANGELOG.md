@@ -18,6 +18,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   typing is unchanged (#155).
 - Pasting an address (`http`, `https` or `mailto`) over a selection on one line in either editor makes the selection a
   link to it, `[selection](address)`, in one step to undo; any other text is pasted as usual (#154).
+- In a pipe table, Tab and Shift+Tab in either editor move to the next and the previous cell and align the table, with
+  wide characters counted as two columns; Tab in the last cell adds a row. `FormatTable` (`FormatTableAsync` on Blazor)
+  aligns the table the caret is in from a host's own command (#156).
 
 ## [0.7.3] - 2026-11-30
 

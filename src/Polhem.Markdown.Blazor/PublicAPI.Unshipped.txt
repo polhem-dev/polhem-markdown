@@ -1,4 +1,5 @@
 #nullable enable
+Polhem.Markdown.Blazor.MarkdownEditor.FormatTableAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownViewer.ExpandTableLabel.get -> string!
 Polhem.Markdown.Blazor.MarkdownViewer.ExpandTableLabel.set -> void
 Polhem.Markdown.Blazor.MarkdownViewer.ExpandTables.get -> bool

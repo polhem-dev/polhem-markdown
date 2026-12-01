@@ -215,8 +215,8 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
     /// <summary>
     /// The edit of a command the module asks for, for the text as it was after edit <paramref name="version"/>:
     /// <c>format</c> with a <see cref="MarkdownFormat"/> name as <paramref name="argument"/>, <c>continueList</c>,
-    /// <c>indent</c>, <c>outdent</c>, <c>cycleHeading</c>, <c>wrap</c> with the character typed over the selection, or
-    /// <c>pasteLink</c> with the text pasted over it. It
+    /// <c>indent</c>, <c>outdent</c>, <c>cycleHeading</c>, <c>wrap</c> with the character typed over the selection,
+    /// <c>pasteLink</c> with the text pasted over it, <c>nextCell</c>, <c>previousCell</c> or <c>formatTable</c>. It
     /// is the start, length and text of the change and the selection after it, or <see langword="null"/> when there is
     /// nothing to do or the text has changed since, in which case the module drops the command, or types the text of the
     /// key that asked for it.
@@ -241,6 +241,9 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             "cycleHeading" => MarkdownFormatter.CycleHeading(_text, start, length),
             "wrap" when argument is not null => MarkdownFormatter.WrapSelection(_text, start, length, argument),
             "pasteLink" when argument is not null => MarkdownFormatter.PasteLink(_text, start, length, argument),
+            "nextCell" => MarkdownFormatter.MoveTableCell(_text, start, length, backward: false),
+            "previousCell" => MarkdownFormatter.MoveTableCell(_text, start, length, backward: true),
+            "formatTable" => MarkdownFormatter.FormatTable(_text, start, length),
             _ => (MarkdownEdit?)null,
         };
         return edit is { } change

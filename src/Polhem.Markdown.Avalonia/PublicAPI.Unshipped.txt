@@ -1,4 +1,5 @@
 #nullable enable
+Polhem.Markdown.Avalonia.MarkdownEditor.FormatTable() -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabel.get -> string!
 Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTables.get -> bool

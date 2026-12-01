@@ -5,9 +5,9 @@ using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
-// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out. A
-// Markdown marker typed over the selection wraps it. Also the keys to the start and the end of the document, which
-// AvaloniaEdit misses on macOS.
+// Formats, their shortcuts, and the list and table keys: Enter continues a list, Tab and Shift+Tab move an item in and
+// out, or move between the cells of a table and align it. A Markdown marker typed over the selection wraps it. Also the
+// keys to the start and the end of the document, which AvaloniaEdit misses on macOS.
 public partial class MarkdownEditor
 {
     /// <summary>
@@ -51,6 +51,24 @@ public partial class MarkdownEditor
         }
     }
 
+    /// <summary>
+    /// Aligns the pipe table the caret is in, as one step to undo: every row gets a bar at each end and its cells are
+    /// padded so the bars line up, and the delimiter row is drawn again to the columns' widths, keeping each column's
+    /// alignment colons. Nothing happens when the caret is not in a table or the editor is read-only.
+    /// </summary>
+    /// <remarks>
+    /// Width counts a wide character, such as a Chinese one, as two columns, so the table lines up in a monospaced font.
+    /// The selection keeps to the text it was in. Tab and Shift+Tab in a table move to the next and the previous cell and
+    /// align the table too; Tab in the last cell adds a row.
+    /// </remarks>
+    public void FormatTable()
+    {
+        if (!IsReadOnly && MarkdownFormatter.FormatTable(_editor.Text, _editor.SelectionStart, _editor.SelectionLength) is { } edit)
+        {
+            Apply(edit);
+        }
+    }
+
     private static MarkdownFormat? Shortcut(Key key) => key switch
     {
         Key.B => MarkdownFormat.Bold,
@@ -60,7 +78,10 @@ public partial class MarkdownEditor
         _ => null,
     };
 
-    /// <summary>Handles the keys before the editor inside does, so a list item continues instead of a plain new line.</summary>
+    /// <summary>
+    /// Handles the keys before the editor inside does, so a list item continues instead of a plain new line, and Tab in a
+    /// table moves to the next cell instead of typing a tab.
+    /// </summary>
     private void OnTextAreaKeyDown(object? sender, KeyEventArgs e)
     {
         if (!IsModifier(e) && !IsCommandKey(e.KeyModifiers))
@@ -84,7 +105,8 @@ public partial class MarkdownEditor
             { Key: Key.Enter, KeyModifiers: KeyModifiers.None } when _editor.SelectionLength == 0 =>
                 MarkdownFormatter.ContinueList(_editor.Text, _editor.CaretOffset),
             { Key: Key.Tab, KeyModifiers: KeyModifiers.None or KeyModifiers.Shift } =>
-                MarkdownFormatter.IndentListItem(_editor.Text, _editor.SelectionStart, _editor.SelectionLength, e.KeyModifiers == KeyModifiers.Shift),
+                MarkdownFormatter.IndentListItem(_editor.Text, _editor.SelectionStart, _editor.SelectionLength, e.KeyModifiers == KeyModifiers.Shift)
+                ?? MarkdownFormatter.MoveTableCell(_editor.Text, _editor.SelectionStart, _editor.SelectionLength, e.KeyModifiers == KeyModifiers.Shift),
             _ => null,
         };
         if (edit is { } change)
@@ -193,10 +215,16 @@ public partial class MarkdownEditor
     private static KeyModifiers CommandModifiers() =>
         Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
 
-    /// <summary>Makes <paramref name="edit"/> as one change, so one undo takes it back, and shows its selection.</summary>
+    /// <summary>
+    /// Makes <paramref name="edit"/> as one change, so one undo takes it back, and shows its selection. An edit that
+    /// changes no text, such as Tab in a table already aligned, only selects, and leaves nothing to undo.
+    /// </summary>
     private void Apply(MarkdownEdit edit) => RunBatch(() =>
     {
-        _editor.Document.Replace(edit.Start, edit.Length, edit.Text);
+        if (edit.Length > 0 || edit.Text.Length > 0)
+        {
+            _editor.Document.Replace(edit.Start, edit.Length, edit.Text);
+        }
         _editor.Select(edit.SelectionStart, edit.SelectionLength);
         _editor.TextArea.Caret.BringCaretToView();
     });
