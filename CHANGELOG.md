@@ -13,6 +13,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
   page, where it scrolls both ways (`ExpandTables`, on by default; `ExpandTableLabel` translates the button). Table cells
   in the Blazor viewer now keep their text on one line, as the Avalonia viewer's do, so a wide table scrolls sideways
   instead of breaking its words (#157).
+- Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection in either editor wraps the selection in
+  it and keeps it selected, so `*` twice makes it bold. With nothing selected, and for text an input method composes,
+  typing is unchanged (#155).
 
 ## [0.7.3] - 2026-11-30
 

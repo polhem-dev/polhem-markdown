@@ -7,7 +7,7 @@ namespace Polhem.Markdown.UnitTests.Editing;
 /// </summary>
 public class MarkdownFormatterTests
 {
-    private static (string Text, int Start, int Length) Parse(string marked)
+    internal static (string Text, int Start, int Length) Parse(string marked)
     {
         var caret = marked.IndexOf('‸', StringComparison.Ordinal);
         if (caret >= 0)
@@ -19,7 +19,7 @@ public class MarkdownFormatterTests
         return (marked.Remove(end, 1).Remove(start, 1), start, end - start - 1);
     }
 
-    private static string Show(string text, MarkdownEdit? edit)
+    internal static string Show(string text, MarkdownEdit? edit)
     {
         Assert.NotNull(edit);
         var (start, length, replacement, selectionStart, selectionLength) = edit.Value;

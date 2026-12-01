@@ -188,6 +188,10 @@ preview:
 }
 ```
 
+Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection wraps the selection in it instead of
+replacing it, and keeps it selected, so `*` twice makes it bold. With nothing selected the character is typed as usual,
+and text an input method composes is never taken for a marker.
+
 The toolbar's labels are English; give your own, or `null` to keep one. Set `ShowToolbar="false"` to lay out buttons of
 your own instead:
 

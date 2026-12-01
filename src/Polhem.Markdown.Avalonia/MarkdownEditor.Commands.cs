@@ -5,10 +5,17 @@ using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
-// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out. Also
-// the keys to the start and the end of the document, which AvaloniaEdit misses on macOS.
+// Formats, their shortcuts, and the list keys: Enter continues a list, Tab and Shift+Tab move an item in and out. A
+// Markdown marker typed over the selection wraps it. Also the keys to the start and the end of the document, which
+// AvaloniaEdit misses on macOS.
 public partial class MarkdownEditor
 {
+    /// <summary>
+    /// How many keys that may type were pressed since text last arrived or the selection last moved, to tell a marker
+    /// typed with one key from text an input method composed.
+    /// </summary>
+    private int _keysSinceText;
+
     /// <summary>
     /// Applies <paramref name="format"/> to the selection, or removes it when the selection already has it, as one step
     /// to undo. Nothing happens when the editor is read-only.
@@ -56,6 +63,10 @@ public partial class MarkdownEditor
     /// <summary>Handles the keys before the editor inside does, so a list item continues instead of a plain new line.</summary>
     private void OnTextAreaKeyDown(object? sender, KeyEventArgs e)
     {
+        if (!IsModifier(e) && !IsCommandKey(e.KeyModifiers))
+        {
+            _keysSinceText++;
+        }
         if (DocumentKey(e.Key, e.KeyModifiers, CommandModifiers()) is var (toEnd, extend))
         {
             MoveToDocumentEdge(toEnd, extend);
@@ -82,6 +93,52 @@ public partial class MarkdownEditor
             e.Handled = true;
         }
     }
+
+    /// <summary>
+    /// Wraps the selection in a Markdown marker typed over it, such as <c>*</c>, instead of replacing it, as one step to
+    /// undo.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Only text that one key typed counts: the only key, but for modifiers and command shortcuts, pressed since text last
+    /// arrived or the selection last moved. An input method takes several keys before it hands over what it composed, and
+    /// text that arrives with no key at all, such as from dictation, is typed as usual too.
+    /// </para>
+    /// <para>
+    /// NOTE: the key itself cannot tell. On macOS every key that goes through the input source arrives as
+    /// <see cref="Key.ImeProcessed"/>, and <see cref="KeyEventArgs.KeySymbol"/> is the character without Shift, <c>8</c>
+    /// for <c>*</c>.
+    /// </para>
+    /// <para>
+    /// A marker over the proposed text of a pending preview is typed as usual, which the read-only sections then refuse as
+    /// they refuse any typing there.
+    /// </para>
+    /// </remarks>
+    private void OnTextAreaTextInput(object? sender, TextInputEventArgs e)
+    {
+        var typedByKey = _keysSinceText == 1;
+        _keysSinceText = 0;
+        var start = _editor.SelectionStart;
+        var length = _editor.SelectionLength;
+        if (e.Handled || !typedByKey || IsReadOnly || length == 0 || _editor.TextArea.Selection is RectangleSelection
+            || (PendingPreviewSpan is { } span && span.Touches(start, length)))
+        {
+            return;
+        }
+        if (MarkdownFormatter.WrapSelection(_editor.Text, start, length, e.Text!) is { } edit)
+        {
+            Apply(edit);
+            e.Handled = true;
+        }
+    }
+
+    /// <summary>Whether a key is Shift, Ctrl, Alt, Cmd or Caps Lock, which type nothing themselves.</summary>
+    private static bool IsModifier(KeyEventArgs e) =>
+        e.Key is Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt
+            or Key.LWin or Key.RWin or Key.CapsLock
+        || e.PhysicalKey is PhysicalKey.ShiftLeft or PhysicalKey.ShiftRight or PhysicalKey.ControlLeft
+            or PhysicalKey.ControlRight or PhysicalKey.AltLeft or PhysicalKey.AltRight or PhysicalKey.MetaLeft
+            or PhysicalKey.MetaRight or PhysicalKey.CapsLock;
 
     /// <summary>
     /// Whether a key moves the caret to the start or the end of the document, and whether it extends the selection there:

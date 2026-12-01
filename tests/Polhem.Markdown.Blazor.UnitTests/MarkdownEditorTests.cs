@@ -369,6 +369,18 @@ public class MarkdownEditorTests : BunitContext
         Assert.Null(bridge.Command("outdent", 0, 7, 0, null));
     }
 
+    [Fact(DisplayName = "A marker typed over the selection comes back as the formatter's wrapping, and another character as nothing")]
+    public void Command_Wrap_ReturnsEdit()
+    {
+        var editor = Edit("a word");
+        var bridge = new MarkdownEditorBridge(editor.Instance);
+
+        Assert.Equal([2, 4, "[word]", 3, 4], bridge.Command("wrap", 0, 2, 4, "["));
+        Assert.Null(bridge.Command("wrap", 0, 2, 4, "x"));
+        Assert.Null(bridge.Command("wrap", 0, 2, 4, null));
+        Assert.Null(bridge.Command("wrap", 0, 2, 0, "*"));
+    }
+
     [Theory(DisplayName = "A command for an older text, or one the editor does not know, does nothing")]
     [InlineData("format", 1, "Bold")]
     [InlineData("format", 0, "NoSuchFormat")]

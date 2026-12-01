@@ -215,9 +215,10 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
     /// <summary>
     /// The edit of a command the module asks for, for the text as it was after edit <paramref name="version"/>:
     /// <c>format</c> with a <see cref="MarkdownFormat"/> name as <paramref name="argument"/>, <c>continueList</c>,
-    /// <c>indent</c>, <c>outdent</c> or <c>cycleHeading</c>. It is the start, length and text of the change and the selection after it, or
-    /// <see langword="null"/> when there is nothing to do or the text has changed since, in which case the module
-    /// drops the command.
+    /// <c>indent</c>, <c>outdent</c>, <c>cycleHeading</c>, or <c>wrap</c> with the character typed over the selection. It
+    /// is the start, length and text of the change and the selection after it, or <see langword="null"/> when there is
+    /// nothing to do or the text has changed since, in which case the module drops the command, or types the text of the
+    /// key that asked for it.
     /// </summary>
     /// <remarks>
     /// Under interactive server rendering the values come from the browser; the formatter keeps the selection within
@@ -237,6 +238,7 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             "indent" => MarkdownFormatter.IndentListItem(_text, start, length, outdent: false),
             "outdent" => MarkdownFormatter.IndentListItem(_text, start, length, outdent: true),
             "cycleHeading" => MarkdownFormatter.CycleHeading(_text, start, length),
+            "wrap" when argument is not null => MarkdownFormatter.WrapSelection(_text, start, length, argument),
             _ => (MarkdownEdit?)null,
         };
         return edit is { } change

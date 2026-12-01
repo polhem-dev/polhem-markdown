@@ -7,7 +7,8 @@ namespace Polhem.Markdown.Editing;
 /// <summary>
 /// The edits a Markdown editor makes for its commands, worked out on the text alone so any editor can apply them:
 /// formats (<see cref="Apply"/>), the next heading level (<see cref="CycleHeading"/>), continuing a list on Enter
-/// (<see cref="ContinueList"/>) and moving a list item in or out (<see cref="IndentListItem"/>).
+/// (<see cref="ContinueList"/>), moving a list item in or out (<see cref="IndentListItem"/>) and wrapping the selection
+/// in a marker typed over it (<see cref="WrapSelection"/>).
 /// </summary>
 /// <remarks>
 /// Each command is one <see cref="MarkdownEdit"/>, so an editor applies it as one step to undo. Offsets are UTF-16 code

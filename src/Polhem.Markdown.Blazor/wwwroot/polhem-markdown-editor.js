@@ -1,7 +1,8 @@
 // The browser side of Polhem.Markdown.Blazor's MarkdownEditor, which loads it. A native textarea takes the input; its
 // text is transparent, and this module draws the same text with colors on the layer behind it, from the spans the
 // component's scan found. The textarea belongs to the user: the module reads each edit from it and sends the change to
-// the component, and only writes to it for a command (a format, continuing a list, indenting), an undo, a redo, a change
+// the component, and only writes to it for a command (a format, continuing a list, indenting, a marker typed over the
+// selection), an undo, a redo, a change
 // or a preview the host makes, or a text the host sets. It also handles the toolbar the component renders above the
 // text: its clicks and keys, and the state of its undo and redo buttons, whose history the module keeps. The host's range
 // marks and a pending preview are drawn on the layer with the colors, and move with the edits.
@@ -28,6 +29,10 @@ const shortcuts = { b: "Bold", i: "Italic", k: "Link", e: "InlineCode" };
 
 // The start of a line that is a list item, up to the caret: a bullet or a number, then a space.
 const listItem = /^\s*(?:[-*+]|\d+[.)])\s/;
+
+// The characters that wrap a selection when typed over it. IMPORTANT: MarkdownFormatter.WrapMarkers holds the same
+// characters, and MarkdownFormatterInputTests checks the two agree.
+const wrapMarkers = "*_`~[(";
 
 export function init(root, component, text, kindClasses, reportScroll = false, reportView = false) {
   const textarea = root.querySelector("textarea"), layer = root.querySelector("pre");
@@ -888,6 +893,12 @@ function onBeforeInput(editor, e) {
     e.preventDefault();
     return;
   }
+  if (e.cancelable && wrapsSelection(editor, e)) {
+    // The component works out the wrapping, as a command; until it answers, what is typed waits behind it.
+    e.preventDefault();
+    act(editor, { command: "wrap", argument: e.data, fallback: e.data });
+    return;
+  }
   if (editor.busy && !editor.replaying && e.cancelable && !e.isComposing && replayable[e.inputType]) {
     // NOTE: typing on while a command waits would put the keys before the command's edit on a slow connection, so
     // they are held back and replayed after it.
@@ -897,6 +908,14 @@ function onBeforeInput(editor, e) {
     return;
   }
   if (!editor.composing) editor.selectionBefore = selection(editor.textarea);
+}
+
+// Whether the input `e` types a Markdown marker over a selection, which wraps it instead of replacing it. Text an input
+// method composes never does, nor does a character typed with nothing selected, which gets no closing marker either.
+function wrapsSelection(editor, e) {
+  const { selectionStart: start, selectionEnd: end } = editor.textarea;
+  return e.inputType === "insertText" && !e.isComposing && !editor.composing && start < end
+    && typeof e.data === "string" && e.data.length === 1 && wrapMarkers.includes(e.data);
 }
 
 // What a key does in the editor, or null for what the browser does with it.
@@ -937,7 +956,8 @@ function onKeyDown(editor, e) {
   }
 }
 
-// Carries out a key or a command: Enter and Tab become commands on a list item, and type as usual elsewhere.
+// Carries out a key or a command: Enter and Tab become commands on a list item, and type as usual elsewhere. A command
+// with a `fallback` types it when the component has no edit for it.
 function act(editor, action) {
   if (editor.textarea.readOnly) return;
   if (editor.busy) {
@@ -945,7 +965,7 @@ function act(editor, action) {
     return;
   }
   const { selectionStart: start, selectionEnd: end } = editor.textarea;
-  if (action.command) run(editor, action.command, action.argument, null);
+  if (action.command) run(editor, action.command, action.argument, action.fallback ?? null);
   else if (action.key === "Enter") onListItem(editor) ? run(editor, "continueList", null, "\n") : apply(editor, start, end, "\n", "other");
   else if (action.key === "Tab" && onListItem(editor)) run(editor, action.outdent ? "outdent" : "indent", null, null);
 }

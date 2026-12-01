@@ -123,7 +123,8 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
 - **Formats and list keys**: `ApplyFormat` (`ApplyFormatAsync` on Blazor) toggles bold, italic, strikethrough, inline code, links, images, headings, lists,
   task lists, quotes and code blocks, and inserts tables and horizontal rules, with Ctrl or Cmd and B, I, K or E for
   the inline ones. `CycleHeading` (`CycleHeadingAsync` on Blazor) steps a line through heading levels 1 to 3 and back to plain text. Enter
-  continues a list, and Tab and Shift+Tab move an item in and out.
+  continues a list, and Tab and Shift+Tab move an item in and out. A Markdown marker (`*`, `_`, `` ` ``, `~`, `[`, `(`)
+  typed over a selection wraps it instead of replacing it.
 - **A toolbar** above the text, with a button for each format, the heading cycle, undo and redo. Its labels are
   English unless the host gives its own; `ShowToolbar = false` hides it.
 - **Keeps in step with the viewer**: the editor reports the source at the top of its view and scrolls to a source
