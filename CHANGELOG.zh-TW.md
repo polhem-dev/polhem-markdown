@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- 從 Blazor 檢視器複製出的文字與 Avalonia 檢視器相同：圖片為替代文字、行內公式為 LaTeX（瀏覽器原本對圖片什麼都不複製、
+  公式則是零散的符號），清單與表格的分隔方式也與 Avalonia 相同。`SelectAllAsync`、`CopyAsync` 與 `GetSelectedTextAsync`
+  供宿主自己的編輯選單使用（#171）。
+
 - Blazor 編輯器加入搜尋與取代，與 Avalonia 編輯器相同：Ctrl+F（⌘F）在文字上叫出搜尋列，Ctrl+H（⌥⌘F）多一列取代，
   可選擇大小寫相符、全字相符與正規表示式；宿主也能從程式碼搜尋、取代與開啟搜尋列（`FindAsync`、
   `ReplaceCurrentMatchAsync`、`ReplaceAllMatchesAsync`、`OpenFindAsync`、`OpenReplaceAsync`、`CloseFindAsync`）。

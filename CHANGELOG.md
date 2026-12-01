@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Copying from the Blazor viewer gives the same text as the Avalonia viewer: an image is its alternative text and an
+  inline formula its LaTeX, where browsers copied nothing and loose symbols, and lists and tables are separated as on
+  Avalonia. `SelectAllAsync`, `CopyAsync` and `GetSelectedTextAsync` serve a host's own Edit menu (#171).
+
 - The Blazor editor has find and replace, as the Avalonia editor does: Ctrl+F (⌘F) opens a find bar over the text and
   Ctrl+H (⌥⌘F) adds a row to replace, with options for case, whole words and regular expressions, and a host finds,
   replaces and opens the bar from code (`FindAsync`, `ReplaceCurrentMatchAsync`, `ReplaceAllMatchesAsync`,

@@ -313,8 +313,8 @@ export function findInSegments(segments, query, matchCase) {
 }
 
 // The root's text as segments, one for each block, each with the pieces it is made of: a text node, or an image or a
-// formula taken whole.
-function segmentsOf(root) {
+// formula taken whole. With `breaks`, a line break in a paragraph is a piece too, for the copied text.
+function segmentsOf(root, breaks = false) {
   const segments = [];
   let current = null;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
@@ -322,7 +322,7 @@ function segmentsOf(root) {
       if (node.nodeType === Node.ELEMENT_NODE) {
         if (node.matches(skipped)) return NodeFilter.FILTER_REJECT;
         // NOTE: a MathML element's tag name keeps its case, `math`, where an HTML one's is upper case.
-        if (node.localName === "img" || node.localName === "math") return NodeFilter.FILTER_ACCEPT;
+        if (node.localName === "img" || node.localName === "math" || (breaks && node.localName === "br")) return NodeFilter.FILTER_ACCEPT;
         return NodeFilter.FILTER_SKIP;
       }
       return node.parentElement?.closest("math") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
@@ -347,7 +347,111 @@ function segmentsOf(root) {
 function pieceText(node) {
   if (node.nodeType === Node.TEXT_NODE) return node.data;
   if (node.localName === "img") return node.alt || "";
+  if (node.localName === "br") return "\n";
   return "$" + (node.querySelector("annotation")?.textContent ?? "") + "$";
+}
+
+// Copying from the viewer (polhem-dev/polhem-markdown#171) gives the text the Avalonia viewer's copy gives, which the
+// browsers do not: an image is its alternative text, where they give nothing, and an inline formula its LaTeX between
+// dollars, where they give its symbols one to a line. The text is taken as the find takes it, block by block, with a line
+// break between items of a list and rows of a table, a tab between cells of a row, and an empty line between other
+// blocks. The browser's HTML of the selection stays on the clipboard beside it, for pasting into a rich editor.
+// NOTE: a selection made with the pointer leaves the focus where it was, often on the page's body, which a copy event is
+// sent to, so the copy is caught on the document and given to the viewer the selection is in.
+const copyRoots = new Set();
+
+function onCopy(e) {
+  if (!e.clipboardData) return;
+  for (const root of copyRoots) {
+    if (!root.isConnected) {
+      copyRoots.delete(root);
+      continue;
+    }
+    const text = selectedText(root);
+    if (!text) continue;
+    const holder = document.createElement("div");
+    holder.append(getSelection().getRangeAt(0).cloneContents());
+    e.clipboardData.setData("text/plain", text);
+    e.clipboardData.setData("text/html", holder.innerHTML);
+    e.preventDefault();
+    return;
+  }
+}
+
+export function watchCopy(root) {
+  if (copyRoots.size === 0) document.addEventListener("copy", onCopy);
+  copyRoots.add(root);
+}
+
+// The text of the selection as a copy gives it, when the selection is all in the viewer; otherwise "", and a copy of a
+// selection that runs out of the viewer is left to the browser.
+export function selectedText(root) {
+  const selection = globalThis.getSelection?.();
+  if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return "";
+  const range = selection.getRangeAt(0);
+  return root.contains(range.startContainer) && root.contains(range.endContainer) ? textOfRange(root, range) : "";
+}
+
+// The text of `range` in the viewer, block by block.
+export function textOfRange(root, range) {
+  let text = "", previous = null;
+  for (const segment of segmentsOf(root, true)) {
+    let part = "";
+    for (const piece of segment.pieces) {
+      if (!range.intersectsNode(piece.node)) continue;
+      const whole = pieceText(piece.node);
+      if (piece.node.nodeType !== Node.TEXT_NODE) {
+        part += whole;
+        continue;
+      }
+      const start = piece.node === range.startContainer ? range.startOffset : 0;
+      const end = piece.node === range.endContainer ? range.endOffset : whole.length;
+      part += whole.slice(start, end);
+    }
+    if (!part) continue;
+    text += (previous ? copySeparator(previous, segment.block) : "") + part;
+    previous = segment.block;
+  }
+  return text;
+}
+
+// What goes between the text of two blocks: a tab between cells of one row, a line break between rows of one table and
+// between items of one list, nested lists included, and an empty line otherwise.
+function copySeparator(previous, next) {
+  const row = previous.closest?.("tr");
+  if (row && row === next.closest?.("tr")) return "\t";
+  const table = previous.closest?.("table");
+  if (table && table === next.closest?.("table")) return "\n";
+  const list = outermostList(previous);
+  return list && list === outermostList(next) ? "\n" : "\n\n";
+}
+
+function outermostList(element) {
+  let list = null;
+  for (let at = element.closest?.("ul, ol"); at; at = at.parentElement?.closest?.("ul, ol")) list = at;
+  return list;
+}
+
+// Selects the whole text of the viewer, as the select-all key does in it (MarkdownViewer.SelectAllAsync).
+export function selectAll(root) {
+  const range = document.createRange();
+  range.selectNodeContents(root);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+}
+
+// Puts the selected text on the clipboard, as a copy does (MarkdownViewer.CopyAsync). The answer is whether there was
+// text and the clipboard took it: the browser refuses a page that is not in a secure context or not in front.
+export async function copy(root) {
+  const text = selectedText(root);
+  if (!text) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function lastDescendant(node) {

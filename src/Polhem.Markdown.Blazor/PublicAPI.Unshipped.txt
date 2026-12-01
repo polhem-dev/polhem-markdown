@@ -34,3 +34,6 @@ Polhem.Markdown.Blazor.MarkdownEditor.SelectAllAsync() -> System.Threading.Tasks
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.get -> string!
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.set -> void
 Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownViewer.CopyAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownViewer.GetSelectedTextAsync() -> System.Threading.Tasks.Task<string!>!
+Polhem.Markdown.Blazor.MarkdownViewer.SelectAllAsync() -> System.Threading.Tasks.Task!
