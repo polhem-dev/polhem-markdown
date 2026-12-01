@@ -14,6 +14,7 @@ Polhem.Markdown.Blazor.MarkdownEditor.FirstVisibleSourceOffset.get -> int
 Polhem.Markdown.Blazor.MarkdownEditor.FirstVisibleSourceOffsetChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
 Polhem.Markdown.Blazor.MarkdownEditor.FirstVisibleSourceOffsetChanged.set -> void
 Polhem.Markdown.Blazor.MarkdownEditor.FocusAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.FormatTableAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownEditor.GetMarkdownWithoutPreview() -> string!
 Polhem.Markdown.Blazor.MarkdownEditor.GetTextBoundsAsync(int start, int length) -> System.Threading.Tasks.Task<Polhem.Markdown.Blazor.MarkdownTextBounds?>!
 Polhem.Markdown.Blazor.MarkdownEditor.IsReadOnly.get -> bool
@@ -125,6 +126,10 @@ Polhem.Markdown.Blazor.MarkdownViewer.CopyCodeLabel.get -> string!
 Polhem.Markdown.Blazor.MarkdownViewer.CopyCodeLabel.set -> void
 Polhem.Markdown.Blazor.MarkdownViewer.CurrentFindMatch.get -> int
 Polhem.Markdown.Blazor.MarkdownViewer.DisposeAsync() -> System.Threading.Tasks.ValueTask
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTableLabel.get -> string!
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTableLabel.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTables.get -> bool
+Polhem.Markdown.Blazor.MarkdownViewer.ExpandTables.set -> void
 Polhem.Markdown.Blazor.MarkdownViewer.FindAsync(string! text, bool matchCase = false) -> System.Threading.Tasks.Task<int>!
 Polhem.Markdown.Blazor.MarkdownViewer.FindMatchCount.get -> int
 Polhem.Markdown.Blazor.MarkdownViewer.FindNextAsync() -> System.Threading.Tasks.Task<bool>!

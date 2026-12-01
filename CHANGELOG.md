@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
+Details: [docs/en/changelogs/0.8.0.md](docs/en/changelogs/0.8.0.md)
+
 - A table wider than the viewer shows a button at the top right corner of the part in view that opens the whole table over the window or
   page, where it scrolls both ways (`ExpandTables`, on by default; `ExpandTableLabel` translates the button). Table cells
   in the Blazor viewer now keep their text on one line, as the Avalonia viewer's do, so a wide table scrolls sideways
@@ -169,7 +173,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...v0.7.1

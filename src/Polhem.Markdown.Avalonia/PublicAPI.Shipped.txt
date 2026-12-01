@@ -38,6 +38,7 @@ Polhem.Markdown.Avalonia.MarkdownEditor.FindMatchCount.get -> int
 Polhem.Markdown.Avalonia.MarkdownEditor.FindNext() -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.FindPrevious() -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.FirstVisibleSourceOffset.get -> int
+Polhem.Markdown.Avalonia.MarkdownEditor.FormatTable() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.GetMarkdownWithoutPreview() -> string!
 Polhem.Markdown.Avalonia.MarkdownEditor.GetTextBounds(int start, int length) -> Avalonia.Rect?
 Polhem.Markdown.Avalonia.MarkdownEditor.HandleFindShortcuts.get -> bool
@@ -208,6 +209,10 @@ Polhem.Markdown.Avalonia.MarkdownViewer.CopyAsync() -> System.Threading.Tasks.Ta
 Polhem.Markdown.Avalonia.MarkdownViewer.CopyCodeLabel.get -> string!
 Polhem.Markdown.Avalonia.MarkdownViewer.CopyCodeLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.CurrentFindMatch.get -> int
+Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabel.get -> string!
+Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabel.set -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTables.get -> bool
+Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTables.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.Find(string! text, bool matchCase = false) -> int
 Polhem.Markdown.Avalonia.MarkdownViewer.FindBarLabels.get -> System.Func<Polhem.Markdown.Avalonia.MarkdownFindBarItem, string?>?
 Polhem.Markdown.Avalonia.MarkdownViewer.FindBarLabels.set -> void
@@ -326,6 +331,8 @@ static readonly Polhem.Markdown.Avalonia.MarkdownViewer.CodePropertyBrushPropert
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.CodeStringBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.CodeTagBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.CopyCodeLabelProperty -> Avalonia.StyledProperty<string!>!
+static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabelProperty -> Avalonia.StyledProperty<string!>!
+static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTablesProperty -> Avalonia.StyledProperty<bool>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FindBarLabelsProperty -> Avalonia.StyledProperty<System.Func<Polhem.Markdown.Avalonia.MarkdownFindBarItem, string?>?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FindCurrentMatchBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FindMatchBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!

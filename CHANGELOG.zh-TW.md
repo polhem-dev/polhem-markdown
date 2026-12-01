@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-02
+
+詳細內容：[docs/zh-TW/changelogs/0.8.0.md](docs/zh-TW/changelogs/0.8.0.md)
+
 - 比檢視器寬的表格會在可見部分的右上角顯示按鈕，按下後把整個表格蓋在視窗或頁面上，可上下左右捲動（`ExpandTables`，預設開啟；
   `ExpandTableLabel` 可翻譯按鈕文字）。Blazor 檢視器的表格儲存格改為不換行，與 Avalonia 檢視器一致，寬表格會橫向捲動，
   不再把字詞拆開（#157）。
@@ -148,7 +152,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...v0.7.3
 [0.7.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.0...v0.7.1
