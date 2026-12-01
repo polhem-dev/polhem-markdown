@@ -128,7 +128,9 @@
   與 auto 渲染。宿主同樣能讀取與設定選取範圍、以一個復原步驟取代範圍、在範圍上畫標示、取得範圍在畫面上的位置，
   以及先預覽再決定取代，只是方法為非同步（`SelectAsync`、`ReplaceAsync`、`AddMark`、`GetTextBoundsAsync`、
   `PreviewReplaceAsync`）。搜尋列與 Avalonia 版相同，按鍵、選項與找到的結果都一樣（`FindAsync`、
-  `ReplaceAllMatchesAsync`、`OpenFindAsync`），取代瀏覽器原生的搜尋，因為原生搜尋找不到 textarea 裡的文字時有時無。
+  `ReplaceAllMatchesAsync`、`OpenFindAsync`），取代瀏覽器原生的搜尋，因為原生搜尋找不到 textarea 裡的文字時有時無。宿主自己的編輯選單可以剪下、複製、
+  貼上與全選（`CutAsync`、`CopyAsync`、`PasteAsync`、`SelectAllAsync`），沒有選取文字時複製或剪下會取整行，
+  與 Avalonia 版相同。
 
 ![範例文字在瀏覽器裡的 Blazor 編輯器中，旁邊是檢視器](docs/images/editor-blazor.png)
 

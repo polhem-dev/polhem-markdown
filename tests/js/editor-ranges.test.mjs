@@ -112,7 +112,7 @@ test("the selection is reported once a frame when it moves", () => {
   textarea.dispatch("mouseup");
   runFrames();
 
-  assert.deepEqual(calls(component, "SelectionChanged"), [[1, 1]]);
+  assert.deepEqual(calls(component, "SelectionChanged"), [[1, 1, false]]);
 });
 
 test("the view is reported only while the component asks to hear of it", () => {

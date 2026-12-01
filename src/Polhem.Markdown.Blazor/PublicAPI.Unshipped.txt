@@ -26,3 +26,8 @@ Polhem.Markdown.Blazor.MarkdownFindBarItem.Replace = 8 -> Polhem.Markdown.Blazor
 Polhem.Markdown.Blazor.MarkdownFindBarItem.ReplaceAll = 9 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
 Polhem.Markdown.Blazor.MarkdownFindBarItem.ReplaceField = 7 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
 Polhem.Markdown.Blazor.MarkdownFindBarItem.WholeWord = 5 -> Polhem.Markdown.Blazor.MarkdownFindBarItem
+Polhem.Markdown.Blazor.MarkdownEditor.CaretOffset.get -> int
+Polhem.Markdown.Blazor.MarkdownEditor.CopyAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.CutAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.PasteAsync() -> System.Threading.Tasks.Task<bool>!
+Polhem.Markdown.Blazor.MarkdownEditor.SelectAllAsync() -> System.Threading.Tasks.Task!

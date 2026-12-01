@@ -73,6 +73,8 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
   on("beforeinput", e => onBeforeInput(editor, e));
   on("keydown", e => onKeyDown(editor, e));
   on("paste", e => onPaste(editor, e));
+  on("copy", e => onCopy(editor, e, false));
+  on("cut", e => onCopy(editor, e, true));
   // NOTE: not every browser fires `selectionchange` on a textarea, so the keys and the mouse that move the caret are
   // watched as well. The report waits for the next frame, so a burst of these is one report.
   for (const type of ["selectionchange", "select", "keyup", "mouseup", "focus"]) on(type, () => scheduleSelectionReport(editor));
@@ -598,9 +600,12 @@ function scheduleSelectionReport(editor) {
     editor.selectionFrame = 0;
     if (!editors.has(editor.root)) return;
     const [start, end] = selection(editor.textarea), reported = editor.reportedSelection;
-    if (start === reported[0] && end === reported[1]) return;
+    // Whether the caret is at the start of the selection, as after selecting backwards, for MarkdownEditor.CaretOffset.
+    const backward = start < end && editor.textarea.selectionDirection === "backward";
+    if (start === reported[0] && end === reported[1] && backward === editor.reportedBackward) return;
     editor.reportedSelection = [start, end];
-    editor.component.invokeMethodAsync("SelectionChanged", start, end).catch(() => { /* The component is gone. */ });
+    editor.reportedBackward = backward;
+    editor.component.invokeMethodAsync("SelectionChanged", start, end, backward).catch(() => { /* The component is gone. */ });
   });
 }
 
@@ -1082,6 +1087,86 @@ function wrapsSelection(editor, e) {
   const { selectionStart: start, selectionEnd: end } = editor.textarea;
   return e.inputType === "insertText" && !e.isComposing && !editor.composing && start < end
     && typeof e.data === "string" && e.data.length === 1 && wrapMarkers.includes(e.data);
+}
+
+// The text the copy and cut keys and commands take: the selection, or with nothing selected the caret's whole line with
+// its line break, as AvaloniaEdit's keys take in the Avalonia editor.
+function copiedRange(editor) {
+  const { selectionStart: start, selectionEnd: end } = editor.textarea, text = editor.local;
+  if (start < end) return [start, end];
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1, lineEnd = text.indexOf("\n", start);
+  return [lineStart, lineEnd < 0 ? text.length : lineEnd + 1];
+}
+
+// Copying or cutting with nothing selected takes the caret's whole line, which the browser would not copy at all. A
+// selection is left to the browser.
+function onCopy(editor, e, cut) {
+  const textarea = editor.textarea;
+  if (textarea.selectionStart !== textarea.selectionEnd || editor.composing || !e.clipboardData) return;
+  const [from, to] = copiedRange(editor);
+  if (from === to) return;
+  e.preventDefault();
+  e.clipboardData.setData("text/plain", editor.local.slice(from, to));
+  if (cut) removeCut(editor, from, to);
+}
+
+// Removes what a cut took, as one step to undo, unless the editor is read-only or it is the proposed text of a pending
+// preview, which only the host changes.
+function removeCut(editor, from, to) {
+  const preview = editor.preview;
+  if (editor.textarea.readOnly || (preview?.applied && touchesProposed(preview.span, from, to - from))) return false;
+  whenIdle(editor, () => apply(editor, from, to, "", "other"));
+  return true;
+}
+
+// Puts what a copy takes on the clipboard, for MarkdownEditor.CopyAsync and CutAsync, and with `cut` removes it. The
+// answer is whether the clipboard took it: the browser refuses a page that is not in a secure context or not in front.
+export async function copy(root, cut) {
+  const editor = editors.get(root);
+  if (!editor || (cut && editor.textarea.readOnly)) return false;
+  const [from, to] = copiedRange(editor), version = editor.version;
+  if (from === to) return false;
+  try {
+    await navigator.clipboard.writeText(editor.local.slice(from, to));
+  } catch {
+    return false;
+  }
+  // NOTE: the text is removed only if it did not change while the clipboard took it.
+  if (cut && (editor.version !== version || !removeCut(editor, from, to))) return false;
+  return true;
+}
+
+// Pastes the clipboard's text over the selection, as the paste key does, for MarkdownEditor.PasteAsync. The answer is
+// whether there was text to paste: the browser asks the user, or refuses, before a page reads the clipboard.
+export async function paste(root) {
+  const editor = editors.get(root);
+  if (!editor || editor.textarea.readOnly) return false;
+  let data;
+  try {
+    data = await navigator.clipboard.readText();
+  } catch {
+    return false;
+  }
+  if (!data || editor.textarea.readOnly || editor.composing || changesProposed(editor, { inputType: "insertFromPaste" })) return false;
+  const textarea = editor.textarea, { selectionStart: start, selectionEnd: end } = textarea;
+  const text = data.replace(/\r\n?/g, "\n");
+  if (start < end && !editor.local.slice(start, end).includes("\n") && data.length <= addressLimit && maybeAddress.test(data.trim())) {
+    act(editor, { command: "pasteLink", argument: data, fallback: text });
+  } else if (editor.busy) {
+    editor.queue.push({ input: "insertFromPaste", data: text });
+  } else {
+    apply(editor, start, end, text, "other");
+  }
+  return true;
+}
+
+// Selects the whole text, for MarkdownEditor.SelectAllAsync. The answer is the selection.
+export function selectAll(root) {
+  const editor = editors.get(root);
+  if (!editor) return null;
+  editor.textarea.setSelectionRange(0, editor.local.length);
+  editor.reportedBackward = false;
+  return answer(editor);
 }
 
 // Pasting an address over a selection on one line asks the component to make the selection a link to it; other text, and
