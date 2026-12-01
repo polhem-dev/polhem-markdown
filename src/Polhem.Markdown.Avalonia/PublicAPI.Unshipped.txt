@@ -1,8 +1,1 @@
 #nullable enable
-Polhem.Markdown.Avalonia.MarkdownEditor.FormatTable() -> void
-Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabel.get -> string!
-Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabel.set -> void
-Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTables.get -> bool
-Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTables.set -> void
-static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTableLabelProperty -> Avalonia.StyledProperty<string!>!
-static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTablesProperty -> Avalonia.StyledProperty<bool>!
