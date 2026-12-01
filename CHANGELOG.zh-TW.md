@@ -9,6 +9,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Blazor 檢視器可以依網址暫緩載入圖片，事後再載入，與 Avalonia 檢視器相同：`ImageRequestFilter` 逐一決定每個來源，
+  `HeldBackImages` 與 `OnHeldBackImagesChanged` 告訴宿主哪些被擋下，`ReloadHeldBackImagesAsync` 載入它們，只重新呈現這些圖片所在的區塊（#170）。
+
 - Blazor 編輯器加入搜尋與取代，與 Avalonia 編輯器相同：Ctrl+F（⌘F）在文字上叫出搜尋列，Ctrl+H（⌥⌘F）多一列取代，
   可選擇大小寫相符、全字相符與正規表示式；宿主也能從程式碼搜尋、取代與開啟搜尋列（`FindAsync`、
   `ReplaceCurrentMatchAsync`、`ReplaceAllMatchesAsync`、`OpenFindAsync`、`OpenReplaceAsync`、`CloseFindAsync`）。

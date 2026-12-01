@@ -34,3 +34,9 @@ Polhem.Markdown.Blazor.MarkdownEditor.SelectAllAsync() -> System.Threading.Tasks
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.get -> string!
 Polhem.Markdown.Blazor.MarkdownEditor.ToolbarMoreLabel.set -> void
 Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
+Polhem.Markdown.Blazor.MarkdownViewer.HeldBackImages.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!
+Polhem.Markdown.Blazor.MarkdownViewer.ImageRequestFilter.get -> System.Func<System.Uri!, bool>?
+Polhem.Markdown.Blazor.MarkdownViewer.ImageRequestFilter.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.OnHeldBackImagesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<System.Uri!>!>
+Polhem.Markdown.Blazor.MarkdownViewer.OnHeldBackImagesChanged.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.ReloadHeldBackImagesAsync() -> System.Threading.Tasks.Task!

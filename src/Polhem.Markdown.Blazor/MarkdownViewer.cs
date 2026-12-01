@@ -98,6 +98,7 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
             _headingsChanged |= !headings.SequenceEqual(_document.Headings);
             _parsedMarkdown = Markdown;
             _parsedOptions = Options;
+            DecideImages();
             _blockKeys = BlockKeys(text, _document);
             KeepSourceRanges();
             ForgetRemovedAnchors();
@@ -114,6 +115,7 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
             Reader?.OnHeadingsChanged(this);
             await OnHeadingsChanged.InvokeAsync(Headings);
         }
+        await ReportHeldBackImagesAsync();
     }
 
     /// <summary>The reader around the viewer, if any, which lists its headings in its table of contents.</summary>
