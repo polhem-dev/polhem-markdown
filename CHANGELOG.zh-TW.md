@@ -26,6 +26,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - Blazor 編輯器加入 `LineSpacing`、`TextMaxWidth` 與 `LineNumbersPadding`，與 Avalonia 編輯器相同：行高以字型本身行高的倍數設定、
   文字置中成一欄且行號在旁，以及行號與文字的間距。不設定時維持現有版面；主題也可用 `--pmd-editor-line-height`、
   `--pmd-editor-text-width` 與 `--pmd-line-number-gap` 設定（#168）。
+- Mermaid 圖改由 [Mermaider](https://github.com/nullean/mermaider) 繪製，這是 `Polhem.Markdown` 新增的相依套件：
+  它能讀的類型（類別圖、狀態圖、ER 圖、甘特圖、圓餅圖、心智圖等）都會畫出，不再只有流程圖與循序圖；含它不支援的敘述
+  （例如 `click`）時，兩個檢視器都以程式碼顯示。圖表使用檢視器的文字與連結顏色；Blazor 可用 `--pmd-diagram-bg`
+  設定圖表底色，方塊也不再有陰影（#179）。
 
 ## [0.8.0] - 2026-12-02
 

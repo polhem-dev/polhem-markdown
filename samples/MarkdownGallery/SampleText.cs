@@ -95,12 +95,48 @@ internal static class SampleText
             Note right of U: Done
         ```
 
-        A diagram type the viewers do not draw shows as code:
+        Class, state, entity relationship and other diagram types are drawn too:
+
+        ```mermaid
+        classDiagram
+            class Order {
+                +string Number
+                +decimal Amount
+                +Save() bool
+            }
+            class OrderLine {
+                +string Product
+                +int Quantity
+            }
+            Order "1" *-- "many" OrderLine
+        ```
+
+        ```mermaid
+        stateDiagram-v2
+            [*] --> Draft
+            Draft --> Submitted: submit
+            Submitted --> Approved: approve
+            Submitted --> Draft: return
+            Approved --> [*]
+        ```
+
+        ```mermaid
+        erDiagram
+            CUSTOMER ||--o{ ORDER : places
+            ORDER ||--|{ ORDER_LINE : contains
+        ```
 
         ```mermaid
         pie title Orders by region
             "North" : 42
             "South" : 58
+        ```
+
+        A diagram with a syntax error shows as code:
+
+        ```mermaid
+        flowchart TD
+            A[Unclosed --> B
         ```
 
         ## Images

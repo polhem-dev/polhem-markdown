@@ -37,8 +37,7 @@ const string Markdown = """
 
     ```mermaid
     flowchart TD
-        A([Start]) -->|go| B{Done?}
-        B -.->|no| A
+        A[unclosed --> B
     ```
 
     ```mermaid
@@ -47,6 +46,19 @@ const string Markdown = """
         U->>S: request
         Note over U,S: a note
         S-->>U: response
+    ```
+
+    ```mermaid
+    classDiagram
+        Animal <|-- Duck
+        Animal : +int age
+    ```
+
+    ```mermaid
+    gantt
+        dateFormat YYYY-MM-DD
+        section Build
+        Parser :a1, 2026-12-07, 10d
     ```
 
     <p align="center"><img src="https://example.com/logo.png" width="100"></p>
@@ -91,11 +103,12 @@ if (missing.Count > 0)
     return 1;
 }
 
-// The first diagram uses a node shape outside the supported subset and stays code; the other two are drawn.
+// Mermaider draws the diagrams, which exercises its parsers and layout under trimming; the one with a syntax error
+// stays code.
 var diagrams = document.Blocks.OfType<DiagramNode>().ToList();
-if (diagrams.Count != 2 || diagrams.Any(diagram => diagram.Drawing.Shapes.Count == 0))
+if (diagrams.Count != 4 || diagrams.Any(diagram => !diagram.Svg.Markup.StartsWith("<svg", StringComparison.Ordinal) || diagram.Svg.Width <= 0))
 {
-    await Console.Error.WriteLineAsync($"Expected two drawn diagrams, found {diagrams.Count}.");
+    await Console.Error.WriteLineAsync($"Expected four drawn diagrams, found {diagrams.Count}.");
     return 1;
 }
 

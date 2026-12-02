@@ -16,3 +16,4 @@ are recorded in polhem-dev/polhem#529 and in this repository's issues.
 |---|----------|--------|
 | [001](adr-001-svg-from-trusted-hosts.md) | The Avalonia viewer draws SVG images only from trusted hosts | ✅ Accepted |
 | [002](adr-002-math-one-structure-two-layouts.md) | Math is parsed once and laid out by each viewer | ✅ Accepted |
+| [003](adr-003-mermaid-diagrams-by-mermaider.md) | Mermaid diagrams are drawn by Mermaider, as SVG both viewers show | ✅ Accepted |

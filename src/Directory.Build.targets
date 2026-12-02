@@ -1,17 +1,18 @@
 <Project>
 
   <!--
-    Dependency gate. Each package may take only the external packages that do its job: Markdig for the parser; Avalonia,
-    Svg.Skia (for SVG images, polhem-dev/polhem-markdown#12) and AvaloniaEdit (for the editor,
-    polhem-dev/polhem-markdown#37) for the Avalonia controls; and the Blazor component library for the Blazor viewer.
+    Dependency gate. Each package may take only the external packages that do its job: Markdig for the parser and
+    Mermaider for its diagrams (polhem-dev/polhem-markdown#179); Avalonia, Svg.Skia (for SVG images,
+    polhem-dev/polhem-markdown#12) and AvaloniaEdit (for the editor, polhem-dev/polhem-markdown#37) for the Avalonia
+    controls; and the Blazor component library for the Blazor viewer.
     Every package reference flows to every consumer, so one that is not on the list fails the build.
 
     Only references that flow to consumers count: a package with PrivateAssets="all" (SourceLink, analyzers) does not
     appear in the nuspec. tests/Polhem.Markdown.UnitTests/DependencyGateTests.cs checks the assemblies each package
-    actually references, and that every package under src is listed there.
+    actually references, that every package under src is listed there, and what the external packages bring with them.
   -->
   <PropertyGroup>
-    <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown'">Markdig</_PolhemMarkdownAllowedPackage>
+    <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown'">Markdig;Mermaider</_PolhemMarkdownAllowedPackage>
     <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown.Avalonia'">Avalonia;Svg.Skia;Avalonia.AvaloniaEdit</_PolhemMarkdownAllowedPackage>
     <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown.Blazor'">Microsoft.AspNetCore.Components.Web</_PolhemMarkdownAllowedPackage>
   </PropertyGroup>

@@ -9,6 +9,9 @@
 
   <ItemGroup>
     <PackageReference Include="Markdig" Version="1.6.0" />
+    <!-- Lays out and draws Mermaid diagrams as SVG (polhem-dev/polhem-markdown#179). It brings Sugiyama, its layout engine,
+         and Microsoft.Extensions.ObjectPool; DependencyGateTests checks that it brings nothing else. -->
+    <PackageReference Include="Mermaider" Version="0.19.0" />
   </ItemGroup>
 
   <!-- MarkdownHtml styles its HTML with the Blazor viewer's own stylesheet, embedded here so that the two cannot drift

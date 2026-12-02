@@ -5,7 +5,8 @@ namespace Polhem.Markdown.UnitTests;
 /// <summary>
 /// Each package references only .NET, the other packages of this repository and its own external package. The
 /// build-time gate in src/Directory.Build.targets checks the package references; these tests check the assemblies each
-/// package actually references, and that every package under src is listed in <see cref="Packages"/>.
+/// package actually references, that every package under src is listed in <see cref="Packages"/>, and what the external
+/// assemblies the core package ships with reference in turn.
 /// </summary>
 public class DependencyGateTests
 {
@@ -25,13 +26,22 @@ public class DependencyGateTests
     [MemberData(nameof(Packages.Names), MemberType = typeof(Packages))]
     public void ReferencedAssemblies_EachPackage_AreAllowed(string package)
     {
-        var allowed = Packages.AllowedReferences[package].Concat(s_dotNet).ToArray();
+        Assert.Empty(Unexpected(package, Packages.AllowedReferences[package]));
+    }
 
-        var unexpected = Assembly.Load(package).GetReferencedAssemblies()
+    [Theory(DisplayName = "Each external assembly the core package ships with references only .NET and the assemblies listed for it")]
+    [MemberData(nameof(Packages.ExternalNames), MemberType = typeof(Packages))]
+    public void ReferencedAssemblies_EachExternalAssembly_AreAllowed(string assembly)
+    {
+        Assert.Empty(Unexpected(assembly, Packages.ExternalReferences[assembly]));
+    }
+
+    private static List<string> Unexpected(string assembly, string[] allowedReferences)
+    {
+        var allowed = allowedReferences.Concat(s_dotNet).ToArray();
+        return Assembly.Load(assembly).GetReferencedAssemblies()
             .Select(reference => reference.Name!)
             .Where(name => !allowed.Any(prefix => name == prefix || name.StartsWith(prefix + ".", StringComparison.Ordinal)))
             .ToList();
-
-        Assert.Empty(unexpected);
     }
 }

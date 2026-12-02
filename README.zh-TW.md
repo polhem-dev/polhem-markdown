@@ -42,7 +42,7 @@
 | 連到標題的連結 | `[setup](#setup)` 會捲動到該標題 | ✓ | ✓ |
 | 程式碼區塊 | 顯示語言、複製按鈕，常見語言有語法上色 | ✓ | ✓ |
 | 程式碼區塊動作 | 宿主自己的按鈕放在 Copy 旁，例如「插入到游標處」，可指定出現在哪些區塊（`CodeBlockActions`） | ✓ | ✓ |
-| Mermaid 圖表 | 流程圖與循序圖，不執行腳本 | ✓ | ✓ |
+| Mermaid 圖表 | 流程圖、循序圖、類別圖、狀態圖、ER 圖、甘特圖、圓餅圖，以及 Mermaider 能畫的其他類型，不執行腳本 | ✓ | ✓ |
 | 數學公式 | `$…$`、`$$…$$` 與 ` ```math `，不執行腳本 | ✓ | ✓ |
 | README 常用的 HTML | `<div align>`、`<details>`、`<sup>`、`<kbd>`、`<img>`、`<picture>`；其他 HTML 會捨棄 | ✓ | ✓ |
 | 連結 scheme | 只有允許的 scheme 可以點擊（預設 `http`、`https`、`mailto`） | ✓ | ✓ |
@@ -71,7 +71,9 @@
 
   ![暗色主題下的表格與語法上色](docs/images/viewer-code-dark.png)
 
-- **Mermaid 圖表**：流程圖與循序圖由檢視器自行繪製，不執行任何腳本。其他類型的圖表以程式碼顯示。
+- **Mermaid 圖表**：流程圖、循序圖、類別圖、狀態圖、ER 圖、甘特圖、圓餅圖，以及
+  [Mermaider](https://github.com/nullean/mermaider) 能畫的其他類型，不執行任何腳本，並使用檢視器的文字與連結顏色。
+  語法有誤或含 Mermaider 不支援的敘述時，以程式碼顯示。
 
   ![含中文標籤的流程圖與循序圖](docs/images/viewer-diagrams.png)
 

@@ -1,5 +1,4 @@
 using System.Globalization;
-using Polhem.Markdown.Diagrams;
 using Polhem.Markdown.Formulas;
 using Polhem.Markdown.Model;
 
@@ -7,12 +6,8 @@ namespace Polhem.Markdown.Output;
 
 internal sealed partial class HtmlWriter
 {
-    private readonly HashSet<Type> _writtenShapes = [];
     private readonly HashSet<Type> _writtenFormulas = [];
     private readonly Dictionary<Uri, string> _imageSources = [];
-
-    /// <summary>The diagram shape types written so far.</summary>
-    public IReadOnlySet<Type> WrittenShapeTypes => _writtenShapes;
 
     /// <summary>The formula part types written so far.</summary>
     public IReadOnlySet<Type> WrittenFormulaTypes => _writtenFormulas;
@@ -45,72 +40,9 @@ internal sealed partial class HtmlWriter
         _html.Append("</code></pre></div>");
     }
 
-    /// <summary>Writes a diagram as inline SVG at the drawing's own size, its colors from classes, as the viewer does.</summary>
-    private void Diagram(DiagramNode diagram)
-    {
-        var drawing = diagram.Drawing;
-        _html.Append("<div class=\"pmd-diagram\"><svg");
-        Attribute("viewBox", "0 0 " + ViewerMarkup.Number(drawing.Width) + " " + ViewerMarkup.Number(drawing.Height));
-        Attribute("width", ViewerMarkup.Number(drawing.Width));
-        Attribute("height", ViewerMarkup.Number(drawing.Height));
-        Attribute("font-size", ViewerMarkup.Number(DiagramDrawing.FontSize));
-        Attribute("stroke-width", ViewerMarkup.Number(DiagramDrawing.OutlineThickness));
-        _html.Append('>');
-        foreach (var shape in drawing.Shapes)
-        {
-            Shape(shape);
-        }
-        _html.Append("</svg></div>");
-    }
-
-    private void Shape(DiagramShape shape)
-    {
-        switch (shape)
-        {
-            case DiagramRectangle rectangle:
-                _html.Append("<rect class=\"pmd-d-box\"");
-                Attribute("x", ViewerMarkup.Number(rectangle.X));
-                Attribute("y", ViewerMarkup.Number(rectangle.Y));
-                Attribute("width", ViewerMarkup.Number(rectangle.Width));
-                Attribute("height", ViewerMarkup.Number(rectangle.Height));
-                if (rectangle.CornerRadius > 0)
-                {
-                    Attribute("rx", ViewerMarkup.Number(rectangle.CornerRadius));
-                }
-                _html.Append("></rect>");
-                break;
-            case DiagramPolygon polygon:
-                _html.Append("<polygon");
-                Attribute("class", ViewerMarkup.PolygonClass(polygon));
-                Attribute("points", ViewerMarkup.Points(polygon.Points));
-                _html.Append("></polygon>");
-                break;
-            case DiagramLine line:
-                _html.Append("<polyline");
-                Attribute("class", ViewerMarkup.LineClass(line));
-                Attribute("points", ViewerMarkup.Points(line.Points));
-                Attribute("stroke-width", ViewerMarkup.Number(line.Thickness));
-                if (line.Dash > 0)
-                {
-                    Attribute("stroke-dasharray", ViewerMarkup.Number(line.Dash));
-                }
-                _html.Append("></polyline>");
-                break;
-            case DiagramText text:
-                _html.Append("<text");
-                Attribute("x", ViewerMarkup.Number(text.X));
-                Attribute("y", ViewerMarkup.Number(text.Y));
-                _html.Append('>');
-                Text(text.Text);
-                _html.Append("</text>");
-                break;
-            default:
-                // NOTE: a shape type is recorded only when a case above wrote it, so the shape coverage test fails for a
-                // type added to the drawing that is not written here.
-                return;
-        }
-        _writtenShapes.Add(shape.GetType());
-    }
+    /// <summary>Writes a diagram as inline SVG, as the viewer does.</summary>
+    private void Diagram(DiagramNode diagram) =>
+        _html.Append("<div class=\"pmd-diagram\">").Append(diagram.Svg.Markup).Append("</div>");
 
     /// <summary>Writes a formula as MathML, which the browser lays out with no script, its LaTeX source as an annotation.</summary>
     private void Formula(IFormulaItem formula, string source, bool display) =>

@@ -22,7 +22,7 @@ namespace Polhem.Markdown;
 /// collapsible sections) become nodes, any other tag is dropped and its content kept, and the content of scripts and
 /// styles is dropped (see <see cref="Html.HtmlElements"/>); an image whose source is not an
 /// allowed image scheme (see <see cref="MarkdownOptions.AllowedImageSchemes"/>) shows as its alternative text; a Mermaid
-/// diagram is laid out here and drawn by the viewers from shapes, never by running a script; a link
+/// diagram is drawn here as SVG that Mermaider has sanitized, never by running a script; a link
 /// whose target is not an absolute URI with an allowed scheme shows as its text, except a link to the id of a heading in
 /// the same text (<c>#id</c>), which moves to that heading; a node this builder does not know shows as its source text.
 /// Footnotes that are referenced show at the end, numbered by their first reference, as on GitHub; a reference to a note
@@ -191,9 +191,9 @@ internal sealed partial class MarkdownModelBuilder
         }
         if (_options.RenderMermaidDiagrams
             && string.Equals(language, "mermaid", StringComparison.OrdinalIgnoreCase)
-            && MermaidDiagram.TryDraw(code, out var drawing))
+            && MermaidDiagram.TryRender(code) is { } svg)
         {
-            return new DiagramNode(Range(fenced), drawing);
+            return new DiagramNode(Range(fenced), svg);
         }
         return new CodeBlockNode(Range(fenced), language, code, CodeHighlighter.Tokenize(language, code));
     }
