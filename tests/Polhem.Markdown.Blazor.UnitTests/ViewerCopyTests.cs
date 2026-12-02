@@ -60,4 +60,20 @@ public class ViewerCopyTests : BunitContext
         Assert.Equal("", await viewer.InvokeAsync(() => viewer.Instance.GetSelectedTextAsync()));
         Assert.Empty(_module.Invocations["copy"]);
     }
+
+    [Fact(DisplayName = "A call the page fails is taken as nothing done: no copy, no text, and the copies not taken")]
+    public async Task PageFailure_TakenAsNothing()
+    {
+        _module.Setup<bool>("copy", _ => true).SetException(new JSException("The viewer left the page."));
+        _module.Setup<string>("selectedText", _ => true).SetException(new JSException("The viewer left the page."));
+        _module.SetupVoid("selectAll", _ => true).SetException(new JSException("The viewer left the page."));
+        _module.SetupVoid("watchCopy", _ => true).SetException(new JSException("The viewer left the page."));
+        var viewer = Show("Some text.");
+
+        Assert.False(await viewer.InvokeAsync(() => viewer.Instance.CopyAsync()));
+        Assert.Equal("", await viewer.InvokeAsync(() => viewer.Instance.GetSelectedTextAsync()));
+        await viewer.InvokeAsync(() => viewer.Instance.SelectAllAsync());
+        await viewer.Find("div.pmd").PointerDownAsync(new());
+        Assert.False(viewer.Instance.CopyWatched);
+    }
 }

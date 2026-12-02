@@ -396,23 +396,22 @@ export function selectedText(root) {
 export function textOfRange(root, range) {
   let text = "", previous = null;
   for (const segment of segmentsOf(root, true)) {
-    let part = "";
-    for (const piece of segment.pieces) {
-      if (!range.intersectsNode(piece.node)) continue;
-      const whole = pieceText(piece.node);
-      if (piece.node.nodeType !== Node.TEXT_NODE) {
-        part += whole;
-        continue;
-      }
-      const start = piece.node === range.startContainer ? range.startOffset : 0;
-      const end = piece.node === range.endContainer ? range.endOffset : whole.length;
-      part += whole.slice(start, end);
-    }
+    const part = segment.pieces.map(piece => pieceInRange(piece.node, range)).join("");
     if (!part) continue;
     text += (previous ? copySeparator(previous, segment.block) : "") + part;
     previous = segment.block;
   }
   return text;
+}
+
+// The part of a piece in `range`: of a text node the characters in it, and an image or a formula whole if it touches it.
+function pieceInRange(node, range) {
+  if (!range.intersectsNode(node)) return "";
+  const whole = pieceText(node);
+  if (node.nodeType !== Node.TEXT_NODE) return whole;
+  const start = node === range.startContainer ? range.startOffset : 0;
+  const end = node === range.endContainer ? range.endOffset : whole.length;
+  return whole.slice(start, end);
 }
 
 // What goes between the text of two blocks: a tab between cells of one row, a line break between rows of one table and

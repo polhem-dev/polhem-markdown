@@ -274,7 +274,7 @@ public class MarkdownEditorFindTests : BunitContext
     {
         var editor = Edit("x", parameters => parameters.Add(component => component.HandleFindShortcuts, false));
 
-        Assert.False(Assert.IsType<bool>(Assert.Single(_module.Invocations["init"]).Arguments[6]));
+        Assert.False(Assert.IsType<bool>(Assert.IsType<object[]>(Assert.Single(_module.Invocations["init"]).Arguments[6])[0]));
 
         editor.Render(parameters => parameters.Add(component => component.HandleFindShortcuts, true));
         Assert.True(Assert.IsType<bool>(Assert.Single(_module.Invocations["findKeys"]).Arguments[1]));

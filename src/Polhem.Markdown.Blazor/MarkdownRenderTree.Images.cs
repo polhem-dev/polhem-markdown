@@ -18,7 +18,13 @@ internal sealed partial class MarkdownRenderTree
     private void Image(ImageNode image)
     {
         _builder.OpenRegion(0);
-        if (_viewer.ZoomImages && _linkDepth == 0)
+        if (_viewer.IsHeldBack(image))
+        {
+            // Held back by the host's MarkdownViewer.ImageRequestFilter: its alternative text, and nothing that would
+            // request it.
+            _builder.AddContent(6, image.AlternativeText);
+        }
+        else if (_viewer.ZoomImages && _linkDepth == 0)
         {
             // NOTE: a button, rather than handlers on the image, gives the keyboard and screen readers the image as
             // something to press, named by its alternative text.

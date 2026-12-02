@@ -297,3 +297,37 @@ test("a change from code to the proposed text ends the preview and keeps the tex
   assert.equal(calls(component, "PreviewChanged").at(-1)[1], 2);
   assert.equal(await editor.resolvePreview(root, 1, false), null);
 });
+
+test("a line spacing sets the line height to that many times the font's natural one, measured beside the text", () => {
+  const appended = [];
+  const body = { className: "pmd-editor-body", clientWidth: 600, append: probe => appended.push(probe) };
+  globalThis.document = {
+    createElement: () => {
+      const probe = { style: {}, removed: false, getBoundingClientRect: () => ({ height: 16 }) };
+      probe.remove = () => { probe.removed = true; };
+      return probe;
+    },
+  };
+  try {
+    const root = new FakeRoot("text"), component = new FakeComponent();
+    root.textarea.parentElement = body;
+    root.style.removeProperty = name => { delete root.style[name]; };
+
+    editor.init(root, component, "text", ["", "pmd-sx-marker"], false, false, [true, 1.25]);
+    assert.equal(root.style["--pmd-editor-line-height"], "20px");
+    assert.equal(appended.length, 1);
+    assert.equal(appended[0].style.cssText.includes("line-height:normal"), true);
+    assert.equal(appended[0].removed, true);
+
+    editor.lineSpacing(root, 0);
+    assert.equal(root.style["--pmd-editor-line-height"], undefined);
+
+    // The text's column is centred in the area but for the scroll bar.
+    root.textarea.offsetWidth = 400;
+    root.textarea.clientWidth = 385;
+    FakeResizeObserver.last.callback();
+    assert.equal(root.style["--pmd-body-width"], "585px");
+  } finally {
+    delete globalThis.document;
+  }
+});

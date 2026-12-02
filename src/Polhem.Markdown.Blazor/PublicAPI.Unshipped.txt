@@ -37,3 +37,15 @@ Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.
 Polhem.Markdown.Blazor.MarkdownViewer.CopyAsync() -> System.Threading.Tasks.Task<bool>!
 Polhem.Markdown.Blazor.MarkdownViewer.GetSelectedTextAsync() -> System.Threading.Tasks.Task<string!>!
 Polhem.Markdown.Blazor.MarkdownViewer.SelectAllAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.LineNumbersPadding.get -> double?
+Polhem.Markdown.Blazor.MarkdownEditor.LineNumbersPadding.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.LineSpacing.get -> double?
+Polhem.Markdown.Blazor.MarkdownEditor.LineSpacing.set -> void
+Polhem.Markdown.Blazor.MarkdownEditor.TextMaxWidth.get -> double?
+Polhem.Markdown.Blazor.MarkdownEditor.TextMaxWidth.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.HeldBackImages.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!
+Polhem.Markdown.Blazor.MarkdownViewer.ImageRequestFilter.get -> System.Func<System.Uri!, bool>?
+Polhem.Markdown.Blazor.MarkdownViewer.ImageRequestFilter.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.OnHeldBackImagesChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.Collections.Generic.IReadOnlyList<System.Uri!>!>
+Polhem.Markdown.Blazor.MarkdownViewer.OnHeldBackImagesChanged.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.ReloadHeldBackImagesAsync() -> System.Threading.Tasks.Task!

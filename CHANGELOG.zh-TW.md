@@ -9,10 +9,11 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Blazor 檢視器可以依網址暫緩載入圖片，事後再載入，與 Avalonia 檢視器相同：`ImageRequestFilter` 逐一決定每個來源，
+  `HeldBackImages` 與 `OnHeldBackImagesChanged` 告訴宿主哪些被擋下，`ReloadHeldBackImagesAsync` 載入它們，只重新呈現這些圖片所在的區塊（#170）。
 - 從 Blazor 檢視器複製出的文字與 Avalonia 檢視器相同：圖片為替代文字、行內公式為 LaTeX（瀏覽器原本對圖片什麼都不複製、
   公式則是零散的符號），清單與表格的分隔方式也與 Avalonia 相同。`SelectAllAsync`、`CopyAsync` 與 `GetSelectedTextAsync`
   供宿主自己的編輯選單使用（#171）。
-
 - Blazor 編輯器加入搜尋與取代，與 Avalonia 編輯器相同：Ctrl+F（⌘F）在文字上叫出搜尋列，Ctrl+H（⌥⌘F）多一列取代，
   可選擇大小寫相符、全字相符與正規表示式；宿主也能從程式碼搜尋、取代與開啟搜尋列（`FindAsync`、
   `ReplaceCurrentMatchAsync`、`ReplaceAllMatchesAsync`、`OpenFindAsync`、`OpenReplaceAsync`、`CloseFindAsync`）。
@@ -22,6 +23,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - Blazor 編輯器的工具列維持一列：放不下的按鈕收進列尾的選單，與 Avalonia 編輯器相同（`ToolbarMoreLabel`），不再換到第二列。
   `--pmd-popup-background` 設定選單與搜尋列的背景（#166）。
 - Blazor 編輯器的範圍標示可以直接改變文字顏色（`MarkdownRangeMarkStyle.Foreground`），與 Avalonia 編輯器相同（#167）。
+- Blazor 編輯器加入 `LineSpacing`、`TextMaxWidth` 與 `LineNumbersPadding`，與 Avalonia 編輯器相同：行高以字型本身行高的倍數設定、
+  文字置中成一欄且行號在旁，以及行號與文字的間距。不設定時維持現有版面；主題也可用 `--pmd-editor-line-height`、
+  `--pmd-editor-text-width` 與 `--pmd-line-number-gap` 設定（#168）。
 
 ## [0.8.0] - 2026-12-02
 

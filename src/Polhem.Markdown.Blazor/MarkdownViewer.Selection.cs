@@ -8,14 +8,17 @@ public partial class MarkdownViewer
 {
     private bool _copyWatched;
 
+    /// <summary>Whether the module takes the copies made from the viewer, which the first press in it asks for.</summary>
+    internal bool CopyWatched => _copyWatched;
+
     /// <summary>Selects the whole text of the viewer, as the select-all key does in it.</summary>
     /// <remarks>A host's own Edit menu, toolbar or context menu calls this; the browser's keys need nothing.</remarks>
     /// <returns>A task that completes when the text is selected.</returns>
     public async Task SelectAllAsync()
     {
-        if (await SelectionModuleAsync() is { } module)
+        if (RendererInfo.IsInteractive)
         {
-            await InvokeAsync(module, "selectAll");
+            await GuardAsync(module => Void(module, "selectAll"), fallback: false);
         }
     }
 
@@ -29,53 +32,18 @@ public partial class MarkdownViewer
     /// page in a secure context, and may refuse a page that is not in front.
     /// </remarks>
     /// <returns>Whether there was text and the clipboard took it.</returns>
-    public async Task<bool> CopyAsync()
-    {
-        if (await SelectionModuleAsync() is not { } module)
-        {
-            return false;
-        }
-        try
-        {
-            return await module.InvokeAsync<bool>("copy", _root);
-        }
-        catch (JSException)
-        {
-            return false;
-        }
-        catch (TaskCanceledException)
-        {
-            return false;
-        }
-    }
+    public async Task<bool> CopyAsync() =>
+        RendererInfo.IsInteractive && await GuardAsync(module => module.InvokeAsync<bool>("copy", _root).AsTask(), fallback: false);
 
     /// <summary>
-    /// Gets the selected text, as <see cref="CopyAsync()"/> would copy it, or an empty text when nothing is selected or the
-    /// selection is not all in the viewer.
+    /// Gets the selected text, as <see cref="CopyAsync()"/> would copy it, or an empty text when nothing is selected or
+    /// the selection is not all in the viewer.
     /// </summary>
     /// <returns>The selected text.</returns>
-    public async Task<string> GetSelectedTextAsync()
-    {
-        if (await SelectionModuleAsync() is not { } module)
-        {
-            return "";
-        }
-        try
-        {
-            return await module.InvokeAsync<string>("selectedText", _root) ?? "";
-        }
-        catch (JSException)
-        {
-            return "";
-        }
-        catch (TaskCanceledException)
-        {
-            return "";
-        }
-    }
-
-    /// <summary>Whether the module takes the copies made from the viewer, which the first press in it asks for.</summary>
-    internal bool CopyWatched => _copyWatched;
+    public async Task<string> GetSelectedTextAsync() =>
+        RendererInfo.IsInteractive
+            ? await GuardAsync(module => module.InvokeAsync<string?>("selectedText", _root).AsTask(), fallback: "") ?? ""
+            : "";
 
     /// <summary>
     /// Has the module take the copies made from the viewer, so they give the text the Avalonia viewer's copy gives. A
@@ -83,21 +51,23 @@ public partial class MarkdownViewer
     /// </summary>
     internal async Task WatchCopyAsync()
     {
-        if (_copyWatched || await ModuleAsync() is not { } module)
+        if (!_copyWatched)
         {
-            return;
+            _copyWatched = await GuardAsync(module => Void(module, "watchCopy"), fallback: false);
         }
-        _copyWatched = await InvokeAsync(module, "watchCopy");
     }
 
-    private async Task<IJSObjectReference?> SelectionModuleAsync() => RendererInfo.IsInteractive ? await ModuleAsync() : null;
-
-    private async Task<IJSObjectReference?> ModuleAsync()
+    /// <summary>
+    /// Makes <paramref name="call"/> on the module, which it imports first, and answers what it returns. A failure is
+    /// taken as <paramref name="fallback"/>: the module could not load, the viewer left the page, the circuit is gone, or
+    /// the call timed out.
+    /// </summary>
+    private async Task<T> GuardAsync<T>(Func<IJSObjectReference, Task<T>> call, T fallback)
     {
         try
         {
             _module ??= JS.InvokeAsync<IJSObjectReference>("import", ModulePath).AsTask();
-            return await _module;
+            return await call(await _module);
         }
         catch (JSException)
         {
@@ -111,28 +81,13 @@ public partial class MarkdownViewer
         {
             ForgetFailedImport();
         }
-        return null;
+        return fallback;
     }
 
-    /// <summary>Calls <paramref name="identifier"/> with the viewer's root; a failure is taken as the call not made.</summary>
-    private async Task<bool> InvokeAsync(IJSObjectReference module, string identifier)
+    /// <summary>Calls <paramref name="identifier"/> with the viewer's root, answering <see langword="true"/> once it returns.</summary>
+    private async Task<bool> Void(IJSObjectReference module, string identifier)
     {
-        try
-        {
-            await module.InvokeVoidAsync(identifier, _root);
-            return true;
-        }
-        catch (JSException)
-        {
-            return false;
-        }
-        catch (JSDisconnectedException)
-        {
-            return false;
-        }
-        catch (TaskCanceledException)
-        {
-            return false;
-        }
+        await module.InvokeVoidAsync(identifier, _root);
+        return true;
     }
 }

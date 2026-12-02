@@ -9,10 +9,12 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The Blazor viewer can hold back images by address and load them later, as the Avalonia viewer can:
+  `ImageRequestFilter` decides for each source, `HeldBackImages` and `OnHeldBackImagesChanged` tell the host which were
+  held back, and `ReloadHeldBackImagesAsync` loads them, rendering only their blocks again (#170).
 - Copying from the Blazor viewer gives the same text as the Avalonia viewer: an image is its alternative text and an
   inline formula its LaTeX, where browsers copied nothing and loose symbols, and lists and tables are separated as on
   Avalonia. `SelectAllAsync`, `CopyAsync` and `GetSelectedTextAsync` serve a host's own Edit menu (#171).
-
 - The Blazor editor has find and replace, as the Avalonia editor does: Ctrl+F (⌘F) opens a find bar over the text and
   Ctrl+H (⌥⌘F) adds a row to replace, with options for case, whole words and regular expressions, and a host finds,
   replaces and opens the bar from code (`FindAsync`, `ReplaceCurrentMatchAsync`, `ReplaceAllMatchesAsync`,
@@ -26,6 +28,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   the menu and of the find bar (#166).
 - A range mark in the Blazor editor can color the text itself (`MarkdownRangeMarkStyle.Foreground`), as in the Avalonia
   editor (#167).
+- The Blazor editor has `LineSpacing`, `TextMaxWidth` and `LineNumbersPadding`, as the Avalonia editor does, for a
+  line height in multiples of the font's natural one, a centred text column with the line numbers beside it, and the
+  space after the numbers. Unset, they keep today's layout; `--pmd-editor-line-height`, `--pmd-editor-text-width` and
+  `--pmd-line-number-gap` set them from a theme (#168).
 
 ## [0.8.0] - 2026-12-02
 
