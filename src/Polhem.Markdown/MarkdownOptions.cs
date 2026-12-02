@@ -68,9 +68,16 @@ public sealed class MarkdownOptions
     /// Gets or sets whether <c>mermaid</c> code blocks are drawn as diagrams. The default is <see langword="true"/>.
     /// </summary>
     /// <remarks>
-    /// Flowcharts and sequence diagrams are drawn by the viewer itself; no script runs. A diagram of another type, or one
-    /// that uses syntax the viewers do not support, shows as its code, as every block does when this is
-    /// <see langword="false"/>.
+    /// <para>
+    /// The diagrams are drawn by Mermaider (<see href="https://github.com/nullean/mermaider"/>), a .NET library that parses,
+    /// lays out and draws the Mermaid diagram types without a browser; no script runs, and what it writes is checked
+    /// against an allowlist of SVG elements and attributes. Both viewers show the same drawing, in the colors of the
+    /// viewer's theme.
+    /// </para>
+    /// <para>
+    /// A diagram Mermaider cannot draw shows as its code, as every block does when this is <see langword="false"/>: an
+    /// unknown diagram type, a statement it does not support, a syntax error, or a source longer than 50,000 characters.
+    /// </para>
     /// </remarks>
     public bool RenderMermaidDiagrams { get; set; } = true;
 

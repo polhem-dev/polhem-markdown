@@ -20,12 +20,6 @@ public class MarkdownHtmlTests
         Assert.Equal(ModelNodeTypes.All.OrderBy(type => type.Name), WriteAllNodes().WrittenNodeTypes.OrderBy(type => type.Name));
     }
 
-    [Fact(DisplayName = "The HTML has every diagram shape type")]
-    public void ToFragment_AllNodesSample_WritesEveryShapeType()
-    {
-        Assert.Equal(ModelNodeTypes.Shapes.OrderBy(type => type.Name), WriteAllNodes().WrittenShapeTypes.OrderBy(type => type.Name));
-    }
-
     [Fact(DisplayName = "The HTML has every formula part type")]
     public void ToFragment_AllNodesSample_WritesEveryFormulaType()
     {
@@ -82,22 +76,13 @@ public class MarkdownHtmlTests
         Assert.Contains("<li id=\"fn:1\"><p>The note. <a class=\"pmd-fnback\" href=\"#fnref:1\" aria-label=\"Back to reference\">↩</a></p></li>", html, StringComparison.Ordinal);
     }
 
-    [Fact(DisplayName = "Diagram coordinates are written with a period, whatever the current culture")]
-    public void ToFragment_Diagram_InvariantNumbers()
+    [Fact(DisplayName = "A diagram in the HTML is the model's SVG in the viewer's container, as in the Blazor viewer")]
+    public void ToFragment_Diagram_IsModelSvg()
     {
-        var culture = System.Globalization.CultureInfo.CurrentCulture;
-        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");
-        try
-        {
-            var html = MarkdownHtml.ToFragment("```mermaid\nflowchart LR\n  A[One and a half] --> B\n```");
+        const string Markdown = "```mermaid\nflowchart LR\n  A --> B\n```";
+        var diagram = Assert.IsType<Polhem.Markdown.Model.DiagramNode>(Assert.Single(MarkdownModelBuilder.Build(Markdown, new MarkdownOptions()).Blocks));
 
-            Assert.Contains("<svg viewBox=\"0 0 ", html, StringComparison.Ordinal);
-            Assert.DoesNotMatch("(x|y|width|height)=\"[0-9]+,[0-9]", html);
-        }
-        finally
-        {
-            System.Globalization.CultureInfo.CurrentCulture = culture;
-        }
+        Assert.Contains("<div class=\"pmd-diagram\">" + diagram.Svg.Markup + "</div>", MarkdownHtml.ToFragment(Markdown), StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "Images stay links, with no lazy loading, so a page printed at once has them all")]
@@ -226,7 +211,7 @@ public class MarkdownHtmlTests
         Assert.DoesNotContain("@", css, StringComparison.Ordinal);
         Assert.Equal(Count(css, "{"), Count(css, "}"));
 
-        foreach (var kept in new[] { ".pmd {", ".pmd .pmd-alert-note {", ".pmd .pmd-diagram .pmd-d-box {", ":is(.pmd, .pmd-editor) .pmd-tk-keyword {", ".pmd math {", ".pmd .pmd-task > svg {" })
+        foreach (var kept in new[] { ".pmd {", ".pmd .pmd-alert-note {", ".pmd .pmd-diagram svg {", ":is(.pmd, .pmd-editor) .pmd-tk-keyword {", ".pmd math {", ".pmd .pmd-task > svg {" })
         {
             Assert.Contains(kept, sheet, StringComparison.Ordinal);
         }

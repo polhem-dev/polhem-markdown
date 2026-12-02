@@ -22,7 +22,6 @@ internal sealed partial class MarkdownRenderer
 
     private readonly MarkdownViewer _viewer;
     private readonly HashSet<Type> _rendered = [];
-    private readonly HashSet<Type> _renderedShapes = [];
     private readonly HashSet<Type> _renderedFormulas = [];
 
     public MarkdownRenderer(MarkdownViewer viewer)
@@ -32,9 +31,6 @@ internal sealed partial class MarkdownRenderer
 
     /// <summary>The node types rendered so far.</summary>
     public IReadOnlySet<Type> RenderedNodeTypes => _rendered;
-
-    /// <summary>The diagram shape types drawn so far.</summary>
-    public IReadOnlySet<Type> RenderedShapeTypes => _renderedShapes;
 
     /// <summary>The formula part types laid out so far.</summary>
     public IReadOnlySet<Type> RenderedFormulaTypes => _renderedFormulas;
@@ -77,7 +73,7 @@ internal sealed partial class MarkdownRenderer
         Stretch = Stretch.Uniform,
         StretchDirection = StretchDirection.DownOnly,
         HorizontalAlignment = HorizontalAlignment.Center,
-        Child = new DiagramView(_viewer, diagram, _renderedShapes),
+        Child = new DiagramView(_viewer, diagram),
     };
 
     /// <summary>A formula on its own, centered, scrolling sideways when it is wider than the viewer.</summary>

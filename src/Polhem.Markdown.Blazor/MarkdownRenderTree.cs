@@ -26,7 +26,6 @@ internal sealed partial class MarkdownRenderTree
     private readonly MarkdownViewer _viewer;
     private readonly RenderTreeBuilder _builder;
     private readonly HashSet<Type> _rendered = [];
-    private readonly HashSet<Type> _renderedShapes = [];
 
     /// <summary>
     /// Whether the nodes being written are the copy of a table shown over the page, whose elements are not the anchors
@@ -41,8 +40,6 @@ internal sealed partial class MarkdownRenderTree
     }
 
     public IReadOnlySet<Type> RenderedNodeTypes => _rendered;
-
-    public IReadOnlySet<Type> RenderedShapeTypes => _renderedShapes;
 
     public void Document(DocumentNode document, IReadOnlyList<(string Key, int Occurrence)> keys, int generation, int actionsGeneration, CodeBlockNode? copied, string? extraClass)
     {
@@ -100,7 +97,12 @@ internal sealed partial class MarkdownRenderTree
                 CodeBlock(code);
                 break;
             case DiagramNode diagram:
-                Diagram(diagram.Drawing);
+                // The SVG keeps the size it was laid out at, and the stylesheet scales it down when the viewer is
+                // narrower. Mermaider sanitized it, and the stylesheet gives it its colors (see DiagramSvg.FromMermaider).
+                _builder.OpenElement(0, "div");
+                _builder.AddAttribute(1, ClassAttribute, "pmd-diagram");
+                _builder.AddMarkupContent(2, diagram.Svg.Markup);
+                _builder.CloseElement();
                 break;
             case MathBlockNode math:
                 MathBlock(math);

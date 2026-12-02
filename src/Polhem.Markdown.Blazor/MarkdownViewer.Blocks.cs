@@ -21,9 +21,6 @@ public partial class MarkdownViewer
     /// <summary>The node types the blocks shown drew, for the node coverage test.</summary>
     internal IReadOnlySet<Type> RenderedNodeTypes => _shownBlocks.SelectMany(block => block.RenderedNodeTypes).ToHashSet();
 
-    /// <summary>The diagram shape types the blocks shown drew, for the shape coverage test.</summary>
-    internal IReadOnlySet<Type> RenderedShapeTypes => _shownBlocks.SelectMany(block => block.RenderedShapeTypes).ToHashSet();
-
     /// <summary>The formula part types the blocks shown wrote, for the formula coverage test.</summary>
     internal IReadOnlySet<Type> RenderedFormulaTypes => _shownBlocks.SelectMany(block => block.RenderedFormulaTypes).ToHashSet();
 

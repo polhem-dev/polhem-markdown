@@ -1,5 +1,4 @@
 using System.Globalization;
-using Polhem.Markdown.Diagrams;
 using Polhem.Markdown.Highlighting;
 using Polhem.Markdown.Model;
 
@@ -37,19 +36,6 @@ internal static class ViewerMarkup
 
     /// <summary>The classes of an alert, which pick its color.</summary>
     public static string AlertClass(AlertKind kind) => "pmd-alert pmd-alert-" + kind.ToString().ToLowerInvariant();
-
-    /// <summary>The class of a polygon in a diagram: an arrow head or the outline of a box.</summary>
-    public static string PolygonClass(DiagramPolygon polygon) => polygon.IsArrowHead ? "pmd-d-arrow" : "pmd-d-box";
-
-    /// <summary>The class of a line in a diagram.</summary>
-    public static string LineClass(DiagramLine line) => line.Stroke == DiagramStroke.Rule ? "pmd-d-line pmd-d-rule" : "pmd-d-line";
-
-    /// <summary>A diagram coordinate, written with a period whatever the current culture.</summary>
-    public static string Number(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
-
-    /// <summary>The <c>points</c> of an SVG polygon or polyline.</summary>
-    public static string Points(IReadOnlyList<DiagramPoint> points) =>
-        string.Join(' ', points.Select(point => Number(point.X) + "," + Number(point.Y)));
 
     /// <summary>The text of a link from a footnote back to a reference to it: an arrow, numbered after the first.</summary>
     public static string BackLinkText(FootnoteBackLinkNode back) => "↩" + BackLinkPosition(back);

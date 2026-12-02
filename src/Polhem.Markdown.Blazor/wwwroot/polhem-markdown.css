@@ -3,7 +3,7 @@
   under .pmd-editor. The font and the text color come from the surrounding page; these variables set the rest, with
   defaults that read on light and dark pages and match the Avalonia viewer and editor:
 
-    --pmd-link       link color, and the fill of a checked task box
+    --pmd-link       link color, the fill of a checked task box, and the accent color of Mermaid diagrams
     --pmd-code-bg    background of inline code, keys (<kbd>), code blocks and table headers
     --pmd-rule       rules, table borders, the bar beside a quote, and the border of a key
     --pmd-code-font  font of inline code, keys and code blocks
@@ -18,6 +18,9 @@
                      (MarkdownViewer.ExpandTables)
     --pmd-find, --pmd-find-current
                      behind the matches of a find, in the viewer and the editor, and behind the current one
+    --pmd-diagram-bg the background a Mermaid diagram is drawn on, which its fills are mixed with and which hides the
+                     lines behind its labels; otherwise the page's Canvas. Set it when the page's background is not
+                     Canvas, as on a dark page that does not set color-scheme
     --pmd-outline-bg the background of a MarkdownReader's table of contents, which must hide the text under it when it
                      slides out, and of the sheet a table opened over the page is on
 
@@ -383,37 +386,16 @@
   height: 16px;
   fill: currentColor;
 }
-/* A diagram keeps the size it was laid out at, centered, and scales down, text included, when the viewer is narrower. */
+/* A diagram keeps the size it was laid out at, centered, and scales down, text included, when the viewer is narrower.
+   Every color in it is mixed from these three (see DiagramSvg in Polhem.Markdown). */
 .pmd .pmd-diagram svg {
   display: block;
   margin: 0 auto;
   max-width: 100%;
   height: auto;
-}
-
-.pmd .pmd-diagram .pmd-d-box {
-  fill: var(--pmd-code-bg, rgba(128, 128, 128, 0.12));
-  stroke: currentColor;
-}
-
-.pmd .pmd-diagram .pmd-d-line {
-  fill: none;
-  stroke: currentColor;
-  stroke-linejoin: round;
-}
-
-.pmd .pmd-diagram .pmd-d-rule {
-  stroke: var(--pmd-rule, rgba(128, 128, 128, 0.35));
-}
-
-.pmd .pmd-diagram .pmd-d-arrow {
-  fill: currentColor;
-}
-
-.pmd .pmd-diagram text {
-  fill: currentColor;
-  text-anchor: middle;
-  dominant-baseline: central;
+  --bg: var(--pmd-diagram-bg, Canvas);
+  --fg: currentColor;
+  --accent: var(--pmd-link, #3b82f6);
 }
 
 /* Footnotes: a superscript reference, and the notes after a rule at the end, a little smaller. */

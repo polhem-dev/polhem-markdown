@@ -47,9 +47,6 @@ internal sealed class MarkdownBlock : ComponentBase, IDisposable
     /// <summary>The node types this block drew when it last rendered.</summary>
     public IReadOnlySet<Type> RenderedNodeTypes { get; private set; } = new HashSet<Type>();
 
-    /// <summary>The diagram shape types this block drew when it last rendered.</summary>
-    public IReadOnlySet<Type> RenderedShapeTypes { get; private set; } = new HashSet<Type>();
-
     /// <summary>The formula part types this block wrote when it last rendered.</summary>
     public IReadOnlySet<Type> RenderedFormulaTypes { get; private set; } = new HashSet<Type>();
 
@@ -87,7 +84,6 @@ internal sealed class MarkdownBlock : ComponentBase, IDisposable
         var tree = new MarkdownRenderTree(Viewer, builder);
         tree.TopLevelBlock(_shown!);
         RenderedNodeTypes = tree.RenderedNodeTypes;
-        RenderedShapeTypes = tree.RenderedShapeTypes;
         RenderedFormulaTypes = tree.RenderedFormulaTypes;
         Viewer.BlockRenderCount++;
     }

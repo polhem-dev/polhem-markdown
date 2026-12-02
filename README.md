@@ -45,7 +45,7 @@ shows the start of the sample text in each.
 | Links to a heading | `[setup](#setup)` scrolls to it | ✓ | ✓ |
 | Code blocks | Language label, copy button, highlighting for common languages | ✓ | ✓ |
 | Code block actions | A host's own buttons next to Copy, such as "Insert at cursor", on the blocks it chooses (`CodeBlockActions`) | ✓ | ✓ |
-| Mermaid diagrams | Flowcharts and sequence diagrams, drawn without a script | ✓ | ✓ |
+| Mermaid diagrams | Flowcharts, sequence, class, state, ER, Gantt, pie and the other types Mermaider draws, without a script | ✓ | ✓ |
 | Math | `$…$`, `$$…$$` and ` ```math `, laid out without a script | ✓ | ✓ |
 | HTML that README files use | `<div align>`, `<details>`, `<sup>`, `<kbd>`, `<img>`, `<picture>`; other HTML is dropped | ✓ | ✓ |
 | Link schemes | Only allowed schemes can be clicked (`http`, `https`, `mailto` by default) | ✓ | ✓ |
@@ -76,8 +76,9 @@ The sections below and each viewer's README give the details.
 
   ![A table and highlighted code on a dark theme](docs/images/viewer-code-dark.png)
 
-- **Mermaid diagrams**: flowcharts and sequence diagrams are drawn by the viewer itself, with no script. A diagram of
-  another type shows as code.
+- **Mermaid diagrams**: flowcharts, sequence, class, state and ER diagrams, Gantt and pie charts, and the other types
+  [Mermaider](https://github.com/nullean/mermaider) draws, with no script, in the viewer's text and link colors. A
+  diagram with a syntax error, or a statement Mermaider does not read, shows as code.
 
   ![A flowchart with Chinese labels and a sequence diagram](docs/images/viewer-diagrams.png)
 

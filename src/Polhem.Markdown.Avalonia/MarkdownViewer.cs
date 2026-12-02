@@ -334,9 +334,6 @@ public partial class MarkdownViewer : Control
     /// <summary>The node types the last full or partial rebuild rendered, for the node coverage test.</summary>
     internal IReadOnlySet<Type> RenderedNodeTypes { get; private set; } = new HashSet<Type>();
 
-    /// <summary>The diagram shape types the last full or partial rebuild drew, for the shape coverage test.</summary>
-    internal IReadOnlySet<Type> RenderedShapeTypes { get; private set; } = new HashSet<Type>();
-
     /// <summary>The formula part types the last update laid out, for the formula coverage test.</summary>
     internal IReadOnlySet<Type> RenderedFormulaTypes { get; private set; } = new HashSet<Type>();
 
@@ -510,7 +507,6 @@ public partial class MarkdownViewer : Control
         _hasThemedImages = document.Blocks.SelectMany(NodeTree.SelfAndDescendants)
             .Any(node => node is ImageNode { DarkSource: not null } or ImageNode { LightSource: not null });
         RenderedNodeTypes = renderer.RenderedNodeTypes;
-        RenderedShapeTypes = renderer.RenderedShapeTypes;
         RenderedFormulaTypes = renderer.RenderedFormulaTypes;
         LastBuiltBlockCount = built;
 

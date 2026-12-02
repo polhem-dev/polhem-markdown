@@ -32,6 +32,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   line height in multiples of the font's natural one, a centred text column with the line numbers beside it, and the
   space after the numbers. Unset, they keep today's layout; `--pmd-editor-line-height`, `--pmd-editor-text-width` and
   `--pmd-line-number-gap` set them from a theme (#168).
+- Mermaid diagrams are drawn by [Mermaider](https://github.com/nullean/mermaider), a new dependency of
+  `Polhem.Markdown`: every type it reads (class, state, ER, Gantt, pie, mindmap and more) is drawn, not only flowcharts
+  and sequence diagrams, and a statement it does not read, such as `click`, makes the block show as code in both
+  viewers. Diagrams take the viewer's text and link colors; on Blazor, `--pmd-diagram-bg` sets the background they are
+  drawn against, and boxes no longer cast a shadow (#179).
 
 ## [0.8.0] - 2026-12-02
 

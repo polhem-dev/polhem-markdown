@@ -3,8 +3,8 @@ using System.Reflection;
 namespace Polhem.Markdown.UnitTests;
 
 /// <summary>
-/// No public API of the packages refers to a type of the engines they are built on, Markdig for parsing and AvaloniaEdit
-/// for editing, so either can be upgraded, forked or replaced without a breaking change. The model the viewers render is
+/// No public API of the packages refers to a type of the engines they are built on, Markdig for parsing, Mermaider for
+/// diagrams and AvaloniaEdit for editing, so each can be upgraded, forked or replaced without a breaking change. The model the viewers render is
 /// internal for the same reason.
 /// </summary>
 public class PublicApiGateTests
@@ -12,9 +12,9 @@ public class PublicApiGateTests
     private const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
         | BindingFlags.Static | BindingFlags.DeclaredOnly;
 
-    private static readonly string[] s_engineNamespaces = ["Markdig", "AvaloniaEdit"];
+    private static readonly string[] s_engineNamespaces = ["Markdig", "Mermaider", "AvaloniaEdit"];
 
-    [Theory(DisplayName = "No public type or member of a package refers to the Markdig or AvaloniaEdit namespace")]
+    [Theory(DisplayName = "No public type or member of a package refers to the Markdig, Mermaider or AvaloniaEdit namespace")]
     [MemberData(nameof(Packages.Names), MemberType = typeof(Packages))]
     public void PublicSurface_EachPackage_HasNoEngineType(string package)
     {

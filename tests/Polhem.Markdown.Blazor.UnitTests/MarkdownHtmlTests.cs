@@ -47,9 +47,10 @@ public class MarkdownHtmlTests : BunitContext
             }
         }
 
-        // What the HTML has and the viewer does not: the ids a link moves to with no script.
+        // What the HTML has and the viewer does not: the ids a link moves to with no script. A diagram's own ids, which
+        // its gradients and markers are referred to by, are in both.
         var exported = Parse(MarkdownHtml.ToFragment(markdown));
-        foreach (var element in exported.QuerySelectorAll("[id]"))
+        foreach (var element in exported.QuerySelectorAll("[id]").Where(element => element.Closest(".pmd-diagram") is null))
         {
             element.RemoveAttribute("id");
         }
@@ -91,5 +92,6 @@ public class MarkdownHtmlTests : BunitContext
         Assert.Equal("http://www.w3.org/2000/svg", svg.NamespaceUri);
         Assert.Contains("<script>alert(1)</script>", svg.QuerySelectorAll("text").Select(text => text.TextContent));
         Assert.Empty(root.QuerySelectorAll("script"));
+        Assert.Empty(svg.QuerySelectorAll("style, [style]"));
     }
 }
