@@ -30,6 +30,11 @@ class FakeElement extends FakeNode {
     for (const child of children) this.append(child);
   }
   append(child) { child.parentNode = this; this.childNodes.push(child); }
+  get isConnected() { return !this.detached; }
+  contains(node) {
+    for (let at = node; at; at = at.parentNode) if (at === this) return true;
+    return false;
+  }
   get textContent() { return this.childNodes.map(child => child.textContent).join(""); }
   // A selector list of tags, classes, and tags with one attribute value: what the find uses.
   matches(selectors) {
@@ -91,6 +96,8 @@ class FakeRange {
   setEnd(node, offset) { this.endContainer = node; this.endOffset = offset; }
   setStartBefore(node) { this.setStart(node.parentNode, node.parentNode.childNodes.indexOf(node)); }
   setEndAfter(node) { this.setEnd(node.parentNode, node.parentNode.childNodes.indexOf(node) + 1); }
+  selectNodeContents(node) { this.setStart(node, 0); this.setEnd(node, node.childNodes.length); }
+  cloneContents() { return { html: "<p>copied</p>" }; }
   intersectsNode(node) {
     const [start, end] = node.nodeType === TEXT ? [node.enter + 0.1, node.enter + 0.9] : [node.enter, node.exit];
     return start < point(this.endContainer, this.endOffset) && end > point(this.startContainer, this.startOffset);
@@ -119,7 +126,28 @@ globalThis.document = {
   createRange: () => new FakeRange(),
 };
 globalThis.window = { addEventListener() {}, removeEventListener() {} };
-Object.defineProperty(globalThis, "navigator", { value: { platform: "Linux x86_64" }, configurable: true });
+const documentListeners = {};
+Object.assign(globalThis.document, {
+  addEventListener: (type, handler) => { (documentListeners[type] ||= []).push(handler); },
+  createElement: () => ({ innerHTML: "", append(fragment) { this.innerHTML = fragment.html; } }),
+});
+// The page's one selection, which a test sets.
+let selected = null;
+globalThis.getSelection = () => ({
+  get rangeCount() { return selected ? 1 : 0; },
+  get isCollapsed() { return !selected; },
+  getRangeAt: () => selected,
+  removeAllRanges: () => { selected = null; },
+  addRange: range => { selected = range; },
+});
+const clipboard = { text: null, refuse: false };
+Object.defineProperty(globalThis, "navigator", {
+  value: {
+    platform: "Linux x86_64",
+    clipboard: { writeText: async text => { if (clipboard.refuse) throw new Error("Refused."); clipboard.text = text; } },
+  },
+  configurable: true,
+});
 globalThis.Highlight = class { constructor(...ranges) { this.ranges = ranges; } };
 const highlights = new Map();
 globalThis.CSS = { highlights };
@@ -186,4 +214,61 @@ test("A selection across two cells of a row is joined by a tab, and across two b
   range.setStart(root.childNodes[0].childNodes[0], 6);
   range.setEnd(root.childNodes[1].childNodes[1], 3);
   assert.equal(viewer.textOfRange(root, range), "form\n\nbuild passing It");
+});
+
+// A copy event as the browser sends it to the document, with the data the page puts on the clipboard.
+function copyEvent() {
+  const data = {};
+  const event = { clipboardData: { setData: (format, value) => { data[format] = value; } }, defaultPrevented: false };
+  event.preventDefault = () => { event.defaultPrevented = true; };
+  for (const handler of documentListeners.copy ?? []) handler(event);
+  return { prevented: event.defaultPrevented, data };
+}
+
+test("A copy of a selection in a watched viewer is its text, with the selection's HTML beside it", () => {
+  const root = viewerRoot();
+  viewer.watchCopy(root);
+  viewer.watchCopy(root);
+  assert.equal(documentListeners.copy.length, 1);
+
+  selected = whole(root);
+  const { prevented, data } = copyEvent();
+
+  assert.equal(prevented, true);
+  assert.equal(data["text/plain"], viewer.textOfRange(root, whole(root)));
+  assert.equal(data["text/html"], "<p>copied</p>");
+});
+
+test("A copy of a selection outside the viewer, or of none, is left to the browser, and a viewer gone is forgotten", () => {
+  const root = viewerRoot(), other = viewerRoot();
+  viewer.watchCopy(root);
+
+  selected = whole(other);
+  assert.equal(copyEvent().prevented, false);
+  selected = null;
+  assert.equal(copyEvent().prevented, false);
+  assert.equal(viewer.selectedText(root), "");
+
+  root.detached = true;
+  selected = whole(root);
+  assert.equal(copyEvent().prevented, false);
+  root.detached = false;
+});
+
+test("Select all selects the viewer's text, and copy puts it on the clipboard unless the browser refuses", async () => {
+  const root = viewerRoot();
+
+  viewer.selectAll(root);
+  assert.equal(selected.startContainer, root);
+  assert.equal(viewer.selectedText(root).startsWith("Order form"), true);
+
+  assert.equal(await viewer.copy(root), true);
+  assert.equal(clipboard.text, viewer.selectedText(root));
+
+  clipboard.refuse = true;
+  assert.equal(await viewer.copy(root), false);
+  clipboard.refuse = false;
+
+  selected = null;
+  assert.equal(await viewer.copy(root), false);
 });

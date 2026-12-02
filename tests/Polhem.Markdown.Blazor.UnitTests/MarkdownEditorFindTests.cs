@@ -190,23 +190,23 @@ public class MarkdownEditorFindTests : BunitContext
         var editor = Edit("Word word words");
         await editor.InvokeAsync(() => editor.Instance.OpenFindAsync());
 
-        editor.Find(".pmd-editor-find-field").Input("word");
+        await editor.Find(".pmd-editor-find-field").InputAsync(new ChangeEventArgs { Value = "word" });
         Assert.Equal(3, editor.Instance.FindMatchCount);
 
-        editor.Find("button[aria-label='Match case']").Click();
-        editor.Find("button[aria-label='Match whole word']").Click();
+        await editor.Find("button[aria-label='Match case']").ClickAsync(new());
+        await editor.Find("button[aria-label='Match whole word']").ClickAsync(new());
         Assert.Equal(1, editor.Instance.FindMatchCount);
         Assert.Equal("true", editor.Find("button[aria-label='Match case']").GetAttribute("aria-pressed"));
         Assert.Equal("1/1", editor.Find(".pmd-editor-find-count").TextContent);
 
-        editor.Find("button[aria-label='Use regular expression']").Click();
-        editor.Find(".pmd-editor-find-field").Input("wo(");
+        await editor.Find("button[aria-label='Use regular expression']").ClickAsync(new());
+        await editor.Find(".pmd-editor-find-field").InputAsync(new ChangeEventArgs { Value = "wo(" });
         var field = editor.Find(".pmd-editor-find-field");
         Assert.Contains("pmd-editor-find-invalid", field.ClassList);
         Assert.Equal("true", field.GetAttribute("aria-invalid"));
         Assert.Equal("0/0", editor.Find(".pmd-editor-find-count").TextContent);
 
-        editor.Find(".pmd-editor-find-field").Input("wor.");
+        await editor.Find(".pmd-editor-find-field").InputAsync(new ChangeEventArgs { Value = "wor." });
         Assert.DoesNotContain("pmd-editor-find-invalid", editor.Find(".pmd-editor-find-field").ClassList);
         Assert.Equal(1, editor.Instance.FindMatchCount);
     }
@@ -220,8 +220,8 @@ public class MarkdownEditorFindTests : BunitContext
 
         Assert.True(editor.Instance.IsReplaceOpen);
         Assert.True(Assert.IsType<bool>(Assert.Single(_module.Invocations["focusFind"]).Arguments[1]));
-        editor.Find(".pmd-editor-find-replace").Input("b");
-        editor.Find("button[aria-label='Replace all']").Click();
+        await editor.Find(".pmd-editor-find-replace").InputAsync(new ChangeEventArgs { Value = "b" });
+        await editor.Find("button[aria-label='Replace all']").ClickAsync(new());
         var changes = Assert.IsType<object[][]>(Assert.Single(_module.Invocations["replace"]).Arguments[2]);
         Assert.Equal(["b", "b"], changes.Select(change => change[2]));
 
@@ -245,7 +245,7 @@ public class MarkdownEditorFindTests : BunitContext
         Assert.Equal(2, editor.Instance.CurrentFindMatch);
 
         // With regular expressions on, the selection is found as it is written.
-        editor.Find("button[aria-label='Use regular expression']").Click();
+        await editor.Find("button[aria-label='Use regular expression']").ClickAsync(new());
         await editor.InvokeAsync(() => editor.Instance.OnFindKeyAsync("open", "a.b"));
         Assert.Equal(@"a\.b", editor.Find(".pmd-editor-find-field").GetAttribute("value"));
 

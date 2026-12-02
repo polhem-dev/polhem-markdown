@@ -76,4 +76,15 @@ public class ViewerCopyTests : BunitContext
         await viewer.Find("div.pmd").PointerDownAsync(new());
         Assert.False(viewer.Instance.CopyWatched);
     }
+
+    [Fact(DisplayName = "A call that times out or loses the circuit is taken as nothing done too")]
+    public async Task TimeoutAndDisconnect_TakenAsNothing()
+    {
+        _module.Setup<bool>("copy", _ => true).SetException(new TaskCanceledException());
+        _module.Setup<string>("selectedText", _ => true).SetException(new JSDisconnectedException("The circuit is gone."));
+        var viewer = Show("Some text.");
+
+        Assert.False(await viewer.InvokeAsync(() => viewer.Instance.CopyAsync()));
+        Assert.Equal("", await viewer.InvokeAsync(() => viewer.Instance.GetSelectedTextAsync()));
+    }
 }
