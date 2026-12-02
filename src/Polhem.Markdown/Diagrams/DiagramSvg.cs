@@ -33,11 +33,12 @@ internal sealed partial record DiagramSvg(string Markup, double Width, double He
     // The elements Mermaider draws with. The Avalonia viewer hands the SVG to Svg.Skia, which hostile SVG can crash
     // through references and nesting (maintainers/adr/adr-001-svg-from-trusted-hosts.md); none of these refer to
     // other content except through `url(#id)` to a gradient or a marker.
-    private static readonly HashSet<string> s_elements = new(StringComparer.Ordinal)
-    {
+    // A string set compares ordinally by default.
+    private static readonly HashSet<string> s_elements =
+    [
         "svg", "title", "desc", "defs", "style", "g", "path", "rect", "circle", "ellipse", "line", "polyline", "polygon",
         "text", "tspan", "marker", "linearGradient", "radialGradient", "stop",
-    };
+    ];
 
     private static readonly XNamespace s_svgNamespace = "http://www.w3.org/2000/svg";
 
