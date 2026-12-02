@@ -48,7 +48,12 @@ internal sealed partial class MarkdownRenderTree
     {
         _builder.OpenElement(0, "div");
         _builder.AddAttribute(1, ClassAttribute, string.IsNullOrWhiteSpace(extraClass) ? "pmd" : "pmd " + extraClass);
-        _builder.AddElementReferenceCapture(2, _viewer.SetRootElement);
+        if (!_viewer.CopyWatched)
+        {
+            // The first press in the viewer, which starts any selection, has the module take the copies from it.
+            _builder.AddAttribute(2, "onpointerdown", EventCallback.Factory.Create<PointerEventArgs>(_viewer, _viewer.WatchCopyAsync));
+        }
+        _builder.AddElementReferenceCapture(3, _viewer.SetRootElement);
 
         // NOTE: each top-level block is one element, a child of this one, which is how the script finds the element of a
         // block from its index in the source ranges the viewer gives it (MarkdownViewer.Source.cs). A component renders
@@ -56,7 +61,7 @@ internal sealed partial class MarkdownRenderTree
         //
         // Each block is a component keyed by its source and what it shows from the rest of the text, so Blazor keeps a
         // block whose key is unchanged, wherever it moved, and renders only the blocks between (see MarkdownBlock).
-        _builder.OpenRegion(3);
+        _builder.OpenRegion(4);
         for (var index = 0; index < document.Blocks.Count; index++)
         {
             _builder.OpenComponent<MarkdownBlock>(0);

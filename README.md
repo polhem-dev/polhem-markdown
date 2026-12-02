@@ -53,7 +53,7 @@ shows the start of the sample text in each.
 | Image hosts | Only listed hosts load, when the host lists any (`AllowedImageHosts`) | ✓ | ✓ |
 | Holding back images | The host decides for each address, learns which images it held back, and loads them later, as a mail client does (`ImageRequestFilter`) | ✓ | ✓ |
 | SVG images | | Trusted badge hosts | Every allowed image |
-| Selecting text | A drag runs across blocks; copying gives plain text, with tabs between table cells | ✓ | ✓ |
+| Selecting text | A drag runs across blocks; copying gives the same plain text on both, with tabs between table cells, an image as its alternative text and a formula as LaTeX; a host's Edit menu selects all and copies | ✓ | ✓ |
 | Streaming | Set the text again as a reply arrives; with `IsStreaming`, syntax the reply leaves open shows as it will once complete | ✓ | ✓ |
 | Light and dark themes | | Brushes | CSS variables |
 | Source positions | For keeping an editor in step | ✓ | ✓ |

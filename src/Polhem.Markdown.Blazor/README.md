@@ -73,6 +73,12 @@ and a viewer rendered statically shows no button. Set `ExpandTables` to `false` 
 `ExpandTableLabel` to translate its name. The dialog's backdrop is `--pmd-zoom-backdrop` and the sheet the table is on
 `--pmd-outline-bg`. Table cells keep their text on one line, as in the Avalonia viewer.
 
+Copying from the viewer gives the text the Avalonia viewer's copy gives, which the browsers' own copy does not: an image
+is its alternative text and an inline formula its LaTeX between dollars, items of a list and rows of a table are on lines
+of their own with a tab between cells, and other blocks are apart by an empty line. The browser's HTML of the selection
+stays on the clipboard beside it. A host's own Edit menu or context menu calls `SelectAllAsync` and `CopyAsync`, and
+`GetSelectedTextAsync` gives the text a copy would.
+
 Set `ZoomImages` to open an image at full size over the page with a click or Enter, in a dialog where the wheel, a
 pinch or + and - zoom it, a drag pans it, a double click switches between fitting the window and the image's own
 size, and Escape or a click beside it closes it. An image inside a link opens the link instead. With
