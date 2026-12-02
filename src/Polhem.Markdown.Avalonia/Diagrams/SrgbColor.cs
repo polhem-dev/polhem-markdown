@@ -40,7 +40,7 @@ internal readonly partial record struct SrgbColor(double R, double G, double B, 
     /// <summary>The color as CSS: <c>#RRGGBB</c> when opaque, <c>rgba()</c> otherwise.</summary>
     public string ToCss()
     {
-        int Byte(double channel) => (int)Math.Round(Math.Clamp(channel, 0, 255));
+        static int Byte(double channel) => (int)Math.Round(Math.Clamp(channel, 0, 255));
         var alpha = Math.Clamp(A, 0, 1);
         return alpha >= 0.999
             ? string.Create(CultureInfo.InvariantCulture, $"#{Byte(R):X2}{Byte(G):X2}{Byte(B):X2}")

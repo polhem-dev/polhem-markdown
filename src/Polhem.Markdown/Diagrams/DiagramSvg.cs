@@ -76,74 +76,33 @@ internal sealed partial record DiagramSvg(string Markup, double Width, double He
     /// </remarks>
     public static DiagramSvg? FromMermaider(string svg)
     {
-        XElement root;
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
-        try
-        {
-            using var reader = XmlReader.Create(new StringReader(svg), settings);
-            root = XDocument.Load(reader, LoadOptions.PreserveWhitespace).Root!;
-        }
-        catch (XmlException)
+        if (Load(svg) is not { } root || Length(root, "width") is not { } width || Length(root, "height") is not { } height
+            || !root.DescendantsAndSelf().All(IsAllowed) || TakeRules(root) is not { } rules)
         {
             return null;
         }
-        if (root.Name.LocalName != "svg" || Length(root, "width") is not { } width || Length(root, "height") is not { } height
-            || !root.DescendantsAndSelf().All(IsAllowed))
-        {
-            return null;
-        }
-
-        var rules = new List<CssRule>();
-        foreach (var style in root.Descendants(root.Name.Namespace + "style").ToList())
-        {
-            if (CssRule.ParseAll(style.Value) is not { } parsed)
-            {
-                return null;
-            }
-            rules.AddRange(parsed);
-            style.Remove();
-        }
-        root.Attribute("style")?.Remove();
 
         var properties = rules
             .SelectMany(rule => rule.Declarations)
-            .Where(declaration => declaration.Property.StartsWith("--", StringComparison.Ordinal))
+            .Where(declaration => IsCustomProperty(declaration.Property))
             .GroupBy(declaration => declaration.Property, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Last().Value, StringComparer.Ordinal);
 
-        foreach (var attribute in root.DescendantsAndSelf().Attributes().ToList())
+        var attributes = root.DescendantsAndSelf().Attributes()
+            .Where(attribute => !IsTextAttribute(attribute) && attribute.Value.Contains("var(", StringComparison.Ordinal))
+            .ToList();
+        foreach (var attribute in attributes)
         {
-            if (!IsTextAttribute(attribute) && attribute.Value.Contains("var(", StringComparison.Ordinal))
-            {
-                if (Expand(attribute.Value, properties, 0) is not { } value)
-                {
-                    return null;
-                }
-                attribute.Value = value;
-            }
-        }
-
-        // An element name selects less specifically than a class, so its rules go first and a class's win, as in CSS.
-        foreach (var rule in rules.OrderBy(rule => rule.Selector.StartsWith('.') ? 1 : 0))
-        {
-            if (Selected(root, rule.Selector) is not { } elements)
+            if (Expand(attribute.Value, properties, 0) is not { } value)
             {
                 return null;
             }
-            foreach (var (property, value) in rule.Declarations.Where(declaration => !declaration.Property.StartsWith("--", StringComparison.Ordinal)))
-            {
-                if (Expand(value, properties, 0) is not { } expanded)
-                {
-                    return null;
-                }
-                foreach (var element in elements)
-                {
-                    element.SetAttributeValue(property, expanded);
-                }
-            }
+            attribute.Value = value;
         }
 
-        return new DiagramSvg(root.ToString(SaveOptions.DisableFormatting), width, height);
+        return ApplyRules(root, rules, properties)
+            ? new DiagramSvg(root.ToString(SaveOptions.DisableFormatting), width, height)
+            : null;
     }
 
     /// <summary>
@@ -161,27 +120,7 @@ internal sealed partial record DiagramSvg(string Markup, double Width, double He
         while (text.IndexOf("var(", index, StringComparison.Ordinal) is var start and >= 0)
         {
             var close = CssRule.MatchingParenthesis(text, start + "var".Length);
-            if (close < 0)
-            {
-                return null;
-            }
-            var arguments = text[(start + "var(".Length)..close];
-            var comma = arguments.IndexOf(',', StringComparison.Ordinal);
-            var name = (comma < 0 ? arguments : arguments[..comma]).Trim();
-            string? value;
-            if (s_palette.Contains(name, StringComparer.Ordinal))
-            {
-                value = "var(" + name + ")";
-            }
-            else if (properties.TryGetValue(name, out var declared))
-            {
-                value = Expand(RemPattern().Replace(declared, Pixels), properties, depth + 1);
-            }
-            else
-            {
-                value = comma < 0 ? null : Expand(arguments[(comma + 1)..].Trim(), properties, depth + 1);
-            }
-            if (value is null)
+            if (close < 0 || Variable(text[(start + "var(".Length)..close], properties, depth) is not { } value)
             {
                 return null;
             }
@@ -190,6 +129,77 @@ internal sealed partial record DiagramSvg(string Markup, double Width, double He
         }
         return expanded.Append(text, index, text.Length - index).ToString();
     }
+
+    /// <summary>The value of one <c>var()</c>, given what is between its parentheses.</summary>
+    private static string? Variable(string arguments, IReadOnlyDictionary<string, string> properties, int depth)
+    {
+        var comma = arguments.IndexOf(',', StringComparison.Ordinal);
+        var name = (comma < 0 ? arguments : arguments[..comma]).Trim();
+        if (s_palette.Contains(name, StringComparer.Ordinal))
+        {
+            return "var(" + name + ")";
+        }
+        if (properties.TryGetValue(name, out var declared))
+        {
+            return Expand(RemPattern().Replace(declared, Pixels), properties, depth + 1);
+        }
+        return comma < 0 ? null : Expand(arguments[(comma + 1)..].Trim(), properties, depth + 1);
+    }
+
+    private static XElement? Load(string svg)
+    {
+        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null };
+        try
+        {
+            using var reader = XmlReader.Create(new StringReader(svg), settings);
+            return XDocument.Load(reader, LoadOptions.PreserveWhitespace).Root is { Name.LocalName: "svg" } root ? root : null;
+        }
+        catch (XmlException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Removes the style elements and the root's style attribute, and returns the elements' rules.</summary>
+    private static List<CssRule>? TakeRules(XElement root)
+    {
+        var rules = new List<CssRule>();
+        foreach (var style in root.Descendants(root.Name.Namespace + "style").ToList())
+        {
+            if (CssRule.ParseAll(style.Value) is not { } parsed)
+            {
+                return null;
+            }
+            rules.AddRange(parsed);
+            style.Remove();
+        }
+        root.Attribute("style")?.Remove();
+        return rules;
+    }
+
+    /// <summary>Sets the declarations of each rule, other than custom properties, on the elements it selects.</summary>
+    private static bool ApplyRules(XElement root, List<CssRule> rules, IReadOnlyDictionary<string, string> properties)
+    {
+        // An element name selects less specifically than a class, so its rules go first and a class's win, as in CSS.
+        foreach (var rule in rules.OrderBy(rule => rule.Selector.StartsWith('.') ? 1 : 0))
+        {
+            if (Selected(root, rule.Selector) is not { } elements)
+            {
+                return false;
+            }
+            foreach (var (property, value) in rule.Declarations.Where(declaration => !IsCustomProperty(declaration.Property)))
+            {
+                if (Expand(value, properties, 0) is not { } expanded)
+                {
+                    return false;
+                }
+                elements.ForEach(element => element.SetAttributeValue(property, expanded));
+            }
+        }
+        return true;
+    }
+
+    private static bool IsCustomProperty(string property) => property.StartsWith("--", StringComparison.Ordinal);
 
     /// <summary>
     /// Whether an element is one Mermaider draws with, in the SVG namespace, with no attribute that refers to anything
