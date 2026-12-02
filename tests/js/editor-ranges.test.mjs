@@ -298,16 +298,34 @@ test("a change from code to the proposed text ends the preview and keeps the tex
   assert.equal(await editor.resolvePreview(root, 1, false), null);
 });
 
-test("a line spacing sets the line height to that many times the font's natural one, measured beside the text", () => {
-  const appended = [];
-  const body = { className: "pmd-editor-body", clientWidth: 600, append: probe => appended.push(probe) };
+// A text's body that measures probes as a font does: 16px high, and as wide as the letters' widths add up to.
+function measuringBody(widthOf) {
+  const appended = [], attributes = new Map();
+  const body = {
+    className: "pmd-editor-body",
+    clientWidth: 600,
+    appended,
+    attributes,
+    append: probe => appended.push(probe),
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: name => attributes.delete(name),
+  };
   globalThis.document = {
     createElement: () => {
-      const probe = { style: {}, removed: false, getBoundingClientRect: () => ({ height: 16 }) };
+      const probe = { style: {}, removed: false, textContent: "" };
+      probe.getBoundingClientRect = () => ({
+        height: 16,
+        width: [...probe.textContent].reduce((sum, letter) => sum + widthOf(letter), 0),
+      });
       probe.remove = () => { probe.removed = true; };
       return probe;
     },
   };
+  return body;
+}
+
+test("a line spacing sets the line height to that many times the font's natural one, measured beside the text", () => {
+  const body = measuringBody(() => 8);
   try {
     const root = new FakeRoot("text"), component = new FakeComponent();
     root.textarea.parentElement = body;
@@ -315,9 +333,9 @@ test("a line spacing sets the line height to that many times the font's natural 
 
     editor.init(root, component, "text", ["", "pmd-sx-marker"], false, false, [true, 1.25]);
     assert.equal(root.style["--pmd-editor-line-height"], "20px");
-    assert.equal(appended.length, 1);
-    assert.equal(appended[0].style.cssText.includes("line-height:normal"), true);
-    assert.equal(appended[0].removed, true);
+    const lines = body.appended.filter(probe => probe.style.cssText.includes("line-height:normal"));
+    assert.equal(lines.length, 1);
+    assert.equal(body.appended.every(probe => probe.removed), true);
 
     editor.lineSpacing(root, 0);
     assert.equal(root.style["--pmd-editor-line-height"], undefined);
@@ -327,6 +345,27 @@ test("a line spacing sets the line height to that many times the font's natural 
     root.textarea.clientWidth = 385;
     FakeResizeObserver.last.callback();
     assert.equal(root.style["--pmd-body-width"], "585px");
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test("a proportional font is marked on the text's body, and a monospaced one is not", () => {
+  let proportional = true;
+  const body = measuringBody(letter => (proportional ? { i: 3, W: 12 }[letter] : 8));
+  try {
+    const root = new FakeRoot("text"), component = new FakeComponent();
+    root.textarea.parentElement = body;
+    root.style.removeProperty = name => { delete root.style[name]; };
+
+    editor.init(root, component, "text", ["", "pmd-sx-marker"]);
+    assert.equal(body.attributes.has("data-pmd-proportional"), true);
+    assert.equal(body.appended.every(probe => probe.removed), true);
+
+    // A font that changes, as a web font that loads late does, is measured again when the text is resized.
+    proportional = false;
+    FakeResizeObserver.last.callback();
+    assert.equal(body.attributes.has("data-pmd-proportional"), false);
   } finally {
     delete globalThis.document;
   }

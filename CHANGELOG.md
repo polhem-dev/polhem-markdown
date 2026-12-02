@@ -32,6 +32,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
   line height in multiples of the font's natural one, a centred text column with the line numbers beside it, and the
   space after the numbers. Unset, they keep today's layout; `--pmd-editor-line-height`, `--pmd-editor-text-width` and
   `--pmd-line-number-gap` set them from a theme (#168).
+- The Blazor editor can show its text in a proportional font, set with `--pmd-editor-font`: it detects such a font and
+  draws bold with a heavier outline and italic upright, so the colors stay lined up with the text typed under them.
+  Code takes the same font, as a textarea has only one; the line numbers keep digits of one width, and
+  `--pmd-line-number-font` sets their font (#169).
 - Mermaid diagrams are drawn by [Mermaider](https://github.com/nullean/mermaider), a new dependency of
   `Polhem.Markdown`: every type it reads (class, state, ER, Gantt, pie, mindmap and more) is drawn, not only flowcharts
   and sequence diagrams, and a statement it does not read, such as `click`, makes the block show as code in both

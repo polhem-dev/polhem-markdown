@@ -331,9 +331,21 @@ layout stays; a theme sets the same through `--pmd-editor-line-height`, `--pmd-e
 <MarkdownEditor @bind-Markdown="text" LineSpacing="1.25" TextMaxWidth="720" LineNumbersPadding="10" />
 ```
 
-The editor fills the height its host gives it, and loads its own script module. Keep `--pmd-code-font` monospaced: the
-colors are drawn behind the textarea and must line up with it. The gallery in the repository keeps the editor and the
-viewer scrolling together.
+The editor's text is in `--pmd-code-font`, monospaced by default. A host that writes prose in a proportional font sets
+`--pmd-editor-font`, and the line numbers keep digits of one width (`--pmd-line-number-font` sets their own font):
+
+```css
+.my-editor { --pmd-editor-font: Inter, "PingFang TC", sans-serif; }
+```
+
+The colors are drawn behind a textarea and must line up with its text, so with a proportional font bold is drawn with a
+heavier outline and italic upright, and letters are not kerned. The editor tells a proportional font from a monospaced
+one when it starts, when its size changes and once web fonts have loaded; set the font before the editor shows. A textarea draws all its
+text in one font, so unlike the Avalonia editor's `MonospaceFontFamily`, inline code and code blocks take the same font
+as the prose.
+
+The editor fills the height its host gives it, and loads its own script module. The gallery in the repository keeps the
+editor and the viewer scrolling together.
 
 Each member's XML documentation has the details. The package is at 0.x: a minor version may still change the API. See
 the [repository](https://github.com/polhem-dev/polhem-markdown).

@@ -109,13 +109,14 @@ export function init(root, component, text, kindClasses, reportScroll = false, r
     // The width the text's column is centred in: the text's area but for the scroll bar (MarkdownEditor.TextMaxWidth).
     const area = textarea.parentElement?.clientWidth;
     if (area) root.style.setProperty("--pmd-body-width", area - (textarea.offsetWidth - textarea.clientWidth) + "px");
+    measureFont(editor);
     layoutToolbar(editor);
     scheduleViewReport(editor);
   });
   editor.resize.observe(textarea);
-  applyLineSpacing(editor);
-  // A web font that loads later has another natural line height.
-  void globalThis.document?.fonts?.ready.then(() => { if (editors.has(root)) applyLineSpacing(editor); });
+  measureFont(editor);
+  // A web font that loads later has another natural line height, and may be proportional where the fallback is not.
+  void globalThis.document?.fonts?.ready.then(() => { if (editors.has(root)) measureFont(editor); });
 
   // NOTE: the toolbar's events are taken on the root, as the component adds and removes the toolbar with ShowToolbar.
   root.addEventListener("mousedown", e => {
@@ -381,6 +382,32 @@ export function lineSpacing(root, factor) {
   if (!editor) return;
   editor.lineSpacing = factor;
   applyLineSpacing(editor);
+}
+
+// What the module measures of the editor's font: its natural line height, for a line spacing, and whether it is
+// proportional.
+function measureFont(editor) {
+  applyLineSpacing(editor);
+  detectProportional(editor);
+}
+
+// Whether the editor's font is proportional (polhem-dev/polhem-markdown#169), which a row of narrow letters and a row of
+// wide ones tell. The stylesheet then draws bold and italic in the layer without changing the width of the text, as the
+// textarea's own text, which has neither, would no longer line up with it.
+function detectProportional(editor) {
+  const body = editor.textarea.parentElement;
+  if (!body?.append) return;
+  const width = letters => {
+    const probe = document.createElement("span");
+    probe.textContent = letters;
+    probe.style.cssText = "position:absolute;visibility:hidden;white-space:pre";
+    body.append(probe);
+    const measured = probe.getBoundingClientRect().width;
+    probe.remove();
+    return measured;
+  };
+  if (Math.abs(width("iiiiiiiiii") - width("WWWWWWWWWW")) > 1) body.setAttribute("data-pmd-proportional", "");
+  else body.removeAttribute("data-pmd-proportional");
 }
 
 // The font's natural line height is what CSS calls `normal`, which a calculation cannot take, so it is measured: a line

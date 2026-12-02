@@ -41,6 +41,11 @@
     --pmd-preview-removed, --pmd-preview-added
                        a replacement shown by MarkdownEditor.PreviewReplaceAsync: the line through the original range
                        and the tint behind it, and the tint behind the proposed text
+    --pmd-editor-font  the font of the editor's text, which is --pmd-code-font unless this sets it; it may be
+                       proportional, and code then takes it too
+    --pmd-line-number-font
+                       the font of the line numbers, which is the text's unless this sets it; set a font whose digits
+                       are of one width
     --pmd-editor-line-height, --pmd-editor-text-width, --pmd-line-number-gap
                        the editor's line height (1.5 by default), the width of its text's column (none by default), and
                        the space between the line numbers and the text (20px), which MarkdownEditor.LineSpacing,
@@ -456,7 +461,10 @@
   statically, the textarea shows the text itself.
 
   Bold and italic need a font whose bold and italic letters are as wide as the regular ones, as monospaced fonts are;
-  otherwise the layer drifts from the textarea. Keep --pmd-code-font monospaced.
+  otherwise the layer drifts from the textarea. With a proportional --pmd-editor-font, which the script finds out when
+  the editor starts, when its size changes and once web fonts have loaded, and marks with data-pmd-proportional, the layer draws bold with an outline and italic upright instead, and neither the
+  layer nor the textarea kerns or joins letters, which spans of the layer would break apart. A textarea draws all its
+  text in one font, so code takes the same font as the rest (polhem-dev/polhem-markdown#169).
 
   Line numbers go in a gutter at the left of the layer, as wide as the number of digits the script sets in
   --pmd-gutter-digits. The textarea starts to the right of the gutter, so its caret and selection never reach it. Each
@@ -473,7 +481,7 @@
   display: flex;
   flex-direction: column;
   min-height: 8em;
-  font-family: var(--pmd-code-font, "Cascadia Mono", Consolas, Menlo, ui-monospace, monospace);
+  font-family: var(--pmd-editor-font, var(--pmd-code-font, "Cascadia Mono", Consolas, Menlo, ui-monospace, monospace));
   font-size: 0.9em;
   line-height: var(--pmd-editor-line-height, 1.5);
 }
@@ -676,8 +684,11 @@
   width: var(--pmd-gutter);
   text-align: right;
   color: var(--pmd-line-number, #8a8f98);
+  font-family: var(--pmd-line-number-font, inherit);
+  font-variant-numeric: tabular-nums;
   font-weight: normal;
   font-style: normal;
+  -webkit-text-stroke: 0;
 }
 
 .pmd-editor > .pmd-editor-body > .pmd-editor-input {
@@ -718,6 +729,21 @@
 .pmd-editor .pmd-sx-bold { font-weight: bold; }
 .pmd-editor .pmd-sx-italic { font-style: italic; }
 .pmd-editor .pmd-sx-strike { text-decoration: line-through; }
+
+.pmd-editor > .pmd-editor-body[data-pmd-proportional] > .pmd-editor-layer,
+.pmd-editor > .pmd-editor-body[data-pmd-proportional] > .pmd-editor-input {
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
+
+.pmd-editor > .pmd-editor-body[data-pmd-proportional] :is(.pmd-sx-bold, .pmd-sx-heading) {
+  font-weight: inherit;
+  -webkit-text-stroke: 0.035em currentColor;
+}
+
+.pmd-editor > .pmd-editor-body[data-pmd-proportional] .pmd-sx-italic {
+  font-style: inherit;
+}
 
 /* The editor's find bar (MarkdownEditor.OpenFindAsync), over the top right of the text and clear of its scroll bar, or
    over the bottom right while the current match would be under it. The script module sets the scroll bars' sizes. */
