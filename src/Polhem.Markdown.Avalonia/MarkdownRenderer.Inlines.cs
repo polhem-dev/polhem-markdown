@@ -135,7 +135,7 @@ internal sealed partial class MarkdownRenderer
         foreach (var (emojiStart, emojiLength) in EmojiText.Find(text))
         {
             AddTextRuns(runs, text[start..emojiStart]);
-            runs.Add(new Run(text.Substring(emojiStart, emojiLength)) { FontFamily = EmojiText.FontFamily });
+            runs.Add(new Run(text.Substring(emojiStart, emojiLength)) { FontFamily = EmojiText.FontFamily, FontWeight = EmojiText.FontWeight });
             start = emojiStart + emojiLength;
         }
         AddTextRuns(runs, text[start..]);

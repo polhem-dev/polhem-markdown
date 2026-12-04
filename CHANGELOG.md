@@ -9,6 +9,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- In the Avalonia viewer and editor, emoji sequences such as `1️⃣` or `❤️` are drawn at normal weight in bold text and
+  headings. Skia's PDF backend left them out of a PDF when they were made bold by the drawing (#184).
+
 ## [0.9.0] - 2026-12-02
 
 Details: [docs/en/changelogs/0.9.0.md](docs/en/changelogs/0.9.0.md)
