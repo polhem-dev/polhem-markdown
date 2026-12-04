@@ -273,6 +273,9 @@ await MarkdownPdf.WriteAsync(markdown, file, new MarkdownPdfOptions
 - Links to web and mail addresses can be clicked, and links within the text, such as `#` links to a heading, go to the
   page it is on.
 - It waits until every image has loaded, failed or been held back, so a slow image is not left blank.
+- Without an `ImageLoader`, images are read as the viewer reads them, under `AllowedImageSchemes` and
+  `AllowedImageHosts` (by default `https` images only). To read nothing, pass a loader that returns `null`; the images
+  then show their alternative text.
 - Characters some CJK fonts give as Kangxi radicals in a PDF's text, such as 一, 人 and 心 in PingFang, are written as
   the ideographs, so searching the PDF finds them.
 

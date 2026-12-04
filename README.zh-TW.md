@@ -246,6 +246,8 @@ await MarkdownPdf.WriteAsync(markdown, file, new MarkdownPdfOptions
   靠近頁底的標題會移到下一頁。
 - 網址與郵件連結可以點，文件內的連結（例如指向標題的 `#` 連結）會跳到目標所在的頁面。
 - 等到每張圖片都載入、失敗或被擋下才繪製，載入較慢的圖片不會變成空白。
+- 沒有指定 `ImageLoader` 時，圖片的讀取方式與檢視器相同，受 `AllowedImageSchemes` 與 `AllowedImageHosts` 限制（預設只讀 `https` 圖片）。
+  完全不想讀取時，傳入回傳 `null` 的載入函式，圖片就改顯示替代文字。
 - 有些 CJK 字型在 PDF 文字層會把字寫成康熙部首（例如 PingFang 的「一」「人」「心」），這些字會改寫成原本的漢字，
   搜尋 PDF 才找得到。
 

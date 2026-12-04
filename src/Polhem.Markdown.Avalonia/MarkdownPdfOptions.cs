@@ -61,8 +61,18 @@ public sealed class MarkdownPdfOptions
     /// the viewer's own loader, which fetches <c>http</c> and <c>https</c> images and reads <c>file</c> ones.
     /// </summary>
     /// <remarks>
-    /// It is called only for sources <see cref="MarkdownOptions"/> allows. <see cref="MarkdownPdf.WriteAsync"/> waits
-    /// until every image has loaded or failed, so a loader that may wait long should give up on its own.
+    /// <para>
+    /// It is called only for sources <see cref="MarkdownOptions"/> allows: by default <c>https</c> images from any host,
+    /// and no <c>file</c> image until <c>file</c> is added to <see cref="Markdown.MarkdownOptions.AllowedImageSchemes"/>.
+    /// <see cref="MarkdownPdf.WriteAsync"/> waits until every image has loaded or failed, so a loader that may wait long
+    /// should give up on its own.
+    /// </para>
+    /// <para>
+    /// With the default, writing a PDF reads the document's images as showing it in the viewer does, so the hosts they
+    /// come from see the request. A host that must not read anything passes a loader that returns
+    /// <see langword="null"/>; each image then shows its alternative text. Unlike <see cref="MarkdownHtml"/>, which can
+    /// keep an image it does not read as a link, a PDF has nowhere to load it from later.
+    /// </para>
     /// </remarks>
     public Func<Uri, CancellationToken, Task<Stream?>>? ImageLoader { get; set; }
 }
