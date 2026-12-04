@@ -132,6 +132,33 @@ Polhem.Markdown.Avalonia.MarkdownImageSaveRequestedEventArgs.Uri.get -> System.U
 Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs
 Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs.MarkdownLinkActivatedEventArgs(System.Uri! uri) -> void
 Polhem.Markdown.Avalonia.MarkdownLinkActivatedEventArgs.Uri.get -> System.Uri!
+Polhem.Markdown.Avalonia.MarkdownPdf
+Polhem.Markdown.Avalonia.MarkdownPdfOptions
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Author.get -> string?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Author.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.CjkFontFamily.get -> Avalonia.Media.FontFamily?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.CjkFontFamily.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.CodeFontFamily.get -> Avalonia.Media.FontFamily?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.CodeFontFamily.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.FontFamily.get -> Avalonia.Media.FontFamily?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.FontFamily.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.FontSize.get -> double?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.FontSize.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.ImageLoader.get -> System.Func<System.Uri!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.IO.Stream?>!>?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.ImageLoader.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Margin.get -> Avalonia.Thickness
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Margin.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.MarkdownOptions.get -> Polhem.Markdown.MarkdownOptions?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.MarkdownOptions.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.MarkdownPdfOptions() -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Paper.get -> Polhem.Markdown.Avalonia.MarkdownPdfPaper!
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Paper.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Title.get -> string?
+Polhem.Markdown.Avalonia.MarkdownPdfOptions.Title.set -> void
+Polhem.Markdown.Avalonia.MarkdownPdfPaper
+Polhem.Markdown.Avalonia.MarkdownPdfPaper.Height.get -> double
+Polhem.Markdown.Avalonia.MarkdownPdfPaper.MarkdownPdfPaper(double width, double height) -> void
+Polhem.Markdown.Avalonia.MarkdownPdfPaper.Width.get -> double
 Polhem.Markdown.Avalonia.MarkdownRangeMark
 Polhem.Markdown.Avalonia.MarkdownRangeMark.Brush.get -> Avalonia.Media.IBrush!
 Polhem.Markdown.Avalonia.MarkdownRangeMark.IsRemoved.get -> bool
@@ -273,6 +300,9 @@ override Polhem.Markdown.Avalonia.MarkdownViewer.MeasureOverride(Avalonia.Size a
 override Polhem.Markdown.Avalonia.MarkdownViewer.OnAttachedToVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
 override Polhem.Markdown.Avalonia.MarkdownViewer.OnDetachedFromVisualTree(Avalonia.VisualTreeAttachmentEventArgs! e) -> void
 override Polhem.Markdown.Avalonia.MarkdownViewer.OnPropertyChanged(Avalonia.AvaloniaPropertyChangedEventArgs! change) -> void
+static Polhem.Markdown.Avalonia.MarkdownPdf.WriteAsync(string! markdown, System.IO.Stream! output, Polhem.Markdown.Avalonia.MarkdownPdfOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+static Polhem.Markdown.Avalonia.MarkdownPdfPaper.A4.get -> Polhem.Markdown.Avalonia.MarkdownPdfPaper!
+static Polhem.Markdown.Avalonia.MarkdownPdfPaper.Letter.get -> Polhem.Markdown.Avalonia.MarkdownPdfPaper!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.CodeBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.CodeCommentBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.CodeConstantBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!

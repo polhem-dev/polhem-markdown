@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-04
+
+詳細內容：[docs/zh-TW/changelogs/0.10.0.md](docs/zh-TW/changelogs/0.10.0.md)
+
 - `MarkdownHtml.ToPageAsync` 與 `ToFragmentAsync` 透過非同步函式讀取圖片（例如來自檔案或網路），一次讀幾張，讀完才輸出 HTML；
   宿主不必再先輸出一次 HTML 來收集圖片來源（#187）。
 - Blazor 檢視器可以好好列印，瀏覽器的列印對話框也能存成 PDF：`polhem-markdown.css` 列印時不印程式碼與表格上的按鈕，
@@ -198,7 +202,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...v0.8.0

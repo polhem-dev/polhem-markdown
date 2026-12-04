@@ -203,6 +203,7 @@ Polhem.Markdown.Blazor.MarkdownViewer.OnSourceRequested.get -> Microsoft.AspNetC
 Polhem.Markdown.Blazor.MarkdownViewer.OnSourceRequested.set -> void
 Polhem.Markdown.Blazor.MarkdownViewer.Options.get -> Polhem.Markdown.MarkdownOptions?
 Polhem.Markdown.Blazor.MarkdownViewer.Options.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.PrintAsync() -> System.Threading.Tasks.Task<bool>!
 Polhem.Markdown.Blazor.MarkdownViewer.RefreshCodeBlockActionsAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownViewer.ReloadHeldBackImagesAsync() -> System.Threading.Tasks.Task!
 Polhem.Markdown.Blazor.MarkdownViewer.ScrollToHeadingAsync(string! id) -> System.Threading.Tasks.Task<bool>!
