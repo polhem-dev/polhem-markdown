@@ -73,6 +73,11 @@ and a viewer rendered statically shows no button. Set `ExpandTables` to `false` 
 `ExpandTableLabel` to translate its name. The dialog's backdrop is `--pmd-zoom-backdrop` and the sheet the table is on
 `--pmd-outline-bg`. Table cells keep their text on one line, as in the Avalonia viewer.
 
+With `MarkdownOptions.ShowFrontMatter` set, the front matter of a post shows at the top: its title, a line with the
+date, authors and tags, and the other fields behind a *More* toggle, which `FrontMatterMoreLabel` translates. Its text
+can be selected and copied, and `FindAsync` passes over it. The tags take `--pmd-tag-bg`, which is `--pmd-code-bg`
+unless set, and the line under the block `--pmd-rule`.
+
 Copying from the viewer gives the text the Avalonia viewer's copy gives, which the browsers' own copy does not: an image
 is its alternative text and an inline formula its LaTeX between dollars, items of a list and rows of a table are on lines
 of their own with a tab between cells, and other blocks are apart by an empty line. The browser's HTML of the selection

@@ -41,7 +41,7 @@ shows the start of the sample text in each.
 | Footnotes | `text[^note]` | ✓ | ✓ |
 | GitHub alerts | `> [!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, `[!CAUTION]` | ✓ | ✓ |
 | Emoji shortcodes | `:wave:` | ✓ | ✓ |
-| YAML front matter | Hidden | ✓ | ✓ |
+| Front matter | YAML (`---`) and TOML (`+++`): hidden, or shown as a title, a byline and tags, and the other fields behind More (`ShowFrontMatter`); `MarkdownFrontMatter.Read` reads the fields | ✓ | ✓ |
 | Links to a heading | `[setup](#setup)` scrolls to it | ✓ | ✓ |
 | Code blocks | Language label, copy button, highlighting for common languages | ✓ | ✓ |
 | Code block actions | A host's own buttons next to Copy, such as "Insert at cursor", on the blocks it chooses (`CodeBlockActions`) | ✓ | ✓ |
@@ -68,8 +68,21 @@ The sections below and each viewer's README give the details.
 
 - **GitHub Flavored Markdown**: headings, emphasis, ~~strikethrough~~, lists and task lists, quotes, tables with
   column alignment, footnotes, emoji shortcodes such as `:wave:`, and GitHub alerts (`> [!NOTE]`, `> [!TIP]`,
-  `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`). YAML front matter is hidden, and a link to a heading of the same
-  text scrolls to it.
+  `> [!IMPORTANT]`, `> [!WARNING]`, `> [!CAUTION]`). A link to a heading of the same text scrolls to it.
+- **Front matter**, the YAML (`---`) or TOML (`+++`) block at the top of a Hugo, Jekyll or Docusaurus post, is hidden
+  by default. With `ShowFrontMatter` set in `MarkdownOptions`, both viewers and `MarkdownHtml` show it as one block: the
+  `title` in the style of a level-one heading, `date`, `author` and `tags` in a line of small text under it, and the
+  other fields in a list behind a *More* toggle (`FrontMatterMoreLabel` translates it), open in the HTML. Values are
+  text, an address becomes a link only with an allowed scheme, and front matter that cannot be read shows as code.
+  The block is not a heading of the text, so the table of contents and find pass over it. `MarkdownFrontMatter.Read`
+  reads the fields without rendering, for a window or tab title, and `ToPage` titles a page with the `title` field:
+
+  ```csharp
+  var frontMatter = MarkdownFrontMatter.Read(markdown);
+  window.Title = frontMatter.Title ?? fileName;
+  var tags = frontMatter.GetField("tags")?.Items ?? [];
+  ```
+
 - **Code blocks** show their language and a copy button, and code in common languages such as C#, JSON, SQL, XML,
   JavaScript and Python is highlighted. A host can add its own buttons next to Copy, such as "Insert at cursor" or
   "Run", which receive the block's code and language. Light and dark themes are both supported:
@@ -177,7 +190,8 @@ var page = MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
 ```
 
 - `ToPage` writes a standalone page with the viewers' look; `ToFragment` writes one `div` to place in a page of the
-  host's own, and that page includes `MarkdownHtml.StyleSheet`.
+  host's own, and that page includes `MarkdownHtml.StyleSheet`. Unless `MarkdownHtmlOptions.Title` is set, the page is
+  titled by the front matter's `title`, or else by the first heading.
 - The markup is the Blazor viewer's: highlighted code, Mermaid diagrams as inline SVG and math as MathML, with no
   script. The stylesheet uses the same `--pmd-*` variables, so an exported page is themed the same way.
 - Images stay links unless the host returns their bytes; the package never reads a file or the network itself. The
@@ -287,7 +301,7 @@ The Blazor package writes no PDF; the browser prints the viewer, as the section 
 of contents, with a replay that types the text in chunks as a streamed reply arrives. Images open at full size, and
 Ctrl+F (⌘F) finds text. Its Edit switch puts the editor beside the viewer, scrolling together; there, *Propose change*
 shows a change as a diff with marks and Accept and Reject buttons, and a code block's *Insert into editor* button puts
-its code at the caret.
+its code at the caret. Its Post switch shows a blog post whose front matter is shown at the top.
 
 ```bash
 dotnet run --project samples/MarkdownGallery.Desktop
@@ -296,7 +310,7 @@ dotnet run --project samples/MarkdownGallery.Wasm
 ```
 
 The Blazor gallery shows the same text, so the two viewers can be compared side by side, with a find box that uses the
-viewer's find API. Its Edit switch puts the Blazor editor beside the viewer in the same way, and a code block that names
+viewer's find API. Its Edit and Post switches work the same way, and a code block that names
 its language has a *Count lines* button. `MarkdownGallery.Blazor` runs with interactive server rendering;
 `MarkdownGallery.Wasm` runs the same page on standalone Blazor WebAssembly, in the browser with no server. Build CI
 publishes it trimmed, so a change that breaks the Blazor package under trimming fails the build.

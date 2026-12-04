@@ -9,6 +9,11 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- 可以顯示與讀取 front matter。`MarkdownOptions.ShowFrontMatter`（預設關閉）會讓兩個檢視器與 `MarkdownHtml` 顯示文字最上方的
+  YAML 或 TOML 區塊：標題、含日期、作者與標籤的署名列，其餘欄位收在「More」切換鈕後面（`FrontMatterMoreLabel`）。
+  `MarkdownFrontMatter.Read` 不必渲染就能讀取欄位，`ToPage` 也會以 `title` 欄位作為網頁標題。現在也認得 TOML front
+  matter（`+++`）：預設隱藏（過去會顯示成段落），並在 `MarkdownEditor` 中以程式碼上色。新增 CSS 變數 `--pmd-tag-bg`（#195）。
+
 ## [0.10.0] - 2026-12-04
 
 詳細內容：[docs/zh-TW/changelogs/0.10.0.md](docs/zh-TW/changelogs/0.10.0.md)

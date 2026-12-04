@@ -105,6 +105,10 @@ the whole table over the window, where it scrolls both ways; Escape, the close b
 it. A link in the open table raises `LinkActivated` on the viewer, as one in the text does. Set `ExpandTables` to
 `false` to leave the button out, and `ExpandTableLabel` to translate its name.
 
+With `MarkdownOptions.ShowFrontMatter` set, the front matter of a post shows at the top: its title, a line with the
+date, authors and tags, and the other fields behind a *More* toggle, which `FrontMatterMoreLabel` translates. Its text
+can be selected, and find passes over it. The tags take `CodeBackground`, the line under the block `RuleBrush`.
+
 Set `ZoomImages` to open an image at full size over the window with a click or Enter, where the wheel, a pinch or
 + and - zoom it, a drag pans it, a double click switches between fitting the window and the image's own size, and
 Escape or a click beside it closes it. An image inside a link opens the link instead. To show images your own way,

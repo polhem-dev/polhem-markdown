@@ -38,7 +38,7 @@
 | 註腳 | `text[^note]` | ✓ | ✓ |
 | GitHub 警示區塊 | `> [!NOTE]`、`[!TIP]`、`[!IMPORTANT]`、`[!WARNING]`、`[!CAUTION]` | ✓ | ✓ |
 | emoji 短碼 | `:wave:` | ✓ | ✓ |
-| YAML front matter | 隱藏 | ✓ | ✓ |
+| Front matter | YAML（`---`）與 TOML（`+++`）：隱藏，或顯示成標題、署名列與標籤，其餘欄位收在 More 裡（`ShowFrontMatter`）；`MarkdownFrontMatter.Read` 讀取欄位 | ✓ | ✓ |
 | 連到標題的連結 | `[setup](#setup)` 會捲動到該標題 | ✓ | ✓ |
 | 程式碼區塊 | 顯示語言、複製按鈕，常見語言有語法上色 | ✓ | ✓ |
 | 程式碼區塊動作 | 宿主自己的按鈕放在 Copy 旁，例如「插入到游標處」，可指定出現在哪些區塊（`CodeBlockActions`） | ✓ | ✓ |
@@ -65,7 +65,20 @@
 
 - **GitHub Flavored Markdown**：標題、強調、~~刪除線~~、清單與待辦清單、引言、可設定欄位對齊的表格、註腳、
   `:wave:` 這類 emoji 短碼，以及 GitHub 警示區塊（`> [!NOTE]`、`> [!TIP]`、`> [!IMPORTANT]`、`> [!WARNING]`、
-  `> [!CAUTION]`）。YAML front matter 會隱藏；連到同一段文字中標題的連結，點下後會捲動到該標題。
+  `> [!CAUTION]`）。連到同一段文字中標題的連結，點下後會捲動到該標題。
+- **Front matter**，也就是 Hugo、Jekyll、Docusaurus 文章最上方的 YAML（`---`）或 TOML（`+++`）區塊，預設隱藏。
+  在 `MarkdownOptions` 設定 `ShowFrontMatter` 後，兩個檢視器與 `MarkdownHtml` 會把它顯示成一個區塊：`title` 以一級標題的樣式呈現，
+  `date`、`author` 與 `tags` 在標題下方以一行小字呈現，其餘欄位收在「More」切換鈕後面的清單裡（以 `FrontMatterMoreLabel`
+  翻譯），HTML 中則直接展開。值一律是純文字，網址只有在 scheme 被允許時才成為連結，無法讀取的 front matter 以程式碼區塊顯示原文。
+  這個區塊不是文字的標題，所以目錄與搜尋都會略過它。`MarkdownFrontMatter.Read` 不必渲染就能讀取欄位，可用來設定視窗或分頁標題；
+  `ToPage` 也會以 `title` 欄位作為網頁標題：
+
+  ```csharp
+  var frontMatter = MarkdownFrontMatter.Read(markdown);
+  window.Title = frontMatter.Title ?? fileName;
+  var tags = frontMatter.GetField("tags")?.Items ?? [];
+  ```
+
 - **程式碼區塊**顯示語言與複製按鈕，C#、JSON、SQL、XML、JavaScript、Python 等常見語言會有語法上色。宿主可以在 Copy
   旁加上自己的按鈕，例如「插入到游標處」或「執行」，按下時會收到該區塊的程式碼與語言。支援亮色與暗色主題：
 
@@ -157,6 +170,7 @@ var page = MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
 ```
 
 - `ToPage` 輸出外觀與檢視器一致的獨立網頁；`ToFragment` 輸出一個 `div`，放進宿主自己的頁面，頁面需引入 `MarkdownHtml.StyleSheet`。
+  未設定 `MarkdownHtmlOptions.Title` 時，網頁標題取 front matter 的 `title`，沒有才取第一個標題。
 - 標記與 Blazor 檢視器相同：程式碼上色、Mermaid 圖表為 inline SVG、數學式為 MathML，不帶 script。stylesheet 沿用相同的
   `--pmd-*` 變數，匯出的頁面可用同一套方式改主題。
 - 圖片預設維持連結，宿主回傳位元組時才嵌入；套件本身不讀檔、也不連網。只有 scheme 被允許的圖片才會詢問宿主，
@@ -258,6 +272,7 @@ Blazor 套件不產生 PDF，由瀏覽器列印檢視器，見上一節。
 `samples/MarkdownGallery` 以 Semi 主題（亮色或暗色）在附目錄的 `MarkdownReader` 中展示每一種節點，並可「重播」：
 把文字分段打出來，模擬串流回覆。圖片可點開成原尺寸，Ctrl+F（⌘F）可搜尋文字。打開 Edit 開關，編輯器會出現在檢視器旁邊，兩邊同步捲動；
 此時按「Propose change」會以標示把一項修改呈現成 diff，並附上接受與拒絕按鈕，程式碼區塊的「Insert into editor」按鈕則把程式碼插到游標處。
+Post 開關會切換到一篇在最上方顯示 front matter 的部落格文章。
 
 ```bash
 dotnet run --project samples/MarkdownGallery.Desktop
@@ -265,7 +280,7 @@ dotnet run --project samples/MarkdownGallery.Blazor
 dotnet run --project samples/MarkdownGallery.Wasm
 ```
 
-Blazor 版 Gallery 顯示同一份文字，方便兩個檢視器並排比對，並有一個使用檢視器搜尋 API 的搜尋框；它的 Edit 開關同樣會把 Blazor 編輯器放在檢視器旁邊，標明語言的程式碼區塊則有「Count lines」按鈕。
+Blazor 版 Gallery 顯示同一份文字，方便兩個檢視器並排比對，並有一個使用檢視器搜尋 API 的搜尋框；它的 Edit 與 Post 開關也一樣，Edit 會把 Blazor 編輯器放在檢視器旁邊，標明語言的程式碼區塊則有「Count lines」按鈕。
 `MarkdownGallery.Blazor` 以 interactive server 渲染執行；`MarkdownGallery.Wasm` 是同一個頁面跑在獨立的 Blazor WebAssembly
 上，完全在瀏覽器裡執行、不需要伺服器。Build CI 會以裁剪（trimming）方式發佈它，Blazor 套件若有改動在裁剪後無法運作，建置就會失敗。
 

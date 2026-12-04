@@ -9,6 +9,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- Front matter can be shown and read. `MarkdownOptions.ShowFrontMatter` (off by default) shows the YAML or TOML block
+  at the top of a text in both viewers and in `MarkdownHtml`: the title, a byline with the date, authors and tags, and
+  the other fields behind a *More* toggle (`FrontMatterMoreLabel`). `MarkdownFrontMatter.Read` reads the fields without
+  rendering, and `ToPage` titles a page with the `title` field. TOML front matter (`+++`) is now recognized: hidden by
+  default where it used to show as a paragraph, and colored as code in `MarkdownEditor`. New CSS variable:
+  `--pmd-tag-bg` (#195).
+
 ## [0.10.0] - 2026-12-04
 
 Details: [docs/en/changelogs/0.10.0.md](docs/en/changelogs/0.10.0.md)
