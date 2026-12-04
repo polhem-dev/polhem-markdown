@@ -38,9 +38,15 @@ internal static class EmojiText
     /// <summary>
     /// Returns where the emoji sequences of <paramref name="text"/> are, in order: keycaps, characters followed by
     /// U+FE0F, ZWJ sequences, flags and characters with a skin tone. Each is a whole grapheme cluster. A single emoji
-    /// character is left out, since a text font rarely has one and the fallback finds the emoji font for it.
+    /// character is left out unless <paramref name="singleEmoji"/> is set, since a text font rarely has one and the
+    /// fallback finds the emoji font for it.
     /// </summary>
-    public static IReadOnlyList<(int Start, int Length)> Find(string text)
+    /// <param name="text">The text.</param>
+    /// <param name="singleEmoji">
+    /// Whether a single character of the emoji planes is found too, for a viewer laid out for paper: the fallback draws one
+    /// in bold text made bold by the drawing, which a PDF leaves out for the reason <see cref="FontWeight"/> gives.
+    /// </param>
+    public static IReadOnlyList<(int Start, int Length)> Find(string text, bool singleEmoji = false)
     {
         // Each sequence holds a character outside Latin-1, its selector, joiner, keycap mark or pictograph, so text all
         // in Latin-1 has none.
@@ -54,7 +60,8 @@ internal static class EmojiText
         while (index < text.Length)
         {
             var length = StringInfo.GetNextTextElementLength(text, index);
-            if (IsEmojiSequence(text.AsSpan(index, length)))
+            var cluster = text.AsSpan(index, length);
+            if (IsEmojiSequence(cluster) || (singleEmoji && IsSingleEmoji(cluster)))
             {
                 found.Add((index, length));
             }
@@ -96,6 +103,14 @@ internal static class EmojiText
         }
         return false;
     }
+
+    /// <summary>
+    /// Whether a grapheme cluster is one character of the emoji planes, U+1F000 to U+1FAFF, which a colour emoji font
+    /// draws.
+    /// </summary>
+    internal static bool IsSingleEmoji(ReadOnlySpan<char> cluster) =>
+        Rune.DecodeFromUtf16(cluster, out var rune, out var length) == OperationStatus.Done
+        && length == cluster.Length && rune.Value is >= 0x1F000 and <= 0x1FAFF;
 
     private static bool IsKeycapBase(int value) => value is >= '0' and <= '9' or '#' or '*';
 

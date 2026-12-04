@@ -3,8 +3,8 @@
   <!--
     Dependency gate. Each package may take only the external packages that do its job: Markdig for the parser and
     Mermaider for its diagrams (polhem-dev/polhem-markdown#179); Avalonia, Svg.Skia (for SVG images,
-    polhem-dev/polhem-markdown#12) and AvaloniaEdit (for the editor, polhem-dev/polhem-markdown#37) for the Avalonia
-    controls; and the Blazor component library for the Blazor viewer.
+    polhem-dev/polhem-markdown#12), AvaloniaEdit (for the editor, polhem-dev/polhem-markdown#37) and Avalonia.Skia (for
+    PDF export, polhem-dev/polhem-markdown#188) for the Avalonia controls; and the Blazor component library for the Blazor viewer.
     Every package reference flows to every consumer, so one that is not on the list fails the build.
 
     Only references that flow to consumers count: a package with PrivateAssets="all" (SourceLink, analyzers) does not
@@ -13,7 +13,7 @@
   -->
   <PropertyGroup>
     <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown'">Markdig;Mermaider</_PolhemMarkdownAllowedPackage>
-    <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown.Avalonia'">Avalonia;Svg.Skia;Avalonia.AvaloniaEdit</_PolhemMarkdownAllowedPackage>
+    <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown.Avalonia'">Avalonia;Svg.Skia;Avalonia.AvaloniaEdit;Avalonia.Skia</_PolhemMarkdownAllowedPackage>
     <_PolhemMarkdownAllowedPackage Condition="'$(MSBuildProjectName)' == 'Polhem.Markdown.Blazor'">Microsoft.AspNetCore.Components.Web</_PolhemMarkdownAllowedPackage>
   </PropertyGroup>
 

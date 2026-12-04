@@ -1,5 +1,6 @@
 using System.Reflection;
 using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless;
 using Avalonia.Themes.Simple;
 
@@ -14,7 +15,10 @@ public sealed class HeadlessSession : IDisposable
     private readonly HeadlessUnitTestSession _session =
         HeadlessUnitTestSession.StartNew(typeof(HeadlessSession), AvaloniaTestIsolationLevel.PerTest);
 
-    /// <summary>The application the session starts: the Simple theme on the headless platform, laying out text with Skia.</summary>
+    /// <summary>
+    /// The application the session starts: the Simple theme on the headless platform, laying out text with Skia, with a
+    /// desktop lifetime.
+    /// </summary>
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<TestApplication>()
             .UseSkia()
@@ -64,5 +68,14 @@ public sealed class HeadlessSession : IDisposable
     private sealed class TestApplication : Application
     {
         public override void Initialize() => Styles.Add(new SimpleTheme());
+
+        public override void RegisterServices()
+        {
+            // NOTE: a desktop lifetime, as a desktop application has, names the window MarkdownPdf lays its text out in.
+            // It is never started, so closing a window shuts nothing down. The headless platform sets none, and the
+            // lifetime can only be set before the application's services are registered.
+            ApplicationLifetime = new ClassicDesktopStyleApplicationLifetime();
+            base.RegisterServices();
+        }
     }
 }

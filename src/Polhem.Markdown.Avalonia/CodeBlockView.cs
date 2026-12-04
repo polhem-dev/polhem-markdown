@@ -16,7 +16,8 @@ namespace Polhem.Markdown.Avalonia;
 
 /// <summary>
 /// A code block: a header with the language, the host's own buttons and a copy button, and the code in a monospaced font that scrolls
-/// sideways instead of wrapping.
+/// sideways instead of wrapping. In a print layout (<see cref="MarkdownViewer.IsPrintLayout"/>) the header shows only the
+/// language and the code wraps, as nothing can be pressed or scrolled on paper.
 /// </summary>
 internal sealed class CodeBlockView : Border
 {
@@ -66,18 +67,21 @@ internal sealed class CodeBlockView : Border
         header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         header.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
         header.Children.Add(language);
-        Grid.SetColumn(ActionsPanel, 1);
-        header.Children.Add(ActionsPanel);
-        Grid.SetColumn(CopyButton, 2);
-        header.Children.Add(CopyButton);
-        UpdateActions();
+        if (!viewer.IsPrintLayout)
+        {
+            Grid.SetColumn(ActionsPanel, 1);
+            header.Children.Add(ActionsPanel);
+            Grid.SetColumn(CopyButton, 2);
+            header.Children.Add(CopyButton);
+            UpdateActions();
+        }
 
         // The gap around the code is the text's margin rather than the scroll viewer's padding. The scroll content
         // presenter leaves its padding out of the size it asks for but takes it off the room it gives the text, so
         // with padding the text got one line less than it needed and its last line was cut off.
         var body = new MarkdownTextBlock(viewer)
         {
-            TextWrapping = TextWrapping.NoWrap,
+            TextWrapping = viewer.IsPrintLayout ? TextWrapping.Wrap : TextWrapping.NoWrap,
             Margin = new Thickness(10, 0, 10, 8),
         };
         if (code.Tokens.Count == 0)
@@ -89,7 +93,7 @@ internal sealed class CodeBlockView : Border
             body.Inlines = Highlighted(viewer, code);
         }
         body.Bind(TextBlock.FontFamilyProperty, viewer.GetObservable(MarkdownViewer.CodeFontFamilyProperty));
-        var scroller = new ScrollViewer
+        Control text = viewer.IsPrintLayout ? body : new ScrollViewer
         {
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
@@ -99,7 +103,7 @@ internal sealed class CodeBlockView : Border
         var layout = new DockPanel();
         DockPanel.SetDock(header, Dock.Top);
         layout.Children.Add(header);
-        layout.Children.Add(scroller);
+        layout.Children.Add(text);
         Child = layout;
     }
 

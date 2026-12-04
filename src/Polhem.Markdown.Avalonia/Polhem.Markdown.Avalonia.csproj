@@ -12,6 +12,9 @@
     <!-- The editor's engine, its core only: AvaloniaEdit.TextMate would bring a native library. 12.0.0 needs Avalonia 12.0.0,
          the same minimum as the viewer. -->
     <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <!-- Draws the viewer into the pages of a PDF (MarkdownPdf, polhem-dev/polhem-markdown#188). Avalonia.Desktop and
+         Avalonia.Browser already bring it; the same minimum as the viewer. -->
+    <PackageReference Include="Avalonia.Skia" Version="12.0.0" />
   </ItemGroup>
 
   <ItemGroup>
