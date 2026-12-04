@@ -76,13 +76,30 @@ internal sealed partial class MarkdownRenderer
         Child = new DiagramView(_viewer, diagram),
     };
 
-    /// <summary>A formula on its own, centered, scrolling sideways when it is wider than the viewer.</summary>
-    private ScrollViewer MathBlock(MathBlockNode math) => new()
+    /// <summary>
+    /// A formula on its own, centered, scrolling sideways when it is wider than the viewer. In a print layout, which
+    /// cannot scroll, it is scaled down to the viewer's width instead, as a diagram is.
+    /// </summary>
+    private Control MathBlock(MathBlockNode math)
     {
-        HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
-        VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
-        Content = Named(new FormulaView(math.Formula, display: true, _renderedFormulas, line: null) { HorizontalAlignment = HorizontalAlignment.Center }, math.Source),
-    };
+        var formula = Named(new FormulaView(math.Formula, display: true, _renderedFormulas, line: null) { HorizontalAlignment = HorizontalAlignment.Center }, math.Source);
+        if (_viewer.IsPrintLayout)
+        {
+            return new Viewbox
+            {
+                Stretch = Stretch.Uniform,
+                StretchDirection = StretchDirection.DownOnly,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                Child = formula,
+            };
+        }
+        return new ScrollViewer
+        {
+            HorizontalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Auto,
+            VerticalScrollBarVisibility = global::Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled,
+            Content = formula,
+        };
+    }
 
     private MarkdownTextBlock Heading(HeadingNode heading)
     {
@@ -367,7 +384,12 @@ internal sealed partial class MarkdownRenderer
         return marker;
     }
 
-    private TableView Table(TableNode table) => new(_viewer, table, TableGrid(table));
+    /// <summary>
+    /// A table: one that scrolls sideways when it is wider than the text, or, in a print layout, one whose columns are
+    /// narrowed to the text's width with their cells' text wrapped.
+    /// </summary>
+    private Control Table(TableNode table) =>
+        _viewer.IsPrintLayout ? new FittedTableView(TableGrid(table)) : new TableView(_viewer, table, TableGrid(table));
 
     /// <summary>The grid of a table's cells, for the table in the text and for the larger view of it.</summary>
     public Grid TableGrid(TableNode table)

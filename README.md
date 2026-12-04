@@ -249,6 +249,35 @@ window.saveText = (name, type, text) => {
 };
 ```
 
+## PDF in Avalonia
+
+`MarkdownPdf`, in `Polhem.Markdown.Avalonia`, writes a text as a PDF that looks as the Avalonia viewer shows it. Skia
+draws it, so its text can be searched and copied. The PDF embeds the glyphs it uses from the fonts the text is drawn
+with; the package ships no fonts.
+
+```csharp
+await using var file = File.Create(path);
+await MarkdownPdf.WriteAsync(markdown, file, new MarkdownPdfOptions
+{
+    Paper = MarkdownPdfPaper.Letter,       // A4 by default
+    Title = "Release notes",               // the first heading by default
+    CjkFontFamily = new FontFamily("PingFang TC, Microsoft JhengHei UI, Noto Sans CJK TC"),
+    ImageLoader = LoadImageAsync,          // the viewer's own loader by default
+});
+```
+
+- Call it on the UI thread of a running application that shows a window or a view: a viewer of its own lays the text
+  out there, out of sight, in the light theme.
+- On paper, code blocks and tables wrap to the width instead of scrolling, and the copy buttons and table expanders are
+  left out. A page ends between lines, table rows and blocks, and a heading near the bottom moves to the next page.
+- Links to web and mail addresses can be clicked, and links within the text, such as `#` links to a heading, go to the
+  page it is on.
+- It waits until every image has loaded, failed or been held back, so a slow image is not left blank.
+- Characters some CJK fonts give as Kangxi radicals in a PDF's text, such as 一, 人 and 心 in PingFang, are written as
+  the ideographs, so searching the PDF finds them.
+
+The Blazor package writes no PDF; the browser prints the viewer, as the section above shows.
+
 ## Samples
 
 `samples/MarkdownGallery` shows every kind of node on a Semi theme, light or dark, in a `MarkdownReader` with its table

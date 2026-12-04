@@ -1,7 +1,7 @@
 # Polhem.Markdown.Avalonia
 
-A Markdown viewer control, a reader control that adds a table of contents around it, and a Markdown source editor
-control for Avalonia. The viewer renders the same model as
+A Markdown viewer control, a reader control that adds a table of contents around it, a Markdown source editor
+control, and PDF export for Avalonia. The viewer renders the same model as
 `Polhem.Markdown.Blazor`, so an Avalonia and a Blazor front end show the same text the same way.
 
 ![The same reply in the Blazor viewer and the Avalonia viewer](https://raw.githubusercontent.com/polhem-dev/polhem-markdown/main/docs/images/viewer-hero.png)
@@ -192,6 +192,29 @@ around it.
 `OutlinePinned` binds both ways, so a host can remember it, and `OutlineSide` moves the rail and the list to the right.
 `OutlineLabel`, `PinOutlineLabel` and `UnpinOutlineLabel` translate the labels. `ScrollViewer` is the scroll viewer the
 text scrolls in, for a host that keeps an editor in step with it.
+
+## MarkdownPdf
+
+Writes a Markdown text as a PDF that looks as `MarkdownViewer` shows it, drawn by Skia with text that can be searched
+and copied. Call it on the UI thread of a running application with a window or a view: a viewer of its own lays the
+text out there, out of sight, in the light theme.
+
+```csharp
+await using var file = File.Create(path);
+await MarkdownPdf.WriteAsync(markdown, file, new MarkdownPdfOptions
+{
+    Paper = MarkdownPdfPaper.A4,
+    Margin = new Thickness(56.69), // in points: 2 cm
+    Author = "Docs team",
+    ImageLoader = LoadImageAsync,
+});
+```
+
+Code blocks and tables wrap to the page's width, the buttons the viewer shows on screen are left out, and a page ends
+between lines, table rows and blocks. Web and mail links can be clicked, and links within the text go to the page
+their target is on. It waits for every image to load, fail or be held back before it draws. The PDF embeds the glyphs
+it uses from the fonts the text is drawn with (`FontFamily`, `CodeFontFamily`, `CjkFontFamily`); no font comes with the
+package.
 
 ## MarkdownEditor
 

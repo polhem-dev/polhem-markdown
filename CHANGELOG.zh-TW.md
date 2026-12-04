@@ -14,6 +14,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - Blazor 檢視器可以好好列印，瀏覽器的列印對話框也能存成 PDF：`polhem-markdown.css` 列印時不印程式碼與表格上的按鈕，
   程式碼與表格在紙寬內折行，避免在程式碼、圖表、數學式、表格列與圖片中間換頁；`MarkdownViewer.PrintAsync` 只列印檢視器，
   不印頁面的其他部分。`MarkdownHtml.ToPage` 輸出的 HTML 套用同一組列印規則（#189）。
+- `Polhem.Markdown.Avalonia` 新增 `MarkdownPdf.WriteAsync`，把文字輸出成外觀與 Avalonia 檢視器相同、文字可搜尋的 PDF：
+  程式碼與表格在紙寬內折行，換頁落在行、表格列與區塊之間，網址連結可以點，`#` 連結跳到標題所在頁。
+  `MarkdownPdfOptions` 設定紙張（`MarkdownPdfPaper.A4`、`Letter`）、邊界、標題、作者、字型與圖片載入函式。
+  套件改為參考 `Avalonia.Skia`（#188）。
 
 ## [0.9.1] - 2026-12-04
 

@@ -120,8 +120,9 @@ internal sealed partial class MarkdownRenderer
     }
 
     /// <summary>
-    /// Builds a run of text, split so that emoji sequences are drawn in <see cref="EmojiText.FontFamily"/>, and CJK
-    /// characters in <see cref="MarkdownViewer.CjkFontFamily"/> when it is set.
+    /// Builds a run of text, split so that emoji sequences, and in a print layout single emoji too, are drawn in
+    /// <see cref="EmojiText.FontFamily"/>, and CJK characters in <see cref="MarkdownViewer.CjkFontFamily"/> when it is
+    /// set.
     /// </summary>
     /// <remarks>
     /// NOTE: drawing CJK text in a font that has its glyphs keeps it out of Avalonia's font fallback, which carries the
@@ -132,7 +133,7 @@ internal sealed partial class MarkdownRenderer
     {
         var runs = new List<Run>();
         var start = 0;
-        foreach (var (emojiStart, emojiLength) in EmojiText.Find(text))
+        foreach (var (emojiStart, emojiLength) in EmojiText.Find(text, singleEmoji: _viewer.IsPrintLayout))
         {
             AddTextRuns(runs, text[start..emojiStart]);
             runs.Add(new Run(text.Substring(emojiStart, emojiLength)) { FontFamily = EmojiText.FontFamily, FontWeight = EmojiText.FontWeight });

@@ -225,6 +225,32 @@ window.saveText = (name, type, text) => {
 };
 ```
 
+## 在 Avalonia 存成 PDF
+
+`Polhem.Markdown.Avalonia` 的 `MarkdownPdf` 把文字輸出成 PDF，外觀與 Avalonia 檢視器相同。由 Skia 繪製，文字可以搜尋與複製。
+PDF 只嵌入文字所用字型中用到的字形，套件本身不附帶字型。
+
+```csharp
+await using var file = File.Create(path);
+await MarkdownPdf.WriteAsync(markdown, file, new MarkdownPdfOptions
+{
+    Paper = MarkdownPdfPaper.Letter,       // 預設 A4
+    Title = "版本說明",                     // 預設為第一個標題
+    CjkFontFamily = new FontFamily("PingFang TC, Microsoft JhengHei UI, Noto Sans CJK TC"),
+    ImageLoader = LoadImageAsync,          // 預設用檢視器自己的載入器
+});
+```
+
+- 在執行中、有顯示視窗或 view 的應用程式的 UI 執行緒呼叫：套件用自己的檢視器在那裡、畫面之外以淺色主題排版。
+- 印在紙上時，程式碼與表格在寬度內折行而不捲動，也不印複製按鈕與表格的展開鈕。換頁落在行、表格列與區塊之間，
+  靠近頁底的標題會移到下一頁。
+- 網址與郵件連結可以點，文件內的連結（例如指向標題的 `#` 連結）會跳到目標所在的頁面。
+- 等到每張圖片都載入、失敗或被擋下才繪製，載入較慢的圖片不會變成空白。
+- 有些 CJK 字型在 PDF 文字層會把字寫成康熙部首（例如 PingFang 的「一」「人」「心」），這些字會改寫成原本的漢字，
+  搜尋 PDF 才找得到。
+
+Blazor 套件不產生 PDF，由瀏覽器列印檢視器，見上一節。
+
 ## 範例
 
 `samples/MarkdownGallery` 以 Semi 主題（亮色或暗色）在附目錄的 `MarkdownReader` 中展示每一種節點，並可「重播」：
