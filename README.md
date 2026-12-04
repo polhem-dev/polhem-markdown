@@ -184,6 +184,19 @@ var page = MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
   host is asked only for images whose scheme is allowed, so a `file` image needs `file` in `AllowedImageSchemes`, and
   a relative source needs `BaseUri`.
 
+When the images come from the web or another slow source, `ToPageAsync` and `ToFragmentAsync` take an asynchronous
+reader instead of `ImageContent`. It is asked once for each allowed source, a few at a time, before the HTML is written:
+
+```csharp
+var page = await MarkdownHtml.ToPageAsync(markdown, async (source, token) =>
+{
+    using var response = await http.GetAsync(source, token);
+    return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is { } type
+        ? new MarkdownImageContent(type, await response.Content.ReadAsByteArrayAsync(token))
+        : null;
+}, options, cancellationToken: token);
+```
+
 ## Samples
 
 `samples/MarkdownGallery` shows every kind of node on a Semi theme, light or dark, in a `MarkdownReader` with its table

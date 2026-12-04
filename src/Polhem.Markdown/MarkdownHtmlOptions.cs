@@ -43,4 +43,12 @@ public sealed class MarkdownHtmlOptions
     /// would end the element.
     /// </remarks>
     public string? StyleSheet { get; set; }
+
+    /// <summary>A copy of these settings with <see cref="ImageContent"/> replaced, so every other setting carries over.</summary>
+    internal MarkdownHtmlOptions WithImageContent(Func<Uri, MarkdownImageContent?> imageContent)
+    {
+        var copy = (MarkdownHtmlOptions)MemberwiseClone();
+        copy.ImageContent = imageContent;
+        return copy;
+    }
 }

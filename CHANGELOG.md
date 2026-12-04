@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- `MarkdownHtml.ToPageAsync` and `ToFragmentAsync` read images through an asynchronous function, such as from files or
+  the web, a few at a time, before writing the HTML; a host no longer writes the HTML twice to collect the sources
+  first (#187).
+
 ## [0.9.1] - 2026-12-04
 
 Details: [docs/en/changelogs/0.9.1.md](docs/en/changelogs/0.9.1.md)
