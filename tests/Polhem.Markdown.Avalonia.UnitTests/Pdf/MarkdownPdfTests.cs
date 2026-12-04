@@ -97,6 +97,34 @@ public class MarkdownPdfTests(HeadlessSession session)
         Assert.Single(pdf.Pages);
     });
 
+    [Fact(DisplayName = "The images count as settled once each has loaded, failed or been held back")]
+    public Task WhenImagesSettled_LoadedFailedAndHeldBack() => session.RunAsync(async () =>
+    {
+        var png = TestImages.Png(20, 20);
+        var viewer = new MarkdownViewer
+        {
+            IsPrintLayout = true,
+            Width = 640,
+            ImageRequestFilter = source => !source.AbsolutePath.Contains("held", StringComparison.Ordinal),
+            ImageLoader = async (source, cancellationToken) =>
+            {
+                await Task.Delay(200, cancellationToken);
+                return source.AbsolutePath.Contains("bad", StringComparison.Ordinal) ? throw new HttpRequestException("offline") : new MemoryStream(png);
+            },
+            Markdown = "![ok](https://example.com/ok.png) ![bad](https://example.com/bad.png) ![held](https://example.com/held.png)",
+        };
+        new Window { Width = 800, Height = 600, Content = viewer }.Show();
+
+        await viewer.WhenImagesSettledAsync(CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10));
+
+        var images = viewer.GetVisualDescendants().OfType<global::Polhem.Markdown.Avalonia.Images.ImageView>().ToList();
+        Assert.Equal(3, images.Count);
+        Assert.All(images, image => Assert.True(image.Shown.IsCompleted));
+        Assert.NotNull(images.Single(image => image.AlternativeText == "ok").LoadedImage);
+        Assert.Null(images.Single(image => image.AlternativeText == "bad").LoadedImage);
+        Assert.Equal([new Uri("https://example.com/held.png")], viewer.HeldBackImages);
+    });
+
     [Fact(DisplayName = "Characters some CJK fonts give as Kangxi radicals are in the text layer as the ideographs")]
     public Task TextLayer_CjkIdeographs() => session.RunAsync(async () =>
     {
