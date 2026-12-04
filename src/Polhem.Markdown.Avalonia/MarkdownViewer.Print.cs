@@ -7,8 +7,8 @@ using Polhem.Markdown.Avalonia.Images;
 
 namespace Polhem.Markdown.Avalonia;
 
-// What a PDF needs from the viewer laid out for paper (polhem-dev/polhem-markdown#183, #188). It stays internal: only
-// MarkdownPdf in this assembly uses it.
+// What a PDF needs from the viewer laid out for paper (polhem-dev/polhem-markdown#183). These members stay internal, for
+// MarkdownPdf in this assembly (polhem-dev/polhem-markdown#188); public ones are worth adding only for another use.
 public partial class MarkdownViewer
 {
     /// <summary>

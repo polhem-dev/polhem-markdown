@@ -17,6 +17,9 @@ Markdown viewers for .NET that render the same text the same way on different fr
 - `Polhem.Markdown.Avalonia` and `Polhem.Markdown.Blazor` render that model in `MarkdownViewer`. Each also has
   `MarkdownReader`, which scrolls a viewer and shows a table of contents, and `MarkdownEditor`, a source editor (on
   AvaloniaEdit in the Avalonia package, polhem-dev/polhem-markdown#37; in a native textarea in the Blazor package).
+- `Polhem.Markdown.Avalonia` also writes a text as PDF (`MarkdownPdf`, polhem-dev/polhem-markdown#188), with a viewer
+  laid out for paper through internal members of `MarkdownViewer`. The Blazor package leaves PDF to the browser's print
+  dialog (polhem-dev/polhem-markdown#189).
 
 The design decisions are recorded in polhem-dev/polhem#529 and this repository's issues; decisions that need their
 reasons kept are ADRs under `maintainers/adr/` (English only).
@@ -24,7 +27,8 @@ reasons kept are ADRs under `maintainers/adr/` (English only).
 - **Version**: `src/Directory.Build.props`, the only place it is declared. The three packages always ship together
   under that version.
 - **Dependencies**: each package takes only the external packages that do its job: Markdig; Avalonia, Svg.Skia (for
-  SVG images) and AvaloniaEdit (for the editor, polhem-dev/polhem-markdown#37); the Blazor component library.
+  SVG images), AvaloniaEdit (for the editor, polhem-dev/polhem-markdown#37) and Avalonia.Skia (for PDF export,
+  polhem-dev/polhem-markdown#188); the Blazor component library.
   `src/Directory.Build.targets` (MARKDOWN9001) and `DependencyGateTests` enforce it. Do not add a package reference
   without asking.
 - **No Markdig or AvaloniaEdit type in the public API.** `PublicApiGateTests` fails when a public member refers to the

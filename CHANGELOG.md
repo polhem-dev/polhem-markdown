@@ -16,6 +16,11 @@ and versions follow [Semantic Versioning](https://semver.org/).
   buttons on code and tables, wraps code and tables to the paper's width and avoids page breaks inside code, diagrams,
   formulas, table rows and images, and `MarkdownViewer.PrintAsync` prints the viewer without the rest of the page. The
   HTML from `MarkdownHtml.ToPage` takes the same print rules (#189).
+- `MarkdownPdf.WriteAsync` in `Polhem.Markdown.Avalonia` writes a text as a PDF that looks as the Avalonia viewer
+  shows it, with searchable text: code blocks and tables wrap to the paper, pages end between lines, table rows and
+  blocks, web links can be clicked and `#` links go to their heading's page. `MarkdownPdfOptions` sets the paper
+  (`MarkdownPdfPaper.A4`, `Letter`), margins, title, author, fonts and image loader. The package now references
+  `Avalonia.Skia` (#188).
 
 ## [0.9.1] - 2026-12-04
 
