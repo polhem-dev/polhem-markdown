@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-04
+
+Details: [docs/en/changelogs/0.9.1.md](docs/en/changelogs/0.9.1.md)
+
 - In the Avalonia viewer and editor, emoji sequences such as `1️⃣` or `❤️` are drawn at normal weight in bold text and
   headings. Skia's PDF backend left them out of a PDF when they were made bold by the drawing (#184).
 
@@ -213,7 +217,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...v0.7.3
