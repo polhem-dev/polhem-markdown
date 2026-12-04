@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace Polhem.Markdown.FrontMatter;
 
@@ -162,6 +163,58 @@ internal static class FrontMatterText
         }
         return before < 0 || text[before] is '[' or '{' or ',' or ':' or '=';
     }
+
+    /// <summary>
+    /// The value of a double-quoted string's text with its escapes resolved: the single-character escapes in
+    /// <paramref name="simple"/>, written as pairs of the escaped character and what it stands for; <c>\xHH</c> when
+    /// <paramref name="hexByte"/>; and <c>\uHHHH</c> and <c>\UHHHHHHHH</c>. Any other escaped character stands for itself.
+    /// </summary>
+    public static string Unescape(string text, string simple, bool hexByte)
+    {
+        var result = new StringBuilder(text.Length);
+        var index = 0;
+        while (index < text.Length)
+        {
+            var c = text[index++];
+            if (c != '\\' || index >= text.Length)
+            {
+                result.Append(c);
+                continue;
+            }
+            var escape = text[index++];
+            var length = escape switch
+            {
+                'x' when hexByte => 2,
+                'u' => 4,
+                'U' => 8,
+                _ => 0,
+            };
+            if (length > 0 && TryHex(text, index, length, out var value) && (length < 8 || IsScalarValue(value)))
+            {
+                result.Append(length < 8 ? ((char)value).ToString() : char.ConvertFromUtf32(value));
+                index += length;
+            }
+            else
+            {
+                result.Append(Simple(simple, escape));
+            }
+        }
+        return result.ToString();
+    }
+
+    private static char Simple(string simple, char escape)
+    {
+        for (var pair = 0; pair + 1 < simple.Length; pair += 2)
+        {
+            if (simple[pair] == escape)
+            {
+                return simple[pair + 1];
+            }
+        }
+        return escape;
+    }
+
+    private static bool IsScalarValue(int value) => value <= 0x10FFFF && (value < 0xD800 || value > 0xDFFF);
 
     /// <summary>Reads <paramref name="length"/> hexadecimal digits at <paramref name="start"/>.</summary>
     public static bool TryHex(string text, int start, int length, out int value)

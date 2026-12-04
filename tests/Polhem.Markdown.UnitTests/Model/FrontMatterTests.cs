@@ -152,9 +152,13 @@ public class FrontMatterTests
             for (var length = 0; length <= sample.Length; length++)
             {
                 var text = sample[..length];
-                _ = MarkdownFrontMatter.Read(text);
-                _ = Parse(text, s_show);
-                _ = Parse(sample[..3] + "\n" + sample[length..] + "\n" + sample[..3] + "\n", s_show);
+                var exception = Record.Exception(() =>
+                {
+                    _ = MarkdownFrontMatter.Read(text);
+                    _ = Parse(text, s_show);
+                    _ = Parse(sample[..3] + "\n" + sample[length..] + "\n" + sample[..3] + "\n", s_show);
+                });
+                Assert.Null(exception);
             }
         }
     }

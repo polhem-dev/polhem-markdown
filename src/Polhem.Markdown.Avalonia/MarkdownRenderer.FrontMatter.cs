@@ -109,7 +109,9 @@ internal sealed partial class MarkdownRenderer
     /// <summary>A grid of the keys, faded, and their values: text, a link, or the source of a nested value as code.</summary>
     private Grid FrontMatterFields(FrontMatterNode frontMatter, double fontSize)
     {
-        var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), Margin = new Thickness(0, 4, 0, 0) };
+        var grid = new Grid { Margin = new Thickness(0, 4, 0, 0) };
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
+        grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
         grid.SetValue(TextElement.FontSizeProperty, fontSize);
         for (var row = 0; row < frontMatter.Fields.Count; row++)
         {

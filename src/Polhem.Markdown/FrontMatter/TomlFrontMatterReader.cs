@@ -254,53 +254,7 @@ internal static partial class TomlFrontMatterReader
     }
 
     /// <summary>The value of a basic string's text, with its escapes resolved.</summary>
-    private static string Basic(string text)
-    {
-        var result = new StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            var c = text[index];
-            if (c != '\\' || index + 1 >= text.Length)
-            {
-                result.Append(c);
-                continue;
-            }
-            index++;
-            switch (text[index])
-            {
-                case 'n':
-                    result.Append('\n');
-                    break;
-                case 't':
-                    result.Append('\t');
-                    break;
-                case 'r':
-                    result.Append('\r');
-                    break;
-                case 'b':
-                    result.Append('\b');
-                    break;
-                case 'f':
-                    result.Append('\f');
-                    break;
-                case 'e':
-                    result.Append('\u001b');
-                    break;
-                case 'u' when FrontMatterText.TryHex(text, index + 1, 4, out var value):
-                    result.Append((char)value);
-                    index += 4;
-                    break;
-                case 'U' when FrontMatterText.TryHex(text, index + 1, 8, out var value) && value <= 0x10FFFF && (value < 0xD800 || value > 0xDFFF):
-                    result.Append(char.ConvertFromUtf32(value));
-                    index += 8;
-                    break;
-                default:
-                    result.Append(text[index]);
-                    break;
-            }
-        }
-        return result.ToString();
-    }
+    private static string Basic(string text) => FrontMatterText.Unescape(text, "n\nt\tr\rb\bf\fe\u001b", hexByte: false);
 
     /// <summary>Reads <c>key = rest</c>, with the key bare, quoted or dotted.</summary>
     private static bool TryKey(string line, out string key, out string rest)

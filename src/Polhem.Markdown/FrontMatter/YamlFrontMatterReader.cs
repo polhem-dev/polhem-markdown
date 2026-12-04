@@ -238,9 +238,10 @@ internal static class YamlFrontMatterReader
     {
         if (first[0] is '"' or '\'')
         {
-            var text = first;
+            var builder = new StringBuilder(first);
             while (true)
             {
+                var text = builder.ToString();
                 var end = FrontMatterText.QuoteEnd(text, 0, escapes: first[0] == '"');
                 if (end >= 0)
                 {
@@ -258,7 +259,18 @@ internal static class YamlFrontMatterReader
 
                 // A quoted scalar folds its line breaks into spaces, and a blank line into a line break.
                 var next = lines[index].Trim();
-                text += next.Length == 0 ? "\n" : (text.EndsWith('\n') ? "" : " ") + next;
+                if (next.Length == 0)
+                {
+                    builder.Append('\n');
+                }
+                else
+                {
+                    if (!text.EndsWith('\n'))
+                    {
+                        builder.Append(' ');
+                    }
+                    builder.Append(next);
+                }
                 index++;
             }
         }
@@ -272,52 +284,8 @@ internal static class YamlFrontMatterReader
         return plain.ToString();
     }
 
-    private static string DoubleQuoted(string text)
-    {
-        var result = new StringBuilder(text.Length);
-        for (var index = 0; index < text.Length; index++)
-        {
-            var c = text[index];
-            if (c != '\\' || index + 1 >= text.Length)
-            {
-                result.Append(c);
-                continue;
-            }
-            index++;
-            switch (text[index])
-            {
-                case 'n':
-                    result.Append('\n');
-                    break;
-                case 't':
-                    result.Append('\t');
-                    break;
-                case 'r':
-                    result.Append('\r');
-                    break;
-                case '0':
-                    result.Append('\0');
-                    break;
-                case 'x' when FrontMatterText.TryHex(text, index + 1, 2, out var value):
-                    result.Append((char)value);
-                    index += 2;
-                    break;
-                case 'u' when FrontMatterText.TryHex(text, index + 1, 4, out var value):
-                    result.Append((char)value);
-                    index += 4;
-                    break;
-                case 'U' when FrontMatterText.TryHex(text, index + 1, 8, out var value) && value <= 0x10FFFF && (value < 0xD800 || value > 0xDFFF):
-                    result.Append(char.ConvertFromUtf32(value));
-                    index += 8;
-                    break;
-                default:
-                    // `\\`, `\"`, `\/` and an escaped space or tab are the character itself.
-                    result.Append(text[index]);
-                    break;
-            }
-        }
-        return result.ToString();
-    }
+    /// <summary>The value of a double-quoted scalar's text; <c>\\</c>, <c>\"</c>, <c>\/</c> and an escaped space or tab are the character itself.</summary>
+    private static string DoubleQuoted(string text) => FrontMatterText.Unescape(text, "n\nt\tr\r0\0", hexByte: true);
 
     /// <summary>Reads <c>key: rest</c>, with the key plain or quoted.</summary>
     private static bool TryKey(string line, out string key, out string rest)

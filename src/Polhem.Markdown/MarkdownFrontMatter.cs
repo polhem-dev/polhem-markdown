@@ -65,14 +65,7 @@ public sealed class MarkdownFrontMatter
     public MarkdownFrontMatterField? GetField(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        foreach (var field in Fields)
-        {
-            if (string.Equals(field.Key, key, StringComparison.OrdinalIgnoreCase))
-            {
-                return field;
-            }
-        }
-        return null;
+        return Fields.FirstOrDefault(field => string.Equals(field.Key, key, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>The front matter of a text whose first block is <paramref name="block"/>.</summary>
