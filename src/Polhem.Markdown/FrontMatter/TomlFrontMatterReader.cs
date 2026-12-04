@@ -134,38 +134,53 @@ internal static partial class TomlFrontMatterReader
         }
         if (rest[0] is '"' or '\'')
         {
-            var end = FrontMatterText.QuoteEnd(rest, 0, escapes: rest[0] == '"', doubledQuotes: false);
-            if (end < 0 || !IsEndOfLine(rest[(end + 1)..]))
-            {
-                return null;
-            }
-            return FrontMatterText.Single(key, rest[0] == '"' ? Basic(rest[1..end]) : rest[1..end]);
+            return QuotedString(rest) is { } quoted ? FrontMatterText.Single(key, quoted) : null;
         }
         if (rest[0] is '[' or '{')
         {
-            var text = new StringBuilder(rest);
-            int closed;
-            while ((closed = FrontMatterText.FlowEnd(text.ToString(), yaml: false)) < 0)
-            {
-                if (rest[0] == '{' || index >= lines.Count)
-                {
-                    return null;
-                }
-                text.Append('\n').Append(lines[index].Trim());
-                index++;
-            }
-            var flow = text.ToString();
-            if (!IsEndOfLine(flow[closed..]))
-            {
-                return null;
-            }
-            flow = flow[..closed];
-            return rest[0] == '[' && ArrayItems(flow) is { } items
-                ? FrontMatterText.List(key, items)
-                : FrontMatterText.Nested(key, flow);
+            return Flow(key, rest, lines, ref index);
         }
         var bare = FrontMatterText.WithoutComment(rest);
         return BareValue().IsMatch(bare) ? FrontMatterText.Single(key, bare) : null;
+    }
+
+    /// <summary>The value of a basic or literal string that is the whole of <paramref name="rest"/> but a comment, or <see langword="null"/>.</summary>
+    private static string? QuotedString(string rest)
+    {
+        var end = FrontMatterText.QuoteEnd(rest, 0, escapes: rest[0] == '"', doubledQuotes: false);
+        if (end < 0 || !IsEndOfLine(rest[(end + 1)..]))
+        {
+            return null;
+        }
+        return rest[0] == '"' ? Basic(rest[1..end]) : rest[1..end];
+    }
+
+    /// <summary>
+    /// An array, which may span lines, as a list when its items are strings or bare values and as nested source text
+    /// otherwise; or an inline table, on one line, as nested source text.
+    /// </summary>
+    private static MarkdownFrontMatterField? Flow(string key, string rest, List<string> lines, ref int index)
+    {
+        var text = new StringBuilder(rest);
+        int closed;
+        while ((closed = FrontMatterText.FlowEnd(text.ToString(), yaml: false)) < 0)
+        {
+            if (rest[0] == '{' || index >= lines.Count)
+            {
+                return null;
+            }
+            text.Append('\n').Append(lines[index].Trim());
+            index++;
+        }
+        var flow = text.ToString();
+        if (!IsEndOfLine(flow[closed..]))
+        {
+            return null;
+        }
+        flow = flow[..closed];
+        return rest[0] == '[' && ArrayItems(flow) is { } items
+            ? FrontMatterText.List(key, items)
+            : FrontMatterText.Nested(key, flow);
     }
 
     /// <summary>The items of an array whose items are strings or bare values, or <see langword="null"/>.</summary>
@@ -233,22 +248,26 @@ internal static partial class TomlFrontMatterReader
 
     private static int Close(string text, string delimiter)
     {
-        for (var index = 0; index + 3 <= text.Length; index++)
+        var index = 0;
+        while (index + 3 <= text.Length)
         {
             if (delimiter[0] == '"' && text[index] == '\\')
             {
-                index++;
+                index += 2;
                 continue;
             }
             if (string.CompareOrdinal(text, index, delimiter, 0, 3) == 0)
             {
                 // Up to two quotes may end the content just before the delimiter.
-                for (var extra = 0; extra < 2 && index + 3 < text.Length && text[index + 3] == delimiter[0]; extra++)
+                var extra = 0;
+                while (extra < 2 && index + 3 < text.Length && text[index + 3] == delimiter[0])
                 {
                     index++;
+                    extra++;
                 }
                 return index;
             }
+            index++;
         }
         return -1;
     }

@@ -144,6 +144,19 @@ internal static class YamlFrontMatterReader
         {
             return null;
         }
+        var body = IndentedLines(lines, ref index);
+        if (body.Count == 0)
+        {
+            return FrontMatterText.Single(key, "");
+        }
+        var indent = body.Where(line => line.Trim().Length > 0).Min(Indent);
+        var content = body.Select(line => line.Length >= indent ? line[indent..] : "").ToList();
+        return FrontMatterText.Single(key, header[0] == '|' ? string.Join("\n", content) : Fold(content));
+    }
+
+    /// <summary>The blank or indented lines from <paramref name="index"/> on, without the blank lines at their end.</summary>
+    private static List<string> IndentedLines(IReadOnlyList<string> lines, ref int index)
+    {
         var body = new List<string>();
         while (index < lines.Count && (lines[index].Length == 0 || char.IsWhiteSpace(lines[index][0])))
         {
@@ -154,35 +167,27 @@ internal static class YamlFrontMatterReader
         {
             body.RemoveAt(body.Count - 1);
         }
-        if (body.Count == 0)
-        {
-            return FrontMatterText.Single(key, "");
-        }
-        var indent = body.Where(line => line.Trim().Length > 0).Min(Indent);
-        var content = body.Select(line => line.Length >= indent ? line[indent..] : "").ToList();
-        if (header[0] == '|')
-        {
-            return FrontMatterText.Single(key, string.Join("\n", content));
-        }
+        return body;
+    }
 
-        // Folded: lines join with a space, and a blank line is a line break.
+    /// <summary>The lines of a folded block scalar joined with a space, a blank line being a line break.</summary>
+    private static string Fold(List<string> content)
+    {
         var folded = new StringBuilder();
         foreach (var line in content)
         {
             if (line.Length == 0)
             {
                 folded.Append('\n');
+                continue;
             }
-            else
+            if (folded.Length > 0 && folded[^1] != '\n')
             {
-                if (folded.Length > 0 && folded[^1] != '\n')
-                {
-                    folded.Append(' ');
-                }
-                folded.Append(line);
+                folded.Append(' ');
             }
+            folded.Append(line);
         }
-        return FrontMatterText.Single(key, folded.ToString());
+        return folded.ToString();
     }
 
     /// <summary>
@@ -238,43 +243,8 @@ internal static class YamlFrontMatterReader
     {
         if (first[0] is '"' or '\'')
         {
-            var builder = new StringBuilder(first);
-            while (true)
-            {
-                var text = builder.ToString();
-                var end = FrontMatterText.QuoteEnd(text, 0, escapes: first[0] == '"');
-                if (end >= 0)
-                {
-                    var after = text[(end + 1)..].Trim();
-                    if (after.Length > 0 && after[0] != '#')
-                    {
-                        return null;
-                    }
-                    return first[0] == '"' ? DoubleQuoted(text[1..end]) : text[1..end].Replace("''", "'", StringComparison.Ordinal);
-                }
-                if (index >= lines.Count || (lines[index].Length > 0 && !char.IsWhiteSpace(lines[index][0])))
-                {
-                    return null;
-                }
-
-                // A quoted scalar folds its line breaks into spaces, and a blank line into a line break.
-                var next = lines[index].Trim();
-                if (next.Length == 0)
-                {
-                    builder.Append('\n');
-                }
-                else
-                {
-                    if (!text.EndsWith('\n'))
-                    {
-                        builder.Append(' ');
-                    }
-                    builder.Append(next);
-                }
-                index++;
-            }
+            return QuotedScalar(first, lines, ref index);
         }
-
         var plain = new StringBuilder(FrontMatterText.WithoutComment(first));
         while (index < lines.Count && lines[index].Length > 0 && char.IsWhiteSpace(lines[index][0]) && !IsBlankOrComment(lines[index]))
         {
@@ -283,6 +253,38 @@ internal static class YamlFrontMatterReader
         }
         return plain.ToString();
     }
+
+    /// <summary>A single- or double-quoted scalar, which may continue on the indented lines after it.</summary>
+    private static string? QuotedScalar(string first, IReadOnlyList<string> lines, ref int index)
+    {
+        var builder = new StringBuilder(first);
+        while (true)
+        {
+            var text = builder.ToString();
+            var end = FrontMatterText.QuoteEnd(text, 0, escapes: first[0] == '"');
+            if (end >= 0)
+            {
+                var after = text[(end + 1)..].Trim();
+                return after.Length > 0 && after[0] != '#' ? null : Unquote(first[0], text[1..end]);
+            }
+            if (index >= lines.Count || (lines[index].Length > 0 && !char.IsWhiteSpace(lines[index][0])))
+            {
+                return null;
+            }
+
+            // A quoted scalar folds its line breaks into spaces, and a blank line into a line break.
+            var next = lines[index].Trim();
+            if (next.Length > 0 && !text.EndsWith('\n'))
+            {
+                builder.Append(' ');
+            }
+            builder.Append(next.Length == 0 ? "\n" : next);
+            index++;
+        }
+    }
+
+    private static string Unquote(char quote, string text) =>
+        quote == '"' ? DoubleQuoted(text) : text.Replace("''", "'", StringComparison.Ordinal);
 
     /// <summary>The value of a double-quoted scalar's text; <c>\\</c>, <c>\"</c>, <c>\/</c> and an escaped space or tab are the character itself.</summary>
     private static string DoubleQuoted(string text) => FrontMatterText.Unescape(text, "n\nt\tr\r0\0", hexByte: true);
@@ -304,7 +306,7 @@ internal static class YamlFrontMatterReader
             {
                 return false;
             }
-            key = line[0] == '"' ? DoubleQuoted(line[1..end]) : line[1..end].Replace("''", "'", StringComparison.Ordinal);
+            key = Unquote(line[0], line[1..end]);
             rest = after[1..].Trim();
             return true;
         }
