@@ -288,7 +288,8 @@ export function openZoom(dialog, component) {
 // Finding text in the viewer (MarkdownViewer.FindAsync, polhem-dev/polhem-markdown#85). The text is taken block by block,
 // as the Avalonia viewer's text blocks are, so a match never spans two blocks but runs across emphasis and links; an
 // image counts as its alternative text and an inline formula as its LaTeX, as when they are copied. Text the Avalonia
-// viewer does not show as selectable text is left out: an alert's title, a code block's language, and diagrams.
+// viewer does not show as selectable text is left out: an alert's title, a code block's language, and diagrams. Front
+// matter is selectable text that find passes over, so it is left out of the text a find searches but not of a copy.
 const finds = new WeakMap();
 const inlineTags = new Set(["A", "ABBR", "B", "BR", "BUTTON", "CODE", "DEL", "EM", "I", "IMG", "INS", "KBD", "MARK", "MATH", "PICTURE",
   "S", "SMALL", "SPAN", "STRONG", "SUB", "SUP", "U"]);
@@ -320,7 +321,7 @@ function segmentsOf(root, breaks = false) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
     acceptNode: node => {
       if (node.nodeType === Node.ELEMENT_NODE) {
-        if (node.matches(skipped)) return NodeFilter.FILTER_REJECT;
+        if (node.matches(skipped) || (!breaks && node.matches(".pmd-front-matter"))) return NodeFilter.FILTER_REJECT;
         // NOTE: a MathML element's tag name keeps its case, `math`, where an HTML one's is upper case.
         if (node.localName === "img" || node.localName === "math" || (breaks && node.localName === "br")) return NodeFilter.FILTER_ACCEPT;
         return NodeFilter.FILTER_SKIP;

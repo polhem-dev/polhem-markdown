@@ -58,6 +58,13 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
     public string CopyCodeLabel { get; set; } = "Copy";
 
     /// <summary>
+    /// Gets or sets the label of the toggle that shows the fields of front matter beyond its title, date, authors and
+    /// tags, when <see cref="MarkdownOptions.ShowFrontMatter"/> shows front matter. Set it to translate the label.
+    /// </summary>
+    [Parameter]
+    public string FrontMatterMoreLabel { get; set; } = "More";
+
+    /// <summary>
     /// Gets or sets what happens when <see cref="Headings"/> changes: a heading is added, removed, renamed or moved. It
     /// receives the new headings.
     /// </summary>

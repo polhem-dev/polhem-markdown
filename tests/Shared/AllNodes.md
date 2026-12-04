@@ -1,3 +1,10 @@
+---
+title: Every node
+date: 2024-05-01
+author: Polhem
+tags: [sample, test]
+homepage: https://example.com/
+---
 # Heading
 
 A paragraph with *italic*, **bold**, `code`, a [link](https://example.com/) and a [link to the heading](#heading),

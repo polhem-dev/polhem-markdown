@@ -46,4 +46,25 @@ internal static class ViewerMarkup
 
     private static string BackLinkPosition(FootnoteBackLinkNode back) =>
         back.Position > 1 ? back.Position.ToString(CultureInfo.InvariantCulture) : "";
+
+    /// <summary>The class of the block that shows front matter, which the script's find passes over.</summary>
+    public const string FrontMatterClass = "pmd-front-matter";
+
+    /// <summary>The class of front matter's title, in the style of a level-one heading.</summary>
+    public const string FrontMatterTitleClass = "pmd-front-matter-title";
+
+    /// <summary>The class of the line of small text under front matter's title: the byline and the tags.</summary>
+    public const string FrontMatterBylineClass = "pmd-front-matter-byline";
+
+    /// <summary>The class of a tag in front matter's byline.</summary>
+    public const string FrontMatterTagClass = "pmd-front-matter-tag";
+
+    /// <summary>The class of the list of front matter's other fields.</summary>
+    public const string FrontMatterFieldsClass = "pmd-front-matter-fields";
+
+    /// <summary>The class of the toggle that shows front matter's other fields in the viewers.</summary>
+    public const string FrontMatterMoreClass = "pmd-front-matter-more";
+
+    /// <summary>The byline of front matter, its parts (the date and the authors) separated by a dot, as both viewers show it.</summary>
+    public static string Byline(IReadOnlyList<string> parts) => string.Join(" · ", parts);
 }

@@ -42,6 +42,12 @@ internal sealed class MarkdownTextBlock : SelectableTextBlock
     }
 
     /// <summary>
+    /// Whether finding text passes over this text, as it does over front matter, which is not part of the document's
+    /// prose. It can still be selected and copied.
+    /// </summary>
+    public bool IsExcludedFromFind { get; set; }
+
+    /// <summary>
     /// Makes room below each line for a formula reaching <paramref name="depth"/> below its baseline, deeper than the
     /// text's own descenders. The text engine makes a line taller above an embedded control only, so the formula's
     /// lower part is drawn outside its line; the extra line spacing keeps it off the next line, and the padding off the

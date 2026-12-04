@@ -101,7 +101,7 @@ public static partial class MarkdownHtml
             html.Append(" lang=\"").Append(WebUtility.HtmlEncode(htmlOptions.Language)).Append('"');
         }
         html.Append(">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
-        var title = htmlOptions.Title ?? (document.Headings.Count > 0 ? document.Headings[0].Text : null);
+        var title = htmlOptions.Title ?? document.FrontMatterTitle ?? (document.Headings.Count > 0 ? document.Headings[0].Text : null);
         if (!string.IsNullOrEmpty(title))
         {
             html.Append("<title>").Append(WebUtility.HtmlEncode(title)).Append("</title>\n");

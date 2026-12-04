@@ -90,6 +90,9 @@ internal sealed partial class HtmlWriter
             case TableNode table:
                 Table(table);
                 break;
+            case FrontMatterNode frontMatter:
+                FrontMatter(frontMatter);
+                break;
             case ThematicBreakNode:
                 _html.Append("<hr>");
                 break;
@@ -107,6 +110,60 @@ internal sealed partial class HtmlWriter
         {
             _written.Add(block.GetType());
         }
+    }
+
+    /// <summary>
+    /// Writes front matter as the Blazor viewer does, with its fields open: the page has no toggle to show them.
+    /// </summary>
+    private void FrontMatter(FrontMatterNode frontMatter)
+    {
+        _html.Append("<div class=\"").Append(ViewerMarkup.FrontMatterClass).Append("\" role=\"group\">");
+        if (frontMatter.Title.Length > 0)
+        {
+            _html.Append("<p class=\"").Append(ViewerMarkup.FrontMatterTitleClass).Append("\">");
+            Text(frontMatter.Title);
+            _html.Append("</p>");
+        }
+        if (frontMatter.Byline.Count > 0 || frontMatter.Tags.Count > 0)
+        {
+            _html.Append("<p class=\"").Append(ViewerMarkup.FrontMatterBylineClass).Append("\">");
+            if (frontMatter.Byline.Count > 0)
+            {
+                _html.Append("<span>");
+                Text(ViewerMarkup.Byline(frontMatter.Byline));
+                _html.Append("</span>");
+            }
+            foreach (var tag in frontMatter.Tags)
+            {
+                _html.Append("<span class=\"").Append(ViewerMarkup.FrontMatterTagClass).Append("\">");
+                Text(tag);
+                _html.Append("</span>");
+            }
+            _html.Append("</p>");
+        }
+        if (frontMatter.Fields.Count > 0)
+        {
+            _html.Append("<dl class=\"").Append(ViewerMarkup.FrontMatterFieldsClass).Append("\">");
+            foreach (var field in frontMatter.Fields)
+            {
+                _html.Append("<dt>");
+                Text(field.Key);
+                _html.Append("</dt><dd>");
+                if (field.Code is { } code)
+                {
+                    _html.Append("<code>");
+                    Text(code);
+                    _html.Append("</code>");
+                }
+                else
+                {
+                    Inlines(field.Value);
+                }
+                _html.Append("</dd>");
+            }
+            _html.Append("</dl>");
+        }
+        _html.Append("</div>");
     }
 
     private void Blocks(IReadOnlyList<BlockNode> blocks)

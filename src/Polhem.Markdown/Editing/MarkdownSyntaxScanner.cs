@@ -7,6 +7,7 @@ using Markdig.Extensions.Yaml;
 using Markdig.Helpers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Polhem.Markdown.FrontMatter;
 using Polhem.Markdown.Highlighting;
 using Polhem.Markdown.Model;
 
@@ -99,6 +100,9 @@ internal sealed class MarkdownSyntaxScanner
                 break;
             case YamlFrontMatterBlock front:
                 Fenced(front, front.Lines, "yaml", MarkdownSyntaxKind.CodeBlock);
+                break;
+            case TomlFrontMatterBlock front:
+                Fenced(front, front.Lines, "toml", MarkdownSyntaxKind.CodeBlock);
                 break;
             // A math block is a kind of fenced code block, so it comes first.
             case MathBlock math:

@@ -82,6 +82,27 @@ public sealed class MarkdownOptions
     public bool RenderMermaidDiagrams { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets whether front matter, the YAML (<c>---</c>) or TOML (<c>+++</c>) block at the top of a text, is shown.
+    /// The default is <see langword="false"/>, which hides it, as tools that want only the prose expect.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When shown, it is one block at the top, drawn alike by both viewers and by <see cref="MarkdownHtml"/>: the
+    /// <c>title</c> field in the style of a level-one heading; <c>date</c>, <c>author</c> (or <c>authors</c>) and
+    /// <c>tags</c> (or <c>categories</c>) in a line of small text under it, the tags as labels; and every other field in a
+    /// list of keys and values, which the viewers show behind a toggle and <see cref="MarkdownHtml"/> shows open. A list is
+    /// shown joined with commas, and a nested value as its source text.
+    /// </para>
+    /// <para>
+    /// Values are text: Markdown in them is not rendered, and a value that is an address becomes a link only when its scheme
+    /// is in <see cref="AllowedLinkSchemes"/>. The block is not a heading of the text: it is not in the headings the viewers
+    /// list, and finding text passes over it. Front matter that cannot be read shows as a code block of its source. See
+    /// <see cref="MarkdownFrontMatter"/> for what is read, and to read the fields without rendering.
+    /// </para>
+    /// </remarks>
+    public bool ShowFrontMatter { get; set; }
+
+    /// <summary>
     /// Gets or sets the absolute URI relative links resolve against, such as the address of the document being shown.
     /// The default is <see langword="null"/>, which leaves relative links as text.
     /// </summary>

@@ -21,7 +21,9 @@ public sealed class MarkdownHtmlOptions
 
     /// <summary>
     /// Gets or sets the title of a page written by <see cref="MarkdownHtml.ToPage"/>. The default is
-    /// <see langword="null"/>, which takes the text of the document's first heading, and writes no title when it has none.
+    /// <see langword="null"/>, which takes the <c>title</c> of the document's front matter (see
+    /// <see cref="MarkdownFrontMatter.Title"/>), whether or not it is shown, or else the text of its first heading, and
+    /// writes no title when it has neither.
     /// </summary>
     public string? Title { get; set; }
 

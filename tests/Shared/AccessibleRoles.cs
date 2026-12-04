@@ -29,7 +29,8 @@ internal enum AccessibleRole
 /// The role each node type of the model is shown with, and a text that contains it. Each viewer's accessibility test
 /// renders every text and checks that it shows an element of that role, so the two viewers tell an assistive technology
 /// the same thing, and a node type added to the model fails both until it has a role here
-/// (polhem-dev/polhem-markdown#70).
+/// (polhem-dev/polhem-markdown#70). The texts are shown with <see cref="ModelNodeTypes.AllNodesOptions"/>, so front
+/// matter shows.
 /// </summary>
 internal static class AccessibleRoles
 {
@@ -57,6 +58,7 @@ internal static class AccessibleRoles
             [typeof(AlertNode)] = ("> [!NOTE]\n> An alert.", AccessibleRole.Group),
             [typeof(AlignedBlockNode)] = ("<p align=\"center\">centered</p>", AccessibleRole.None),
             [typeof(DetailsNode)] = ("<details>\n<summary>More</summary>\n\nHidden.\n\n</details>", AccessibleRole.Disclosure),
+            [typeof(FrontMatterNode)] = ("---\ntitle: A post\n---\n\nText.", AccessibleRole.Group),
             [typeof(TableNode)] = ("| A | B |\n|---|---|\n| 1 | 2 |", AccessibleRole.Table),
 
             // NOTE: Avalonia's automation has no row type, so a row is checked through its cells only.

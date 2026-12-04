@@ -42,7 +42,7 @@ public class MarkdownViewerTests : BunitContext
     [Fact(DisplayName = "The viewer draws every node type of the model, so the front ends cannot drift apart")]
     public void Render_AllNodesSample_DrawsEveryNodeType()
     {
-        var viewer = Show(ModelNodeTypes.AllNodesMarkdown());
+        var viewer = Show(ModelNodeTypes.AllNodesMarkdown(), ModelNodeTypes.AllNodesOptions());
 
         Assert.Equal(ModelNodeTypes.All.OrderBy(type => type.Name), viewer.Instance.RenderedNodeTypes.OrderBy(type => type.Name));
     }

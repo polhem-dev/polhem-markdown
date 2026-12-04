@@ -11,9 +11,9 @@ namespace MarkdownGallery;
 /// <summary>
 /// The sample text in a viewer inside a reader, which adds the table of contents, with a theme switch, a replay that
 /// types the text in chunks as a streamed reply arrives, an edit switch that puts an editor beside the viewer, a change
-/// previewed in the editor as a diff before it is accepted, a button on code blocks that inserts the code into the
-/// editor while it is shown, and a status line showing the last link to the host's own
-/// scheme.
+/// previewed in the editor as a diff before it is accepted, a switch to a blog post that shows its front matter, a button
+/// on code blocks that inserts the code into the editor while it is shown, and a status line showing the last link to
+/// the host's own scheme.
 /// </summary>
 public sealed class GalleryView : UserControl
 {
@@ -22,10 +22,11 @@ public sealed class GalleryView : UserControl
     private readonly MarkdownViewer _viewer;
     private readonly TextBlock _status = new() { VerticalAlignment = VerticalAlignment.Center, Opacity = 0.7 };
     private DispatcherTimer? _replay;
+    private string _sample = SampleText.Markdown;
 
     public GalleryView()
     {
-        var options = new MarkdownOptions();
+        var options = new MarkdownOptions { ShowFrontMatter = true };
         options.AllowedLinkSchemes.Add("polhem");
         _viewer = new MarkdownViewer { Options = options, Markdown = SampleText.Markdown, ZoomImages = true };
         _viewer.LinkActivated += OnLinkActivated;
@@ -41,9 +42,13 @@ public sealed class GalleryView : UserControl
 
         var propose = new Button { Content = "Propose change", VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
 
+        // The post shows its front matter at the top.
+        var post = new ToggleSwitch { OnContent = "Post", OffContent = "Post", VerticalAlignment = VerticalAlignment.Center };
+
         var bar = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Margin = new Thickness(16, 8) };
         bar.Children.Add(dark);
         bar.Children.Add(edit);
+        bar.Children.Add(post);
         bar.Children.Add(propose);
         bar.Children.Add(replay);
         bar.Children.Add(_status);
@@ -93,6 +98,14 @@ public sealed class GalleryView : UserControl
             viewerFrame.Margin = new Thickness(editing && wide ? 8 : 0, editing && !wide ? 8 : 0, 0, 0);
         }
         panes.SizeChanged += (_, _) => Arrange();
+        post.IsCheckedChanged += (_, _) =>
+        {
+            _replay?.Stop();
+            _viewer.IsStreaming = false;
+            _sample = post.IsChecked == true ? SampleText.Post : SampleText.Markdown;
+            editor.Markdown = _sample;
+            _viewer.Markdown = _sample;
+        };
         edit.IsCheckedChanged += (_, _) =>
         {
             editorFrame.IsVisible = edit.IsChecked == true;
@@ -153,9 +166,9 @@ public sealed class GalleryView : UserControl
         _viewer.IsStreaming = true;
         _replay = DispatcherTimer.Run(() =>
         {
-            shown = Math.Min(shown + ReplayChunk, SampleText.Markdown.Length);
-            _viewer.Markdown = SampleText.Markdown[..shown];
-            _viewer.IsStreaming = shown < SampleText.Markdown.Length;
+            shown = Math.Min(shown + ReplayChunk, _sample.Length);
+            _viewer.Markdown = _sample[..shown];
+            _viewer.IsStreaming = shown < _sample.Length;
             return _viewer.IsStreaming;
         }, TimeSpan.FromMilliseconds(30)) as DispatcherTimer;
     }
