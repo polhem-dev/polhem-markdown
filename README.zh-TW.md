@@ -175,6 +175,56 @@ var page = await MarkdownHtml.ToPageAsync(markdown, async (source, token) =>
 }, options, cancellationToken: token);
 ```
 
+## 在 Blazor 列印與存成 PDF
+
+Blazor 套件不產生 PDF。使用者要一份副本時，從瀏覽器列印檢視器，列印對話框也能存成 PDF。文字可以搜尋，字型與表情符號沿用瀏覽器的，
+外觀與檢視器一致，而且不需要伺服器，純 WebAssembly 的應用也能用。產生 PDF 位元組只在 Avalonia 套件提供（#188）。
+
+`polhem-markdown.css` 為紙張排版檢視器，凡是列印含檢視器的頁面都會套用：程式碼與表格上的按鈕不印出，程式碼與表格在紙寬內折行，
+程式碼區塊、圖表、數學式、表格列與圖片不會被拆到兩頁。`MarkdownViewer.PrintAsync` 只列印檢視器，不印頁面的其他部分。
+要不要提供列印由宿主決定。
+
+宿主也可以用 `MarkdownHtml.ToPageAsync` 加幾行 script，提供 HTML 頁面下載：
+
+```razor
+@using Polhem.Markdown
+@using Polhem.Markdown.Blazor
+@inject IJSRuntime JS
+@inject HttpClient Http
+
+<button @onclick="() => viewer.PrintAsync()">列印或存成 PDF</button>
+<button @onclick="DownloadAsync">下載 HTML</button>
+<MarkdownViewer @ref="viewer" Markdown="@markdown" />
+
+@code {
+    private MarkdownViewer viewer = default!;
+    private string markdown = "# Notes";
+
+    private async Task DownloadAsync()
+    {
+        // 嵌入圖片，離線開啟也看得到。
+        var page = await MarkdownHtml.ToPageAsync(markdown, async (source, token) =>
+        {
+            using var response = await Http.GetAsync(source, token);
+            return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is { } type
+                ? new MarkdownImageContent(type, await response.Content.ReadAsByteArrayAsync(token))
+                : null;
+        });
+        await JS.InvokeVoidAsync("saveText", "notes.html", "text/html", page);
+    }
+}
+```
+
+```js
+// 放在宿主頁面載入的 script 裡：把文字存成檔案，放進瀏覽器的下載。
+window.saveText = (name, type, text) => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url));
+};
+```
+
 ## 範例
 
 `samples/MarkdownGallery` 以 Semi 主題（亮色或暗色）在附目錄的 `MarkdownReader` 中展示每一種節點，並可「重播」：

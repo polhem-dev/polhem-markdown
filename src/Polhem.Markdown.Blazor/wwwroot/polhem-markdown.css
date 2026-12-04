@@ -1208,3 +1208,59 @@
 ::highlight(pmd-find-current) {
   background-color: var(--pmd-find-current, rgba(255, 150, 50, 0.8));
 }
+
+/* Printing, from the browser's own print or from MarkdownViewer.PrintAsync, and saving as PDF from its dialog. The
+   buttons are left out: copying code, a host's own actions on code, and opening a table over the page. An image that opens
+   at full size stays, since its button is the image. Code and tables wrap within the paper's width rather than scroll,
+   and code blocks, diagrams, formulas, table rows and images are not split across pages where they fit on one.
+   MarkdownHtml.ToPage takes these rules too, less those of the buttons, which its HTML does not have. */
+@media print {
+  .pmd .pmd-copy,
+  .pmd .pmd-code-action,
+  .pmd .pmd-table-expand {
+    display: none !important;
+  }
+
+  .pmd :where(.pmd-code pre, .pmd-table, .pmd-math) {
+    overflow: visible;
+  }
+
+  .pmd .pmd-code pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .pmd :where(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .pmd :where(.pmd-code, .pmd-diagram, .pmd-math, tr, img) {
+    break-inside: avoid;
+  }
+
+  .pmd :where(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  /* MarkdownViewer.PrintAsync prints the viewer alone: the script marks the page, the viewer, and the elements that hold
+     it, until the print is over. The rest of the page is left out, and what holds the viewer lets it run on over as many
+     pages as it needs, where on screen it may be a box that scrolls. */
+  html[data-pmd-printing] body :not([data-pmd-print-path], [data-pmd-print-root], [data-pmd-print-root] *) {
+    display: none !important;
+  }
+
+  html[data-pmd-printing] :is([data-pmd-print-path], [data-pmd-print-root]) {
+    display: block !important;
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    contain: none !important;
+  }
+}

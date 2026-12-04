@@ -1,1 +1,2 @@
 #nullable enable
+Polhem.Markdown.Blazor.MarkdownViewer.PrintAsync() -> System.Threading.Tasks.Task<bool>!

@@ -12,6 +12,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `MarkdownHtml.ToPageAsync` and `ToFragmentAsync` read images through an asynchronous function, such as from files or
   the web, a few at a time, before writing the HTML; a host no longer writes the HTML twice to collect the sources
   first (#187).
+- The Blazor viewer prints well, and the browser's print dialog saves it as PDF: `polhem-markdown.css` leaves out the
+  buttons on code and tables, wraps code and tables to the paper's width and avoids page breaks inside code, diagrams,
+  formulas, table rows and images, and `MarkdownViewer.PrintAsync` prints the viewer without the rest of the page. The
+  HTML from `MarkdownHtml.ToPage` takes the same print rules (#189).
 
 ## [0.9.1] - 2026-12-04
 

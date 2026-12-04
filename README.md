@@ -197,6 +197,58 @@ var page = await MarkdownHtml.ToPageAsync(markdown, async (source, token) =>
 }, options, cancellationToken: token);
 ```
 
+## Printing and PDF in Blazor
+
+The Blazor package writes no PDF. A user who wants a copy prints the viewer from the browser, whose print dialog can
+also save it as PDF. The text stays searchable, the fonts and emoji are the browser's, it looks as the viewer does, and
+it needs no server, so it works in a WebAssembly-only app. Writing PDF bytes is left to the Avalonia package (#188).
+
+`polhem-markdown.css` lays the viewer out for paper, for any print of a page with a viewer on it: the buttons on code
+and tables are left out, code and tables wrap to the paper's width, and code blocks, diagrams, formulas, table rows and
+images are not split across pages. `MarkdownViewer.PrintAsync` prints the viewer alone, without the rest of the page.
+Whether to offer it is the host's choice.
+
+A host can offer the HTML page as a download too, from `MarkdownHtml.ToPageAsync` and a few lines of script:
+
+```razor
+@using Polhem.Markdown
+@using Polhem.Markdown.Blazor
+@inject IJSRuntime JS
+@inject HttpClient Http
+
+<button @onclick="() => viewer.PrintAsync()">Print or save as PDF</button>
+<button @onclick="DownloadAsync">Download HTML</button>
+<MarkdownViewer @ref="viewer" Markdown="@markdown" />
+
+@code {
+    private MarkdownViewer viewer = default!;
+    private string markdown = "# Notes";
+
+    private async Task DownloadAsync()
+    {
+        // Embed the images, so the page shows them offline.
+        var page = await MarkdownHtml.ToPageAsync(markdown, async (source, token) =>
+        {
+            using var response = await Http.GetAsync(source, token);
+            return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is { } type
+                ? new MarkdownImageContent(type, await response.Content.ReadAsByteArrayAsync(token))
+                : null;
+        });
+        await JS.InvokeVoidAsync("saveText", "notes.html", "text/html", page);
+    }
+}
+```
+
+```js
+// In a script the host page loads: save a text as a file in the browser's downloads.
+window.saveText = (name, type, text) => {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url));
+};
+```
+
 ## Samples
 
 `samples/MarkdownGallery` shows every kind of node on a Semi theme, light or dark, in a `MarkdownReader` with its table

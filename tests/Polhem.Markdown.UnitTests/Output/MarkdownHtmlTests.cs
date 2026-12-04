@@ -207,8 +207,9 @@ public class MarkdownHtmlTests
         var css = File.ReadAllText(Path.Combine(RepositoryPaths.SourceDirectory(), "Polhem.Markdown.Blazor", "wwwroot", "polhem-markdown.css"));
         var sheet = MarkdownHtml.StyleSheet;
 
-        // The filter reads flat rules; an at-rule or a nested rule in the viewer's file would need it to change.
-        Assert.DoesNotContain("@", css, StringComparison.Ordinal);
+        // The filter reads flat rules and `@media` blocks of flat rules; another at-rule or a nested rule in the viewer's
+        // file would need it to change.
+        Assert.Equal(Count(css, "@"), Count(css, "@media "));
         Assert.Equal(Count(css, "{"), Count(css, "}"));
 
         foreach (var kept in new[] { ".pmd {", ".pmd .pmd-alert-note {", ".pmd .pmd-diagram svg {", ":is(.pmd, .pmd-editor) .pmd-tk-keyword {", ".pmd math {", ".pmd .pmd-task > svg {" })
@@ -220,6 +221,27 @@ public class MarkdownHtmlTests
             Assert.DoesNotContain(dropped, sheet, StringComparison.Ordinal);
         }
         Assert.Contains("var(--pmd-link, #3b82f6)", sheet, StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "The page takes the viewer's print rules once, without those of its buttons or of printing the viewer alone")]
+    public void StyleSheet_KeepsThePrintRules()
+    {
+        var sheet = MarkdownHtml.StyleSheet;
+        var page = MarkdownHtml.ToPage("Text");
+
+        Assert.Equal(1, Count(sheet, "@media print {"));
+        foreach (var kept in new[] { ".pmd .pmd-code pre code {\n    white-space: pre-wrap;", ".pmd :where(th, td) {\n    white-space: normal;", "break-inside: avoid;" })
+        {
+            Assert.Contains(kept, sheet, StringComparison.Ordinal);
+        }
+        foreach (var dropped in new[] { ".pmd-copy", ".pmd-code-action", ".pmd-table-expand", "data-pmd-print" })
+        {
+            Assert.DoesNotContain(dropped, page, StringComparison.Ordinal);
+        }
+        // The page adds its own print rules, for the page around the text, and none of the viewer's again.
+        Assert.Equal(2, Count(page, "@media print {"));
+        Assert.Equal(1, Count(page, "break-inside: avoid;"));
+        Assert.Equal(1, Count(page, "white-space: pre-wrap;"));
     }
 
     [Fact(DisplayName = "An unchecked task box is drawn in the faded text colour, as in the Avalonia viewer, not in the faint rule colour")]

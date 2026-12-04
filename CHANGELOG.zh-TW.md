@@ -11,6 +11,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 - `MarkdownHtml.ToPageAsync` 與 `ToFragmentAsync` 透過非同步函式讀取圖片（例如來自檔案或網路），一次讀幾張，讀完才輸出 HTML；
   宿主不必再先輸出一次 HTML 來收集圖片來源（#187）。
+- Blazor 檢視器可以好好列印，瀏覽器的列印對話框也能存成 PDF：`polhem-markdown.css` 列印時不印程式碼與表格上的按鈕，
+  程式碼與表格在紙寬內折行，避免在程式碼、圖表、數學式、表格列與圖片中間換頁；`MarkdownViewer.PrintAsync` 只列印檢視器，
+  不印頁面的其他部分。`MarkdownHtml.ToPage` 輸出的 HTML 套用同一組列印規則（#189）。
 
 ## [0.9.1] - 2026-12-04
 
