@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using Polhem.Markdown.Model;
 using Polhem.Markdown.Output;
 
 namespace Polhem.Markdown;
@@ -15,7 +16,7 @@ namespace Polhem.Markdown;
 /// code block. A link to a heading or a footnote is an ordinary <c>#id</c> link, and the headings and notes carry those
 /// ids.
 /// </remarks>
-public static class MarkdownHtml
+public static partial class MarkdownHtml
 {
     /// <summary>
     /// Gets the stylesheet <see cref="ToPage"/> includes, which gives the HTML the viewers' look. A host that places a
@@ -46,10 +47,7 @@ public static class MarkdownHtml
     public static string ToFragment(string markdown, MarkdownOptions? options = null, MarkdownHtmlOptions? htmlOptions = null)
     {
         ArgumentNullException.ThrowIfNull(markdown);
-        var document = MarkdownModelBuilder.Build(markdown, options ?? new MarkdownOptions());
-        var html = new StringBuilder();
-        new HtmlWriter(html, htmlOptions ?? new MarkdownHtmlOptions()).Document(document);
-        return html.ToString();
+        return Fragment(MarkdownModelBuilder.Build(markdown, options ?? new MarkdownOptions()), htmlOptions ?? new MarkdownHtmlOptions());
     }
 
     /// <summary>
@@ -75,12 +73,27 @@ public static class MarkdownHtml
     {
         ArgumentNullException.ThrowIfNull(markdown);
         htmlOptions ??= new MarkdownHtmlOptions();
+        CheckStyleSheet(htmlOptions);
+        return Page(MarkdownModelBuilder.Build(markdown, options ?? new MarkdownOptions()), htmlOptions);
+    }
+
+    private static void CheckStyleSheet(MarkdownHtmlOptions htmlOptions)
+    {
         if (htmlOptions.StyleSheet is { } extra && extra.Contains("</style", StringComparison.OrdinalIgnoreCase))
         {
             throw new ArgumentException("The style sheet must not contain </style.", nameof(htmlOptions));
         }
+    }
 
-        var document = MarkdownModelBuilder.Build(markdown, options ?? new MarkdownOptions());
+    private static string Fragment(DocumentNode document, MarkdownHtmlOptions htmlOptions)
+    {
+        var html = new StringBuilder();
+        new HtmlWriter(html, htmlOptions).Document(document);
+        return html.ToString();
+    }
+
+    private static string Page(DocumentNode document, MarkdownHtmlOptions htmlOptions)
+    {
         var html = new StringBuilder();
         html.Append("<!DOCTYPE html>\n<html");
         if (!string.IsNullOrWhiteSpace(htmlOptions.Language))

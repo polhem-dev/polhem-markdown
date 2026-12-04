@@ -9,6 +9,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- `MarkdownHtml.ToPageAsync` 與 `ToFragmentAsync` 透過非同步函式讀取圖片（例如來自檔案或網路），一次讀幾張，讀完才輸出 HTML；
+  宿主不必再先輸出一次 HTML 來收集圖片來源（#187）。
+
 ## [0.9.1] - 2026-12-04
 
 詳細內容：[docs/zh-TW/changelogs/0.9.1.md](docs/zh-TW/changelogs/0.9.1.md)

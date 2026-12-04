@@ -162,6 +162,19 @@ var page = MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
 - 圖片預設維持連結，宿主回傳位元組時才嵌入；套件本身不讀檔、也不連網。只有 scheme 被允許的圖片才會詢問宿主，
   所以 `file` 圖片要把 `file` 加進 `AllowedImageSchemes`，相對路徑則要設定 `BaseUri`。
 
+圖片來自網路或其他較慢的來源時，改用 `ToPageAsync` 與 `ToFragmentAsync`，傳入非同步的讀取函式取代 `ImageContent`。
+每個允許的來源只詢問一次，一次讀幾張，全部讀完才輸出 HTML：
+
+```csharp
+var page = await MarkdownHtml.ToPageAsync(markdown, async (source, token) =>
+{
+    using var response = await http.GetAsync(source, token);
+    return response.IsSuccessStatusCode && response.Content.Headers.ContentType?.MediaType is { } type
+        ? new MarkdownImageContent(type, await response.Content.ReadAsByteArrayAsync(token))
+        : null;
+}, options, cancellationToken: token);
+```
+
 ## 範例
 
 `samples/MarkdownGallery` 以 Semi 主題（亮色或暗色）在附目錄的 `MarkdownReader` 中展示每一種節點，並可「重播」：
