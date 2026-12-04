@@ -8,8 +8,9 @@ namespace Polhem.Markdown.Output;
 /// </summary>
 /// <remarks>
 /// NOTE: the file is shared rather than copied so that the exported HTML and the viewer cannot drift apart; a rule
-/// added there reaches the HTML with the next build. The rules are flat, with no at-rules, which is what lets
-/// <see cref="Filter"/> read them one by one; <c>StyleSheet_KeepsTheViewerRules</c> fails if that stops being so.
+/// added there reaches the HTML with the next build. The rules are flat apart from <c>@media</c> blocks of flat rules,
+/// which is what lets <see cref="Filter"/> read them one by one; <c>StyleSheet_KeepsTheViewerRules</c> fails if that
+/// stops being so.
 /// </remarks>
 internal static class ViewerStyleSheet
 {
@@ -17,8 +18,9 @@ internal static class ViewerStyleSheet
 
     // The rules of parts the exported HTML never has: the editor, the reader, the full-size image dialog and the dialog of
     // a table opened over the page, the matches of a search, the buttons on code (copying it and a host's own actions),
-    // and the buttons that open an image and a table.
-    private static readonly string[] s_droppedPrefixes = [".pmd-editor", ".pmd-zoom", ".pmd-table-view", ".pmd-reader", "::highlight"];
+    // the buttons that open an image and a table, and the marks MarkdownViewer.PrintAsync puts on the page around a viewer.
+    private static readonly string[] s_droppedPrefixes =
+        [".pmd-editor", ".pmd-zoom", ".pmd-table-view", ".pmd-reader", "::highlight", "html[data-pmd-printing]"];
     private static readonly string[] s_droppedClasses = [".pmd-copy", ".pmd-code-action", ".pmd-image-button", ".pmd-table-expand"];
 
     private static readonly Lazy<string> s_content = new(() => Filter(Read()));
@@ -28,7 +30,8 @@ internal static class ViewerStyleSheet
 
     /// <summary>
     /// The rules of a standalone page: the system font, the text in a centred column, light or dark colors on screen and
-    /// light ones on paper, and code and tables that wrap rather than scroll when printed.
+    /// light ones on paper. The viewer's own print rules, such as code and tables that wrap rather than scroll, come with
+    /// <see cref="Content"/>.
     /// </summary>
     public const string Page = """
         html { color-scheme: light dark; }
@@ -38,9 +41,6 @@ internal static class ViewerStyleSheet
         @media print {
           html { color-scheme: light; }
           body > .pmd { max-width: none; padding: 0; }
-          .pmd .pmd-code pre code { white-space: pre-wrap; }
-          .pmd :where(th, td) { white-space: normal; }
-          .pmd :where(.pmd-code, .pmd-diagram, .pmd-math, tr, img) { break-inside: avoid; }
         }
 
         """;
@@ -72,6 +72,18 @@ internal static class ViewerStyleSheet
                 break;
             }
             var selector = text[position..open].Trim();
+            if (selector.StartsWith('@'))
+            {
+                // A block of rules, such as `@media print`: its rules are filtered as the others are.
+                var end = BlockEnd(text, open);
+                var inner = Filter(text[(open + 1)..end]);
+                if (inner.Length > 0)
+                {
+                    result.Append(selector).Append(" {\n").Append(inner).Append("}\n");
+                }
+                position = end + 1;
+                continue;
+            }
             if (!IsDropped(selector))
             {
                 result.Append(selector).Append(" {").Append(text[(open + 1)..close].TrimEnd()).Append("\n}\n");
@@ -79,6 +91,24 @@ internal static class ViewerStyleSheet
             position = close + 1;
         }
         return result.ToString();
+    }
+
+    /// <summary>The position of the brace that closes the block opened at <paramref name="open"/>, or the end of the text.</summary>
+    private static int BlockEnd(string text, int open)
+    {
+        var depth = 0;
+        for (var index = open; index < text.Length; index++)
+        {
+            if (text[index] == '{')
+            {
+                depth++;
+            }
+            else if (text[index] == '}' && --depth == 0)
+            {
+                return index;
+            }
+        }
+        return text.Length;
     }
 
     private static bool IsDropped(string selector) =>

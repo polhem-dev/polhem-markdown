@@ -166,6 +166,17 @@ copy button is, so they work on a touch screen.
 }
 ```
 
+To print the text alone, or save it as PDF from the browser's print dialog, call `PrintAsync`. The rest of the page is
+left out while it prints, and the stylesheet lays the viewer out for paper in any print: no buttons, code and tables
+wrapped to the paper's width, and no page break inside a code block, diagram, formula, table row or image. The package
+writes no PDF itself; the [main README](https://github.com/polhem-dev/polhem-markdown#printing-and-pdf-in-blazor) shows
+how to offer the HTML page as a download too.
+
+```razor
+<button @onclick="() => viewer!.PrintAsync()">Print</button>
+<MarkdownViewer @ref="viewer" Markdown="@reply" />
+```
+
 ## MarkdownReader
 
 A reading area for a viewer: it scrolls the viewer, keeps the text in a centred column (`TextMaxWidth`, 800 pixels by

@@ -684,3 +684,50 @@ export function openTableView(dialog, component) {
 export function closeDialog(dialog) {
   if (dialog.open) dialog.close();
 }
+
+// Printing the viewer alone (MarkdownViewer.PrintAsync, polhem-dev/polhem-markdown#189). The page is marked, and so are the
+// viewer and every element that holds it, and the stylesheet's print rules leave out everything else while the marks are
+// there. They stay until the browser says the print is over, so a print of the whole page from the browser's own menu is
+// not affected. Images that load lazily, as the viewer's do, are loaded first, or the ones never scrolled to would print
+// as empty boxes; one that takes too long is not waited for.
+const PrintImageWait = 10000;
+
+export async function print(root) {
+  await loadImages(root);
+  markForPrint(root);
+  const view = root.ownerDocument.defaultView;
+  view.addEventListener("afterprint", () => unmarkForPrint(root.ownerDocument), { once: true });
+  // The dialog is opened after this call has returned: in some browsers `print` blocks until the dialog closes, which
+  // would hold the viewer's call to this module, and time it out on a server, for as long as the user keeps it open.
+  view.setTimeout(() => view.print());
+}
+
+export function markForPrint(root) {
+  const page = root.ownerDocument;
+  unmarkForPrint(page);
+  root.setAttribute("data-pmd-print-root", "");
+  for (let at = root.parentElement; at; at = at.parentElement) at.setAttribute("data-pmd-print-path", "");
+  page.documentElement.setAttribute("data-pmd-printing", "");
+}
+
+export function unmarkForPrint(page) {
+  for (const element of page.querySelectorAll("[data-pmd-print-root], [data-pmd-print-path]")) {
+    element.removeAttribute("data-pmd-print-root");
+    element.removeAttribute("data-pmd-print-path");
+  }
+  page.documentElement.removeAttribute("data-pmd-printing");
+}
+
+function loadImages(root) {
+  const waiting = [...root.querySelectorAll("img")].filter(image => !image.complete || image.loading === "lazy").map(image => {
+    image.loading = "eager";
+    if (image.complete) return null;
+    return new Promise(resolve => {
+      image.addEventListener("load", resolve, { once: true });
+      image.addEventListener("error", resolve, { once: true });
+    });
+  }).filter(Boolean);
+  if (waiting.length === 0) return Promise.resolve();
+  const view = root.ownerDocument.defaultView;
+  return Promise.race([Promise.all(waiting), new Promise(resolve => view.setTimeout(resolve, PrintImageWait))]);
+}
