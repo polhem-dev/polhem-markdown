@@ -2,6 +2,7 @@ using Markdig;
 using Markdig.Extensions.EmphasisExtras;
 using Markdig.Syntax;
 using Polhem.Markdown.Formulas;
+using Polhem.Markdown.FrontMatter;
 
 namespace Polhem.Markdown;
 
@@ -32,6 +33,7 @@ internal static class MarkdownParser
             .UseMathematics()
             .UsePreciseSourceLocation();
         builder.Extensions.Add(new GitHubMathExtension());
+        builder.Extensions.Add(new TomlFrontMatterExtension());
         return builder.Build();
     }
 

@@ -48,6 +48,7 @@ internal static class ModelTestHelpers
             AnchorLinkNode anchor => anchor.Inlines,
             FootnotesNode footnotes => footnotes.Notes,
             FootnoteNode note => note.Blocks,
+            FrontMatterNode frontMatter => frontMatter.Fields.SelectMany(field => field.Value),
             CodeBlockNode or DiagramNode or MathBlockNode or MathNode or ThematicBreakNode or TextNode or CodeSpanNode or LineBreakNode
                 or FootnoteReferenceNode or FootnoteBackLinkNode or ImageNode => [],
             _ => throw new ArgumentOutOfRangeException(nameof(node), node.GetType().Name),

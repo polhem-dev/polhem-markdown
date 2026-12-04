@@ -161,6 +161,12 @@ public class MarkdownSyntaxScannerTests
         Assert.Equal(["Marker:---\n", "CodeProperty:title", "CodeBlock:: x", "Marker:\n---"], Spans("---\ntitle: x\n---\n\ntext"));
     }
 
+    [Fact(DisplayName = "TOML front matter is code between its fences")]
+    public void Scan_TomlFrontMatter()
+    {
+        Assert.Equal(["Marker:+++\n", "CodeBlock:title = 'x'", "Marker:\n+++"], Spans("+++\ntitle = 'x'\n+++\n\ntext"));
+    }
+
     [Fact(DisplayName = "Raw HTML, in a block or inline, is highlighted as HTML")]
     public void Scan_Html()
     {

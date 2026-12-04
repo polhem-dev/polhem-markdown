@@ -13,7 +13,7 @@ public partial class MarkdownViewer
 
     private readonly HashSet<MarkdownBlock> _shownBlocks = [];
     private int _generation;
-    private (MarkdownOptions? Options, string CopyCodeLabel, bool HandlesLinks, bool ZoomImages, bool ExpandTables, string ExpandTableLabel, string Page)? _blockSettings;
+    private (MarkdownOptions? Options, string CopyCodeLabel, string FrontMatterMoreLabel, bool HandlesLinks, bool ZoomImages, bool ExpandTables, string ExpandTableLabel, string Page)? _blockSettings;
 
     /// <summary>How many times a top-level block has rendered, for tests.</summary>
     internal int BlockRenderCount { get; set; }
@@ -35,7 +35,7 @@ public partial class MarkdownViewer
     /// </summary>
     private int BlockGeneration()
     {
-        var settings = (_parsedOptions, CopyCodeLabel, HandlesLinks, ZoomImages, ExpandTables, ExpandTableLabel, AnchorHref(""));
+        var settings = (_parsedOptions, CopyCodeLabel, FrontMatterMoreLabel, HandlesLinks, ZoomImages, ExpandTables, ExpandTableLabel, AnchorHref(""));
         if (_blockSettings != settings)
         {
             _blockSettings = settings;

@@ -63,6 +63,7 @@ internal static class NodeTree
         AlertNode alert => alert.Blocks,
         AlignedBlockNode aligned => aligned.Blocks,
         DetailsNode details => [.. details.Summary, .. details.Blocks],
+        FrontMatterNode frontMatter => [.. frontMatter.Fields.SelectMany(field => field.Value)],
         TableNode table => [.. table.HeaderRows, .. table.Rows],
         TableRowNode row => row.Cells,
         TableCellNode cell => cell.Inlines,

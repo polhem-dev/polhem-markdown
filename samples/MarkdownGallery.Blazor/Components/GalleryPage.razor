@@ -6,6 +6,8 @@
     <div class="bar">
         <label><input type="checkbox" @bind="_dark" /> Dark</label>
         <label><input type="checkbox" @bind="_edit" /> Edit</label>
+        @* The post shows its front matter at the top. *@
+        <label><input type="checkbox" @bind="_post" @bind:after="SwitchSampleAsync" /> Post</label>
         <button type="button" @onclick="Replay">Replay</button>
         @if (_edit)
         {
@@ -72,6 +74,7 @@
     private string? _status;
     private bool _dark;
     private bool _edit;
+    private bool _post;
     private MarkdownEditor? _editor;
     private MarkdownViewer? _viewer;
     private Pane _leader = Pane.Editor;
@@ -221,7 +224,7 @@
 
     private static MarkdownOptions CreateOptions()
     {
-        var options = new MarkdownOptions();
+        var options = new MarkdownOptions { ShowFrontMatter = true };
         options.AllowedLinkSchemes.Add("polhem");
         return options;
     }
@@ -243,12 +246,21 @@
         },
     ];
 
+    private string Sample => _post ? MarkdownGallery.SampleText.Post : MarkdownGallery.SampleText.Markdown;
+
+    private async Task SwitchSampleAsync()
+    {
+        await StopReplayAsync();
+        _streaming = false;
+        _markdown = _preview = Sample;
+    }
+
     private async Task Replay()
     {
         await StopReplayAsync();
         _replay = new CancellationTokenSource();
         var token = _replay.Token;
-        var text = MarkdownGallery.SampleText.Markdown;
+        var text = Sample;
 
         // While the reply arrives, the viewer closes the syntax it leaves open; at its end, the text shows as written.
         _streaming = true;

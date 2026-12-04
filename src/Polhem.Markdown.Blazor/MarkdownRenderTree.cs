@@ -127,6 +127,9 @@ internal sealed partial class MarkdownRenderTree
             case TableNode table:
                 Table(table);
                 break;
+            case FrontMatterNode frontMatter:
+                FrontMatter(frontMatter);
+                break;
             case ThematicBreakNode:
                 _builder.OpenElement(0, "hr");
                 _builder.CloseElement();

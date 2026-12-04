@@ -30,7 +30,9 @@ public class AccessibilityTests : BunitContext
             {
                 continue;
             }
-            var viewer = Render<MarkdownViewer>(parameters => parameters.Add(component => component.Markdown, markdown));
+            var viewer = Render<MarkdownViewer>(parameters => parameters
+                .Add(component => component.Markdown, markdown)
+                .Add(component => component.Options, ModelNodeTypes.AllNodesOptions()));
             if (!HasRole(viewer, role))
             {
                 missing.Add(type.Name + " as " + role);
@@ -58,7 +60,7 @@ public class AccessibilityTests : BunitContext
         AccessibleRole.HeaderCell => viewer.FindAll("th").Count > 0,
         AccessibleRole.Cell => viewer.FindAll("td").Count > 0,
         AccessibleRole.Image => viewer.FindAll("img[alt]").Any(image => image.GetAttribute("alt")!.Length > 0),
-        AccessibleRole.Group => viewer.FindAll("blockquote, [role=note]").Count > 0,
+        AccessibleRole.Group => viewer.FindAll("blockquote, [role=note], [role=group]").Count > 0,
         AccessibleRole.Disclosure => viewer.FindAll("details > summary").Count > 0,
         AccessibleRole.Separator => viewer.FindAll("hr").Count > 0,
         AccessibleRole.Formula => viewer.FindAll("math").Count > 0,

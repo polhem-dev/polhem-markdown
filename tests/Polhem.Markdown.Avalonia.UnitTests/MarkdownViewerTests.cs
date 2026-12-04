@@ -14,7 +14,7 @@ public class MarkdownViewerTests(HeadlessSession session)
     [Fact(DisplayName = "The viewer draws every node type of the model, so the front ends cannot drift apart")]
     public Task Render_AllNodesSample_DrawsEveryNodeType() => session.RunAsync(() =>
     {
-        var (_, viewer) = Show(ModelNodeTypes.AllNodesMarkdown());
+        var (_, viewer) = Show(ModelNodeTypes.AllNodesMarkdown(), ModelNodeTypes.AllNodesOptions());
 
         Assert.Equal(ModelNodeTypes.All.OrderBy(type => type.Name), viewer.RenderedNodeTypes.OrderBy(type => type.Name));
     });

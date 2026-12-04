@@ -10,7 +10,7 @@ public class MarkdownHtmlTests
     private static HtmlWriter WriteAllNodes()
     {
         var writer = new HtmlWriter(new StringBuilder(), new MarkdownHtmlOptions());
-        writer.Document(MarkdownModelBuilder.Build(ModelNodeTypes.AllNodesMarkdown(), new MarkdownOptions()));
+        writer.Document(MarkdownModelBuilder.Build(ModelNodeTypes.AllNodesMarkdown(), ModelNodeTypes.AllNodesOptions()));
         return writer;
     }
 
@@ -267,5 +267,38 @@ public class MarkdownHtmlTests
             count++;
         }
         return count;
+    }
+
+    [Fact(DisplayName = "A page takes its title from the front matter before the first heading, and the option's title first")]
+    public void ToPage_Title_FromFrontMatter()
+    {
+        const string Markdown = "---\ntitle: \"From <front> matter\"\n---\n# Heading";
+
+        Assert.Contains("<title>From &lt;front&gt; matter</title>", MarkdownHtml.ToPage(Markdown), StringComparison.Ordinal);
+        Assert.Contains("<title>Given</title>", MarkdownHtml.ToPage(Markdown, htmlOptions: new MarkdownHtmlOptions { Title = "Given" }), StringComparison.Ordinal);
+        Assert.Contains("<title>Heading</title>", MarkdownHtml.ToPage("+++\ndate = 2024-05-01\n+++\n# Heading"), StringComparison.Ordinal);
+    }
+
+    [Fact(DisplayName = "Front matter is written as the viewer's block, with its fields open, and its text encoded")]
+    public void ToFragment_FrontMatter()
+    {
+        const string Markdown = "---\ntitle: A <post>\ndate: 2024-05-01\nauthor: Jane\ntags: [a, b]\nhome: https://example.com/\nmap:\n  k: v\n---\nText.";
+
+        var html = MarkdownHtml.ToFragment(Markdown, new MarkdownOptions { ShowFrontMatter = true });
+
+        Assert.Equal(
+            "<div class=\"pmd\"><div class=\"pmd-front-matter\" role=\"group\"><p class=\"pmd-front-matter-title\">A &lt;post&gt;</p>"
+            + "<p class=\"pmd-front-matter-byline\"><span>2024-05-01 &#183; Jane</span><span class=\"pmd-front-matter-tag\">a</span>"
+            + "<span class=\"pmd-front-matter-tag\">b</span></p><dl class=\"pmd-front-matter-fields\"><dt>home</dt><dd>"
+            + "<a href=\"https://example.com/\" target=\"_blank\" rel=\"noopener noreferrer\">https://example.com/</a></dd>"
+            + "<dt>map</dt><dd><code>k: v</code></dd></dl></div><p>Text.</p></div>",
+            html);
+    }
+
+    [Fact(DisplayName = "With the option off, a text with front matter is written as the same text without it")]
+    public void ToFragment_FrontMatterHidden_SameAsWithout()
+    {
+        Assert.Equal(MarkdownHtml.ToFragment("Text."), MarkdownHtml.ToFragment("---\ntitle: x\n---\nText."));
+        Assert.Equal(MarkdownHtml.ToFragment("Text."), MarkdownHtml.ToFragment("+++\ntitle = 'x'\n+++\nText."));
     }
 }

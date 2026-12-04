@@ -35,7 +35,7 @@ public class AccessibilityTests(HeadlessSession session)
             {
                 continue;
             }
-            var (window, viewer) = Show(markdown);
+            var (window, viewer) = Show(markdown, ModelNodeTypes.AllNodesOptions());
             if (!Peers(viewer).Any(peer => RoleOf(peer, viewer) == role))
             {
                 missing.Add(type.Name + " as " + role);

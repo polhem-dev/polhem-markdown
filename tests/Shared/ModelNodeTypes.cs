@@ -20,6 +20,11 @@ internal static class ModelNodeTypes
         .Where(type => typeof(IFormulaItem).IsAssignableFrom(type) && !type.IsInterface && !type.IsAbstract)
         .ToHashSet();
 
+    /// <summary>
+    /// The options that show every node type of AllNodes.md, front matter included, which is hidden by default.
+    /// </summary>
+    public static MarkdownOptions AllNodesOptions() => new() { ShowFrontMatter = true };
+
     /// <summary>The contents of AllNodes.md, which is copied next to each test assembly.</summary>
     public static string AllNodesMarkdown() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "AllNodes.md"));
 }

@@ -21,6 +21,8 @@
     --pmd-diagram-bg the background a Mermaid diagram is drawn on, which its fills are mixed with and which hides the
                      lines behind its labels; otherwise the page's Canvas. Set it when the page's background is not
                      Canvas, as on a dark page that does not set color-scheme
+    --pmd-tag-bg     the background of the tags of front matter (MarkdownOptions.ShowFrontMatter); otherwise
+                     --pmd-code-bg
     --pmd-outline-bg the background of a MarkdownReader's table of contents, which must hide the text under it when it
                      slides out, and of the sheet a table opened over the page is on
 
@@ -61,12 +63,12 @@
 
 /* Blocks carry no margins of their own; space between siblings comes from the rule after this one. */
 .pmd :where(p, h1, h2, h3, h4, h5, h6, ul, ol, li, blockquote, pre, table, hr, .pmd-code, .pmd-table, .pmd-table-frame, .pmd-diagram,
-  .pmd-align-center, .pmd-align-right, .pmd-details, .pmd-math) {
+  .pmd-align-center, .pmd-align-right, .pmd-details, .pmd-math, .pmd-front-matter) {
   margin: 0;
 }
 
 .pmd :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, hr, .pmd-code, .pmd-table, .pmd-table-frame, .pmd-diagram,
-  .pmd-align-center, .pmd-align-right, .pmd-details, .pmd-math, summary)
+  .pmd-align-center, .pmd-align-right, .pmd-details, .pmd-math, .pmd-front-matter, summary)
   + :where(p, h1, h2, h3, h4, h5, h6, ul, ol, blockquote, hr, .pmd-code, .pmd-table, .pmd-table-frame, .pmd-diagram, .pmd-align-center,
   .pmd-align-right, .pmd-details, .pmd-math) {
   margin-top: 8px;
@@ -98,6 +100,71 @@
 
 .pmd .pmd-details > summary {
   cursor: pointer;
+}
+
+/* Front matter (MarkdownOptions.ShowFrontMatter): the title as a level-one heading, a line of small, faded text with the
+   date, the authors and the tags, and the other fields in a list of keys and values, behind a toggle in the viewer. The
+   Avalonia viewer draws the same sizes and spaces (MarkdownRenderer.FrontMatter.cs). */
+.pmd .pmd-front-matter {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--pmd-rule, rgba(128, 128, 128, 0.35));
+}
+
+.pmd .pmd-front-matter > * {
+  margin: 0;
+}
+
+.pmd .pmd-front-matter-title {
+  font-size: 1.5em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.pmd .pmd-front-matter-byline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  font-size: 0.85em;
+}
+
+.pmd .pmd-front-matter-byline > :not(.pmd-front-matter-tag),
+.pmd .pmd-front-matter-more > summary,
+.pmd .pmd-front-matter-fields > dt {
+  opacity: 0.7;
+}
+
+.pmd .pmd-front-matter-tag {
+  background: var(--pmd-tag-bg, var(--pmd-code-bg, rgba(128, 128, 128, 0.12)));
+  border-radius: 8px;
+  padding: 0 8px;
+}
+
+.pmd .pmd-front-matter-more > summary {
+  cursor: pointer;
+  font-size: 0.85em;
+}
+
+.pmd .pmd-front-matter-fields {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px 16px;
+  margin: 4px 0 0;
+  font-size: 0.9em;
+}
+
+.pmd .pmd-front-matter-fields > dd {
+  margin: 0;
+}
+
+.pmd .pmd-front-matter-fields code {
+  display: block;
+  white-space: pre;
+  overflow-x: auto;
+  padding: 2px 6px;
 }
 
 .pmd kbd {

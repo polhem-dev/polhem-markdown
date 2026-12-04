@@ -1,8 +1,43 @@
 namespace MarkdownGallery;
 
-/// <summary>A reply that uses every kind of node the viewers draw, and the cases the safety policy handles.</summary>
+/// <summary>
+/// The texts the galleries show: <see cref="Markdown"/>, a reply that uses every kind of node the viewers draw and the
+/// cases the safety policy handles, and <see cref="Post"/>, a blog post with front matter.
+/// </summary>
 internal static class SampleText
 {
+    /// <summary>
+    /// A post as a static site generator such as Hugo or Jekyll reads it, its front matter shown with
+    /// <c>MarkdownOptions.ShowFrontMatter</c> (polhem-dev/polhem-markdown#195).
+    /// </summary>
+    public const string Post = """
+        ---
+        title: "Shipping the order form"
+        date: 2026-11-30
+        author: Polhem team
+        tags: [release, forms, markdown]
+        description: >-
+          How the order form went from a draft in a reply
+          to the form the warehouse uses every day.
+        draft: false
+        canonical: https://example.com/posts/order-form
+        cover:
+          image: /images/order-form.png
+          alt: The order form on a tablet
+        ---
+        The title, the date, the author and the tags above come from the post's front matter. The other fields are behind
+        **More**, and a field that cannot be read would show as code instead.
+
+        ## What changed
+
+        - Orders are numbered when they are saved.
+        - Totals round to two places.
+
+        ## Next
+
+        Read the [release notes](https://github.com/polhem-dev/polhem-markdown) for the details.
+        """;
+
     public const string Markdown = """
         # Order form draft
 

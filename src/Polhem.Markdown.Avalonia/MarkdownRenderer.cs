@@ -50,6 +50,7 @@ internal sealed partial class MarkdownRenderer
             AlignedBlockNode aligned => Aligned(aligned, depth),
             DetailsNode details => Details(details, depth),
             TableNode table => Table(table),
+            FrontMatterNode frontMatter => FrontMatter(frontMatter),
             ThematicBreakNode => Expose(Rule(), AutomationControlType.Separator),
             FootnotesNode footnotes => Footnotes(footnotes, depth),
             _ => null,

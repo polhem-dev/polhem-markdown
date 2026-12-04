@@ -166,3 +166,13 @@ test("Matching case, finding nothing, and clearing take the highlights away", ()
   assert.equal(highlights.size, 0);
   assert.deepEqual(viewer.findStep(root, 1), [0, 0]);
 });
+
+test("Find passes over front matter, which is not part of the document's text (polhem-dev/polhem-markdown#195)", () => {
+  const root = el("div", { class: "pmd" },
+    el("div", { class: "pmd-front-matter", role: "group" },
+      el("p", { class: "pmd-front-matter-title" }, text("An order")),
+      el("dl", { class: "pmd-front-matter-fields" }, el("dt", {}, text("order")), el("dd", {}, text("1")))),
+    el("p", {}, text("The order.")));
+
+  assert.deepEqual(viewer.find(root, "order", false), [1, 1]);
+});

@@ -5,7 +5,9 @@ using Polhem.Markdown.Model;
 // Parses a text with every kind of node the model has and checks that each one came out.
 const string Markdown = """
     ---
-    title: front matter, which is hidden
+    title: Front matter, shown with ShowFrontMatter
+    tags: [aot, smoke]
+    homepage: https://example.com/
     ---
     # Heading :tada:
 
@@ -80,7 +82,7 @@ const string Markdown = """
     [^n]: The note.
     """;
 
-var document = MarkdownModelBuilder.Build(Markdown, new MarkdownOptions());
+var document = MarkdownModelBuilder.Build(Markdown, new MarkdownOptions { ShowFrontMatter = true });
 
 var found = new HashSet<Type>();
 foreach (var block in document.Blocks)
@@ -94,7 +96,7 @@ Type[] expected =
     typeof(CodeBlockNode), typeof(DiagramNode), typeof(TableNode), typeof(TableRowNode), typeof(TableCellNode), typeof(ThematicBreakNode),
     typeof(TextNode), typeof(EmphasisNode), typeof(CodeSpanNode), typeof(LinkNode), typeof(AnchorLinkNode), typeof(ImageNode), typeof(LineBreakNode),
     typeof(FootnotesNode), typeof(FootnoteNode), typeof(FootnoteReferenceNode), typeof(FootnoteBackLinkNode),
-    typeof(AlignedBlockNode), typeof(DetailsNode), typeof(MathNode), typeof(MathBlockNode),
+    typeof(AlignedBlockNode), typeof(DetailsNode), typeof(MathNode), typeof(MathBlockNode), typeof(FrontMatterNode),
 ];
 var missing = expected.Where(type => !found.Contains(type)).Select(type => type.Name).ToList();
 if (missing.Count > 0)
@@ -130,14 +132,14 @@ if (missingKinds.Count > 0)
 
 // The HTML export writes the same text from the model, with the viewer's stylesheet, which is an embedded resource the
 // trimmer must keep, and an image embedded through the host's callback.
-var page = MarkdownHtml.ToPage(Markdown, htmlOptions: new MarkdownHtmlOptions
+var page = MarkdownHtml.ToPage(Markdown, new MarkdownOptions { ShowFrontMatter = true }, new MarkdownHtmlOptions
 {
     ImageContent = _ => new MarkdownImageContent("image/png", new byte[] { 1, 2, 3 }),
 });
 string[] expectedMarkup =
 [
     "<!DOCTYPE html>", ".pmd .pmd-alert-note {", "<h1 id=\"heading", "<span class=\"pmd-tk-keyword\">var</span>",
-    "<div class=\"pmd-diagram\"><svg", "<math", "src=\"data:image/png;base64,AQID\"", "<section class=\"pmd-footnotes\">",
+    "<div class=\"pmd-diagram\"><svg", "<math", "<title>Front matter, shown with ShowFrontMatter</title>", "<dl class=\"pmd-front-matter-fields\">", "src=\"data:image/png;base64,AQID\"", "<section class=\"pmd-footnotes\">",
 ];
 var missingMarkup = expectedMarkup.Where(markup => !page.Contains(markup, StringComparison.Ordinal)).ToList();
 if (missingMarkup.Count > 0 || page.Contains("<script", StringComparison.OrdinalIgnoreCase))
@@ -162,6 +164,7 @@ void Collect(MarkdownNode node)
         AlertNode alert => alert.Blocks,
         AlignedBlockNode aligned => aligned.Blocks,
         DetailsNode details => details.Summary.Concat<MarkdownNode>(details.Blocks),
+        FrontMatterNode frontMatter => frontMatter.Fields.SelectMany(field => field.Value),
         TableNode table => table.HeaderRows.Concat(table.Rows),
         TableRowNode row => row.Cells,
         TableCellNode cell => cell.Inlines,

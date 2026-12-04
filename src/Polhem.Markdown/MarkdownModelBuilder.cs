@@ -8,6 +8,7 @@ using Markdig.Extensions.Yaml;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using Polhem.Markdown.Diagrams;
+using Polhem.Markdown.FrontMatter;
 using Polhem.Markdown.Highlighting;
 using Polhem.Markdown.Model;
 
@@ -27,8 +28,9 @@ namespace Polhem.Markdown;
 /// the same text (<c>#id</c>), which moves to that heading; a node this builder does not know shows as its source text.
 /// Footnotes that are referenced show at the end, numbered by their first reference, as on GitHub; a reference to a note
 /// that is not defined shows as written. Link reference definitions are not shown, as in any Markdown renderer, and
-/// neither is YAML front matter. Inline syntax nested deeper than <see cref="MaxInlineDepth"/> levels, such as emphasis
-/// inside emphasis, shows the rest as written, so the model stays shallow enough for every viewer to render.
+/// neither is front matter unless <see cref="MarkdownOptions.ShowFrontMatter"/> is set. Inline syntax nested deeper than
+/// <see cref="MaxInlineDepth"/> levels, such as emphasis inside emphasis, shows the rest as written, so the model stays
+/// shallow enough for every viewer to render.
 /// </remarks>
 internal sealed partial class MarkdownModelBuilder
 {
@@ -42,6 +44,9 @@ internal sealed partial class MarkdownModelBuilder
     private readonly HashSet<string> _ids = [];
     private readonly Dictionary<Footnote, int> _noteNumbers = [];
     private readonly Dictionary<int, int> _backLinkPositions = [];
+
+    /// <summary>The front matter of the text, read once for the build.</summary>
+    private MarkdownFrontMatter? _frontMatter;
 
     /// <summary>
     /// The deepest inline nesting the model keeps. Markdig nests emphasis as deep as the text asks, and the conversion and
@@ -70,9 +75,14 @@ internal sealed partial class MarkdownModelBuilder
         {
             return new DocumentNode([builder.WholeTextAsParagraph()]);
         }
+        builder._frontMatter = document.Count > 0 ? MarkdownFrontMatter.Of(document[0]) : null;
         builder.AssignHeadingIds(document);
         builder.NumberFootnotes(document);
-        return new DocumentNode(builder.Blocks(document)) { Headings = builder._headings };
+        return new DocumentNode(builder.Blocks(document))
+        {
+            Headings = builder._headings,
+            FrontMatterTitle = builder._frontMatter?.Title,
+        };
     }
 
     private ParagraphNode WholeTextAsParagraph()
@@ -105,9 +115,9 @@ internal sealed partial class MarkdownModelBuilder
             when ReferenceEquals(inline.LastChild, display) => FormulaBlockOrCode(Range(paragraph), display.Content.ToString()),
         HeadingBlock heading => new HeadingNode(Range(heading), heading.Level, Inlines(heading.Inline), _headingIds.GetValueOrDefault(heading, "")),
         ParagraphBlock paragraph => new ParagraphNode(Range(paragraph), Inlines(paragraph.Inline)),
-        // NOTE: front matter is metadata for tools, not part of the document, so it is hidden. GitHub shows it as a
-        // table; hiding it is a deliberate difference. Markdig reads it as a kind of code block, so it comes first.
-        YamlFrontMatterBlock => null,
+        // NOTE: front matter is metadata for tools, not part of the document, so it is hidden unless the host asks for it
+        // (see `FrontMatter`). Markdig reads it as a kind of code block, so it comes first.
+        YamlFrontMatterBlock or TomlFrontMatterBlock => FrontMatter((LeafBlock)block),
         FencedCodeBlock fenced => FencedCode(fenced),
         CodeBlock code => new CodeBlockNode(Range(code), "", code.Lines.ToString(), []),
         AlertBlock alert => Alert(alert),

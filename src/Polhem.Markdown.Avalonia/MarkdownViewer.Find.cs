@@ -186,7 +186,7 @@ public partial class MarkdownViewer : IFindBarOwner
         {
             return;
         }
-        foreach (var text in _panel.GetLogicalDescendants().OfType<MarkdownTextBlock>())
+        foreach (var text in _panel.GetLogicalDescendants().OfType<MarkdownTextBlock>().Where(text => !text.IsExcludedFromFind))
         {
             foreach (var (start, length) in text.Find(_findQuery, _findMatchCase))
             {
