@@ -20,6 +20,17 @@ internal static class EmojiText
     /// <summary>The platforms' color emoji fonts: macOS, Windows, then Linux. Avalonia uses the first one installed.</summary>
     public static FontFamily FontFamily { get; } = new("Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji");
 
+    /// <summary>
+    /// The weight emoji sequences are drawn at, whatever the weight of the text around them.
+    /// </summary>
+    /// <remarks>
+    /// NOTE: a colour emoji font has one weight, so in bold text Avalonia would make the glyphs bold by the drawing
+    /// (<see cref="FontSimulations.Bold"/>, which sets Skia's <c>SKFont.Embolden</c>). Skia's PDF backend in SkiaSharp
+    /// 3.119 draws an emboldened glyph from its outline, and a colour emoji glyph has none, so the sequence was missing
+    /// from a PDF (polhem-dev/polhem-markdown#184). A colour emoji has no bolder form, so this changes nothing on screen.
+    /// </remarks>
+    public static FontWeight FontWeight => FontWeight.Normal;
+
     private const int VariationSelector16 = 0xFE0F;
     private const int ZeroWidthJoiner = 0x200D;
     private const int CombiningKeycap = 0x20E3;

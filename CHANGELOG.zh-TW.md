@@ -9,6 +9,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Avalonia 檢視器與編輯器在粗體文字與標題中，以一般粗細繪製 `1️⃣`、`❤️` 這類表情符號序列。原本它們會被模擬加粗，
+  而 Skia 的 PDF 後端畫不出模擬加粗的彩色表情符號，匯出的 PDF 裡就少了它們（#184）。
+
 ## [0.9.0] - 2026-12-02
 
 詳細內容：[docs/zh-TW/changelogs/0.9.0.md](docs/zh-TW/changelogs/0.9.0.md)

@@ -6,7 +6,7 @@ namespace Polhem.Markdown.Avalonia;
 
 /// <summary>
 /// Draws the emoji sequences of a <see cref="MarkdownEditor"/>'s lines in <see cref="EmojiText.FontFamily"/>, as the
-/// viewer draws them, keeping the weight and style the syntax colours gave them. Only the font changes, not the text or
+/// viewer draws them, at <see cref="EmojiText.FontWeight"/> and keeping the style the syntax colours gave them. Only the font changes, not the text or
 /// the caret positions; <c>EmojiSequenceTests.Editor_KeepsTextAndCaretPositions</c> checks both.
 /// </summary>
 internal sealed class EmojiColorizer : DocumentColorizingTransformer
@@ -21,7 +21,7 @@ internal sealed class EmojiColorizer : DocumentColorizingTransformer
             {
                 var typeface = element.TextRunProperties.Typeface;
                 element.TextRunProperties.SetTypeface(
-                    new Typeface(EmojiText.FontFamily, typeface.Style, typeface.Weight, typeface.Stretch));
+                    new Typeface(EmojiText.FontFamily, typeface.Style, EmojiText.FontWeight, typeface.Stretch));
             });
         }
     }

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
+using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
 using AvaloniaEdit.Rendering;
 using static Polhem.Markdown.Avalonia.UnitTests.ViewerHost;
@@ -50,7 +51,7 @@ public class EmojiSequenceTests(HeadlessSession session)
             EmojiText.Find(text));
     }
 
-    [Fact(DisplayName = "The editor draws each emoji sequence in the emoji font, the text around it in its own font")]
+    [Fact(DisplayName = "The editor draws each emoji sequence in the emoji font at normal weight, the text around it in its own font")]
     public Task Editor_DrawsSequencesInEmojiFont() => session.RunAsync(() =>
     {
         var line = $"# {Keycap1} 我踩過的坑 {KeycapHash} {Technologist} {FlagTaiwan} {ThumbsUpMediumSkin} {RedHeart}";
@@ -61,7 +62,7 @@ public class EmojiSequenceTests(HeadlessSession session)
             var element = ElementAt(editor, line.IndexOf(sequence, StringComparison.Ordinal));
             Assert.Equal(sequence.Length, element.DocumentLength);
             Assert.Same(EmojiText.FontFamily, element.TextRunProperties.Typeface.FontFamily);
-            Assert.Equal(FontWeight.Bold, element.TextRunProperties.Typeface.Weight);
+            Assert.Equal(FontWeight.Normal, element.TextRunProperties.Typeface.Weight);
         }
 
         Assert.Same(editor.CodeFontFamily, ElementAt(editor, line.IndexOf('我', StringComparison.Ordinal)).TextRunProperties.Typeface.FontFamily);
@@ -100,7 +101,44 @@ public class EmojiSequenceTests(HeadlessSession session)
         Assert.Equal([Keycap1, " x ", KeycapHash, " ", Technologist], runs.Select(run => run.Text));
         Assert.All(runs, run => Assert.Equal(
             EmojiText.Find(run.Text!).Count == 1, ReferenceEquals(EmojiText.FontFamily, run.FontFamily)));
-        Assert.Equal(FontWeight.Bold, runs.Single(run => run.Text == KeycapHash).FontWeight);
+        Assert.Equal(FontWeight.Normal, runs.Single(run => run.Text == KeycapHash).FontWeight);
+    });
+
+    [Fact(DisplayName = "In a heading and in bold text, the viewer draws each emoji sequence at normal weight")]
+    public Task Viewer_BoldText_SequencesAtNormalWeight() => session.RunAsync(() =>
+    {
+        var (_, viewer) = Show($"# {Keycap1} heading {FlagTaiwan}\n\n**bold {RedHeart} {Technologist}** and {ThumbsUpMediumSkin}");
+
+        var blocks = Blocks(viewer).Cast<TextBlock>().ToList();
+        var heading = Runs(blocks[0].Inlines!).ToList();
+        var paragraph = Runs(blocks[1].Inlines!).ToList();
+        Assert.All(
+            heading.Concat(paragraph).Where(run => EmojiText.Find(run.Text!).Count == 1),
+            run => Assert.Equal(FontWeight.Normal, run.FontWeight));
+        Assert.True(blocks[0].FontWeight > FontWeight.Normal);
+        Assert.Equal(FontWeight.Bold, paragraph.Single(run => run.Text == "bold ").FontWeight);
+    });
+
+    [Fact(DisplayName = "Where a colour emoji font is installed, an emoji sequence in bold text is laid out without simulated bold")]
+    public Task Viewer_BoldText_SequencesNotEmboldened() => session.RunAsync(() =>
+    {
+        var (_, viewer) = Show($"# {Keycap1} heading\n\n**bold {KeycapHash} {Technologist} {FlagTaiwan} {ThumbsUpMediumSkin} {RedHeart}**");
+
+        var emojiFamilies = EmojiText.FontFamily.FamilyNames.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var sequences = Blocks(viewer).Cast<TextBlock>()
+            .SelectMany(block => block.TextLayout.TextLines)
+            .SelectMany(line => line.TextRuns)
+            .OfType<ShapedTextRun>()
+            .Where(run => EmojiText.Find(run.Text.ToString()).Count == 1)
+            .ToList();
+        Assert.Equal(6, sequences.Count);
+
+        // NOTE: without a colour emoji font, as on the Linux CI runners, the sequence is laid out in whatever font has
+        // its characters, so there is nothing to check here. The test above covers the weight the runs ask for.
+        foreach (var run in sequences.Where(run => emojiFamilies.Contains(run.GlyphRun.GlyphTypeface.FamilyName)))
+        {
+            Assert.Equal(FontSimulations.None, run.GlyphRun.GlyphTypeface.FontSimulations);
+        }
     });
 
     [Fact(DisplayName = "With a CJK font family, the viewer splits out emoji sequences and CJK text alike")]
