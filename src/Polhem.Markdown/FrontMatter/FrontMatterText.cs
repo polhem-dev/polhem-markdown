@@ -27,20 +27,25 @@ internal static class FrontMatterText
     public static int QuoteEnd(string text, int start, bool escapes, bool doubledQuotes = true)
     {
         var quote = text[start];
-        for (var index = start + 1; index < text.Length; index++)
+        var index = start + 1;
+        while (index < text.Length)
         {
-            if (escapes && text[index] == '\\')
+            var c = text[index];
+            if (escapes && c == '\\')
+            {
+                index += 2;
+            }
+            else if (c != quote)
             {
                 index++;
             }
-            else if (text[index] == quote)
+            else if (escapes || !doubledQuotes || index + 1 >= text.Length || text[index + 1] != quote)
             {
-                if (!escapes && doubledQuotes && index + 1 < text.Length && text[index + 1] == quote)
-                {
-                    index++;
-                    continue;
-                }
                 return index;
+            }
+            else
+            {
+                index += 2;
             }
         }
         return -1;
@@ -66,42 +71,36 @@ internal static class FrontMatterText
     public static int FlowEnd(string text, bool yaml)
     {
         var depth = 0;
-        for (var index = 0; index < text.Length; index++)
+        var index = 0;
+        while (index < text.Length)
         {
             var c = text[index];
-            switch (c)
+            if (IsQuoteStart(text, index))
             {
-                case '"' or '\'' when StartsValue(text, index):
-                    var end = QuoteEnd(text, index, escapes: c == '"', doubledQuotes: yaml);
-                    if (end < 0)
-                    {
-                        return -1;
-                    }
-                    index = end;
-                    break;
-                case '#' when index > 0 && text[index - 1] is ' ' or '\t' or '\n' or ',' or '[':
-                    var lineEnd = text.IndexOf('\n', index);
-                    if (lineEnd < 0)
-                    {
-                        return -1;
-                    }
-                    index = lineEnd;
-                    break;
-                case '[' or '{':
-                    depth++;
-                    break;
-                case ']' or '}':
-                    depth--;
-                    if (depth == 0)
-                    {
-                        return index + 1;
-                    }
-                    if (depth < 0)
-                    {
-                        return -1;
-                    }
-                    break;
+                var end = QuoteEnd(text, index, escapes: c == '"', doubledQuotes: yaml);
+                if (end < 0)
+                {
+                    return -1;
+                }
+                index = end + 1;
+                continue;
             }
+            if (IsCommentStart(text, index))
+            {
+                var lineEnd = text.IndexOf('\n', index);
+                if (lineEnd < 0)
+                {
+                    return -1;
+                }
+                index = lineEnd + 1;
+                continue;
+            }
+            depth += Depth(c);
+            if (c is ']' or '}' && depth <= 0)
+            {
+                return depth == 0 ? index + 1 : -1;
+            }
+            index++;
         }
         return -1;
     }
@@ -111,44 +110,54 @@ internal static class FrontMatterText
     {
         var parts = new List<string>();
         var depth = 0;
-        var current = new System.Text.StringBuilder();
-        for (var index = 0; index < text.Length; index++)
+        var current = new StringBuilder();
+        var index = 0;
+        while (index < text.Length)
         {
             var c = text[index];
-            if (c is '"' or '\'' && StartsValue(text, index))
+            if (IsQuoteStart(text, index))
             {
                 var end = QuoteEnd(text, index, escapes: c == '"', doubledQuotes: yaml);
                 end = end < 0 ? text.Length - 1 : end;
                 current.Append(text, index, end - index + 1);
-                index = end;
+                index = end + 1;
                 continue;
             }
-            if (c == '#' && (index == 0 || text[index - 1] is ' ' or '\t' or '\n' or ','))
+            if (IsCommentStart(text, index))
             {
                 var lineEnd = text.IndexOf('\n', index);
-                index = lineEnd < 0 ? text.Length : lineEnd;
+                index = lineEnd < 0 ? text.Length : lineEnd + 1;
                 current.Append('\n');
                 continue;
             }
-            if (c is '[' or '{')
-            {
-                depth++;
-            }
-            else if (c is ']' or '}')
-            {
-                depth--;
-            }
-            else if (c == ',' && depth == 0)
+            index++;
+            depth += Depth(c);
+            if (c == ',' && depth == 0)
             {
                 parts.Add(current.ToString());
                 current.Clear();
-                continue;
             }
-            current.Append(c);
+            else
+            {
+                current.Append(c);
+            }
         }
         parts.Add(current.ToString());
         return parts;
     }
+
+    private static int Depth(char c) => c switch
+    {
+        '[' or '{' => 1,
+        ']' or '}' => -1,
+        _ => 0,
+    };
+
+    private static bool IsQuoteStart(string text, int index) => text[index] is '"' or '\'' && StartsValue(text, index);
+
+    /// <summary>Whether a <c>#</c> at <paramref name="index"/> starts a comment: it follows white space or punctuation that ends a value.</summary>
+    private static bool IsCommentStart(string text, int index) =>
+        text[index] == '#' && (index == 0 || text[index - 1] is ' ' or '\t' or '\n' or ',' or '[');
 
     /// <summary>
     /// Whether the character at <paramref name="index"/> starts a value of a flow collection, where a quote opens a
