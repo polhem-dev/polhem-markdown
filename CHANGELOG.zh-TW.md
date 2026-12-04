@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-04
+
+詳細內容：[docs/zh-TW/changelogs/0.9.1.md](docs/zh-TW/changelogs/0.9.1.md)
+
 - Avalonia 檢視器與編輯器在粗體文字與標題中，以一般粗細繪製 `1️⃣`、`❤️` 這類表情符號序列。原本它們會被模擬加粗，
   而 Skia 的 PDF 後端畫不出模擬加粗的彩色表情符號，匯出的 PDF 裡就少了它們（#184）。
 
@@ -184,7 +188,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...HEAD
+[0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.3...v0.8.0
 [0.7.3]: https://github.com/polhem-dev/polhem-markdown/compare/v0.7.2...v0.7.3
