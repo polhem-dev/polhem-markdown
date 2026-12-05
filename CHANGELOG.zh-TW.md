@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
+詳細內容：[docs/zh-TW/changelogs/0.11.0.md](docs/zh-TW/changelogs/0.11.0.md)
+
 - 可以顯示與讀取 front matter。`MarkdownOptions.ShowFrontMatter`（預設關閉）會讓兩個檢視器與 `MarkdownHtml` 顯示文字最上方的
   YAML 或 TOML 區塊：標題、含日期、作者與標籤的署名列，其餘欄位收在「More」切換鈕後面（`FrontMatterMoreLabel`）。
   `MarkdownFrontMatter.Read` 不必渲染就能讀取欄位，`ToPage` 也會以 `title` 欄位作為網頁標題。現在也認得 TOML front
@@ -207,7 +211,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...v0.9.0

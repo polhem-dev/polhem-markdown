@@ -32,6 +32,24 @@ Polhem.Markdown.MarkdownFormat.Quote = 11 -> Polhem.Markdown.MarkdownFormat
 Polhem.Markdown.MarkdownFormat.Strikethrough = 2 -> Polhem.Markdown.MarkdownFormat
 Polhem.Markdown.MarkdownFormat.Table = 14 -> Polhem.Markdown.MarkdownFormat
 Polhem.Markdown.MarkdownFormat.TaskList = 10 -> Polhem.Markdown.MarkdownFormat
+Polhem.Markdown.MarkdownFrontMatter
+Polhem.Markdown.MarkdownFrontMatter.Fields.get -> System.Collections.Generic.IReadOnlyList<Polhem.Markdown.MarkdownFrontMatterField!>!
+Polhem.Markdown.MarkdownFrontMatter.Format.get -> Polhem.Markdown.MarkdownFrontMatterFormat
+Polhem.Markdown.MarkdownFrontMatter.GetField(string! key) -> Polhem.Markdown.MarkdownFrontMatterField?
+Polhem.Markdown.MarkdownFrontMatter.Title.get -> string?
+Polhem.Markdown.MarkdownFrontMatterField
+Polhem.Markdown.MarkdownFrontMatterField.Items.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Polhem.Markdown.MarkdownFrontMatterField.Key.get -> string!
+Polhem.Markdown.MarkdownFrontMatterField.Kind.get -> Polhem.Markdown.MarkdownFrontMatterValueKind
+Polhem.Markdown.MarkdownFrontMatterField.Text.get -> string!
+Polhem.Markdown.MarkdownFrontMatterFormat
+Polhem.Markdown.MarkdownFrontMatterFormat.None = 0 -> Polhem.Markdown.MarkdownFrontMatterFormat
+Polhem.Markdown.MarkdownFrontMatterFormat.Toml = 2 -> Polhem.Markdown.MarkdownFrontMatterFormat
+Polhem.Markdown.MarkdownFrontMatterFormat.Yaml = 1 -> Polhem.Markdown.MarkdownFrontMatterFormat
+Polhem.Markdown.MarkdownFrontMatterValueKind
+Polhem.Markdown.MarkdownFrontMatterValueKind.List = 1 -> Polhem.Markdown.MarkdownFrontMatterValueKind
+Polhem.Markdown.MarkdownFrontMatterValueKind.Nested = 2 -> Polhem.Markdown.MarkdownFrontMatterValueKind
+Polhem.Markdown.MarkdownFrontMatterValueKind.Text = 0 -> Polhem.Markdown.MarkdownFrontMatterValueKind
 Polhem.Markdown.MarkdownHeading
 Polhem.Markdown.MarkdownHeading.<Clone>$() -> Polhem.Markdown.MarkdownHeading!
 Polhem.Markdown.MarkdownHeading.Deconstruct(out int Level, out string! Text, out string! Id, out int SourceOffset) -> void
@@ -69,6 +87,8 @@ Polhem.Markdown.MarkdownOptions.BaseUri.set -> void
 Polhem.Markdown.MarkdownOptions.MarkdownOptions() -> void
 Polhem.Markdown.MarkdownOptions.RenderMermaidDiagrams.get -> bool
 Polhem.Markdown.MarkdownOptions.RenderMermaidDiagrams.set -> void
+Polhem.Markdown.MarkdownOptions.ShowFrontMatter.get -> bool
+Polhem.Markdown.MarkdownOptions.ShowFrontMatter.set -> void
 Polhem.Markdown.MarkdownReplacement
 Polhem.Markdown.MarkdownReplacement.<Clone>$() -> Polhem.Markdown.MarkdownReplacement!
 Polhem.Markdown.MarkdownReplacement.Deconstruct(out int Start, out int Length, out string! Text) -> void
@@ -106,6 +126,7 @@ override Polhem.Markdown.MarkdownHeading.ToString() -> string!
 override Polhem.Markdown.MarkdownReplacement.Equals(object? obj) -> bool
 override Polhem.Markdown.MarkdownReplacement.GetHashCode() -> int
 override Polhem.Markdown.MarkdownReplacement.ToString() -> string!
+static Polhem.Markdown.MarkdownFrontMatter.Read(string! markdown) -> Polhem.Markdown.MarkdownFrontMatter!
 static Polhem.Markdown.MarkdownHeading.operator !=(Polhem.Markdown.MarkdownHeading? left, Polhem.Markdown.MarkdownHeading? right) -> bool
 static Polhem.Markdown.MarkdownHeading.operator ==(Polhem.Markdown.MarkdownHeading? left, Polhem.Markdown.MarkdownHeading? right) -> bool
 static Polhem.Markdown.MarkdownHtml.StyleSheet.get -> string!

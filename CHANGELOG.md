@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-05
+
+Details: [docs/en/changelogs/0.11.0.md](docs/en/changelogs/0.11.0.md)
+
 - Front matter can be shown and read. `MarkdownOptions.ShowFrontMatter` (off by default) shows the YAML or TOML block
   at the top of a text in both viewers and in `MarkdownHtml`: the title, a byline with the date, authors and tags, and
   the other fields behind a *More* toggle (`FrontMatterMoreLabel`). `MarkdownFrontMatter.Read` reads the fields without
@@ -241,7 +245,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.8.0...v0.9.0
