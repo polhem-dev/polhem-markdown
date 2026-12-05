@@ -179,6 +179,8 @@ Polhem.Markdown.Blazor.MarkdownViewer.FindPreviousAsync() -> System.Threading.Ta
 Polhem.Markdown.Blazor.MarkdownViewer.FirstVisibleSourceOffset.get -> int
 Polhem.Markdown.Blazor.MarkdownViewer.FirstVisibleSourceOffsetChanged.get -> Microsoft.AspNetCore.Components.EventCallback<int>
 Polhem.Markdown.Blazor.MarkdownViewer.FirstVisibleSourceOffsetChanged.set -> void
+Polhem.Markdown.Blazor.MarkdownViewer.FrontMatterMoreLabel.get -> string!
+Polhem.Markdown.Blazor.MarkdownViewer.FrontMatterMoreLabel.set -> void
 Polhem.Markdown.Blazor.MarkdownViewer.GetSelectedTextAsync() -> System.Threading.Tasks.Task<string!>!
 Polhem.Markdown.Blazor.MarkdownViewer.Headings.get -> System.Collections.Generic.IReadOnlyList<Polhem.Markdown.MarkdownHeading!>!
 Polhem.Markdown.Blazor.MarkdownViewer.HeldBackImages.get -> System.Collections.Generic.IReadOnlyList<System.Uri!>!

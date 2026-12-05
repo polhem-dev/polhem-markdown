@@ -250,6 +250,8 @@ Polhem.Markdown.Avalonia.MarkdownViewer.FindMatchBrush.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.FindMatchCount.get -> int
 Polhem.Markdown.Avalonia.MarkdownViewer.FindNext() -> bool
 Polhem.Markdown.Avalonia.MarkdownViewer.FindPrevious() -> bool
+Polhem.Markdown.Avalonia.MarkdownViewer.FrontMatterMoreLabel.get -> string!
+Polhem.Markdown.Avalonia.MarkdownViewer.FrontMatterMoreLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownViewer.GetSourceOffset(double verticalOffset) -> int?
 Polhem.Markdown.Avalonia.MarkdownViewer.GetVerticalOffset(int sourceOffset) -> double?
 Polhem.Markdown.Avalonia.MarkdownViewer.Headings.get -> System.Collections.Generic.IReadOnlyList<Polhem.Markdown.MarkdownHeading!>!
@@ -366,6 +368,7 @@ static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ExpandTablesProperty -> 
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FindBarLabelsProperty -> Avalonia.StyledProperty<System.Func<Polhem.Markdown.Avalonia.MarkdownFindBarItem, string?>?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FindCurrentMatchBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FindMatchBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
+static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FrontMatterMoreLabelProperty -> Avalonia.StyledProperty<string!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ImageActivatedEvent -> Avalonia.Interactivity.RoutedEvent<Polhem.Markdown.Avalonia.MarkdownImageActivatedEventArgs!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ImageSaveRequestedEvent -> Avalonia.Interactivity.RoutedEvent<Polhem.Markdown.Avalonia.MarkdownImageSaveRequestedEventArgs!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.IsStreamingProperty -> Avalonia.StyledProperty<bool>!

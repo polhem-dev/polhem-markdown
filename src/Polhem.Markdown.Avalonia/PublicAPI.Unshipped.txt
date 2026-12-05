@@ -1,4 +1,1 @@
 #nullable enable
-Polhem.Markdown.Avalonia.MarkdownViewer.FrontMatterMoreLabel.get -> string!
-Polhem.Markdown.Avalonia.MarkdownViewer.FrontMatterMoreLabel.set -> void
-static readonly Polhem.Markdown.Avalonia.MarkdownViewer.FrontMatterMoreLabelProperty -> Avalonia.StyledProperty<string!>!
