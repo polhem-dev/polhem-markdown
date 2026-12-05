@@ -15,13 +15,12 @@ the result, adds a reader with a table of contents around it, and edits the sour
 
 | Package | For |
 |---------|-----|
-| `Polhem.Markdown` | Parsing (with [Markdig](https://github.com/xoofx/markdig)), the safety policy shared by the viewers, and HTML export |
-| `Polhem.Markdown.Avalonia` | A viewer control, a reader control with a table of contents, and a source editor control for Avalonia |
-| `Polhem.Markdown.Blazor` | A viewer component for Blazor, rendering semantic HTML styled with CSS variables, a reader component with a table of contents, and a source editor component |
+| [Polhem.Markdown](https://www.nuget.org/packages/Polhem.Markdown) | Parsing (with [Markdig](https://github.com/xoofx/markdig)), the safety policy shared by the viewers, and HTML export |
+| [Polhem.Markdown.Avalonia](https://www.nuget.org/packages/Polhem.Markdown.Avalonia) | A viewer control, a reader control with a table of contents, and a source editor control for Avalonia |
+| [Polhem.Markdown.Blazor](https://www.nuget.org/packages/Polhem.Markdown.Blazor) | A viewer component for Blazor, rendering semantic HTML styled with CSS variables, a reader component with a table of contents, and a source editor component |
 
-The packages are published on [nuget.org](https://www.nuget.org/packages?q=Polhem.Markdown); the changes of each release
-are in the [CHANGELOG](CHANGELOG.md). They are at 0.x: a minor version may still change the API, and the CHANGELOG says
-when it does.
+The changes of each release are in the [CHANGELOG](CHANGELOG.md). The packages are at 0.x: a minor version may still
+change the API, and the CHANGELOG says when it does.
 
 ## What the viewers show
 
