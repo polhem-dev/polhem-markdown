@@ -14,12 +14,12 @@
 
 | 套件 | 用途 |
 |------|------|
-| `Polhem.Markdown` | 解析（使用 [Markdig](https://github.com/xoofx/markdig)）、各檢視器共用的安全政策，以及 HTML 匯出 |
-| `Polhem.Markdown.Avalonia` | Avalonia 的檢視器控制項、附目錄的閱讀區控制項，以及原始碼編輯器控制項 |
-| `Polhem.Markdown.Blazor` | Blazor 的檢視器元件，輸出以 CSS 變數設定樣式的語意化 HTML，另有附目錄的閱讀區元件與原始碼編輯器元件 |
+| [Polhem.Markdown](https://www.nuget.org/packages/Polhem.Markdown) | 解析（使用 [Markdig](https://github.com/xoofx/markdig)）、各檢視器共用的安全政策，以及 HTML 匯出 |
+| [Polhem.Markdown.Avalonia](https://www.nuget.org/packages/Polhem.Markdown.Avalonia) | Avalonia 的檢視器控制項、附目錄的閱讀區控制項，以及原始碼編輯器控制項 |
+| [Polhem.Markdown.Blazor](https://www.nuget.org/packages/Polhem.Markdown.Blazor) | Blazor 的檢視器元件，輸出以 CSS 變數設定樣式的語意化 HTML，另有附目錄的閱讀區元件與原始碼編輯器元件 |
 
-套件發佈在 [nuget.org](https://www.nuget.org/packages?q=Polhem.Markdown)，各版變更見 [CHANGELOG](CHANGELOG.zh-TW.md)。
-目前是 0.x：minor 版仍可能變更 API，CHANGELOG 會寫明。
+各版變更見 [CHANGELOG](CHANGELOG.zh-TW.md)。
+套件目前是 0.x：minor 版仍可能變更 API，CHANGELOG 會寫明。
 
 ## 檢視器支援的功能
 
