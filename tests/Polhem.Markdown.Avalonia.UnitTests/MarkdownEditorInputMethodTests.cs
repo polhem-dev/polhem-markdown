@@ -1,7 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
 using Avalonia.Threading;
+using AvaloniaEdit;
+using AvaloniaEdit.Rendering;
 
 namespace Polhem.Markdown.Avalonia.UnitTests;
 
@@ -24,6 +27,22 @@ public class MarkdownEditorInputMethodTests(HeadlessSession session)
         var args = new TextInputMethodClientRequestedEventArgs { RoutedEvent = InputElement.TextInputMethodClientRequestedEvent };
         editor.TextEditor.TextArea.RaiseEvent(args);
         return args.Client;
+    }
+
+    private static string[] PreeditOnLine(MarkdownEditor editor, int lineNumber)
+    {
+        var textView = editor.TextEditor.TextArea.TextView;
+        textView.EnsureVisualLines();
+        var line = textView.GetOrConstructVisualLine(editor.TextEditor.Document.GetLineByNumber(lineNumber));
+        return [.. line.Elements.OfType<PreeditElement>().Select(element => element.Composed)];
+    }
+
+    private static int PreeditColumn(MarkdownEditor editor, int lineNumber)
+    {
+        var textView = editor.TextEditor.TextArea.TextView;
+        textView.EnsureVisualLines();
+        var line = textView.GetOrConstructVisualLine(editor.TextEditor.Document.GetLineByNumber(lineNumber));
+        return line.Elements.OfType<PreeditElement>().Single().RelativeTextOffset;
     }
 
     [Theory(DisplayName = "The caret is reported as an offset into its line, counted from 0, inside the line's text")]
@@ -161,7 +180,116 @@ public class MarkdownEditorInputMethodTests(HeadlessSession session)
         Assert.NotNull(client);
         Assert.Same(editor.TextEditor.TextArea, client.TextViewVisual);
         Assert.True(client.SupportsSurroundingText);
-        Assert.False(client.SupportsPreedit);
+        Assert.True(client.SupportsPreedit);
+    });
+
+    [Fact(DisplayName = "Composed text is drawn at the caret and leaves the document as it is")]
+    public Task Preedit_DrawnAtCaret_DocumentUnchanged() => session.RunAsync(() =>
+    {
+        var editor = Show("# Order form draft\nsecond");
+        editor.CaretOffset = 10;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+
+        client.SetPreeditText("ㄨㄛ");
+
+        Assert.Equal("# Order form draft\nsecond", editor.Markdown);
+        Assert.Equal(["ㄨㄛ"], PreeditOnLine(editor, 1));
+        Assert.Equal(10, PreeditColumn(editor, 1));
+        Assert.Empty(PreeditOnLine(editor, 2));
+    });
+
+    [Fact(DisplayName = "Composed text is underlined")]
+    public Task Preedit_IsUnderlined() => session.RunAsync(() =>
+    {
+        var editor = Show("first");
+        editor.CaretOffset = 5;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        var textView = editor.TextEditor.TextArea.TextView;
+        var window = TopLevel.GetTopLevel(editor) as Window ?? throw new InvalidOperationException("The editor is not in a window.");
+
+        // NOTE: the probe starts a few pixels past the line's end, clear of the caret drawn there.
+        textView.EnsureVisualLines();
+        var lineEnd = textView.GetVisualPosition(new TextViewPosition(1, 6), VisualYPosition.Baseline);
+
+        bool UnderlineDrawn()
+        {
+            Dispatcher.UIThread.RunJobs();
+            var background = ViewerHost.PixelAt(window, textView, new Point(lineEnd.X + 4, lineEnd.Y - 30));
+            return Enumerable.Range(4, 8).Any(dx => Enumerable.Range(1, 4).Any(dy =>
+                ViewerHost.PixelAt(window, textView, new Point(lineEnd.X + dx, lineEnd.Y + dy)) != background));
+        }
+
+        Assert.False(UnderlineDrawn());
+
+        client.SetPreeditText("aa");
+
+        Assert.True(UnderlineDrawn());
+    });
+
+    [Fact(DisplayName = "Composed text at the end of a line is drawn there")]
+    public Task Preedit_AtLineEnd() => session.RunAsync(() =>
+    {
+        var editor = Show("first\nsecond");
+        editor.CaretOffset = 5;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+
+        client.SetPreeditText("ㄨㄛ");
+
+        Assert.Equal(["ㄨㄛ"], PreeditOnLine(editor, 1));
+        Assert.Equal(5, PreeditColumn(editor, 1));
+    });
+
+    [Fact(DisplayName = "A commit inserts the text, and clearing the composition removes what was drawn")]
+    public Task Preedit_Commit() => session.RunAsync(() =>
+    {
+        var editor = Show("first");
+        editor.CaretOffset = 5;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        client.SetPreeditText("ㄨㄛ");
+
+        editor.TextEditor.TextArea.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Text = "我" });
+        Assert.Equal(6, editor.CaretOffset);
+        client.SetPreeditText(null);
+
+        Assert.Equal("first我", editor.Markdown);
+        Assert.Empty(PreeditOnLine(editor, 1));
+    });
+
+    [Fact(DisplayName = "Composed text follows the caret when the commit arrives before the composition is cleared")]
+    public Task Preedit_FollowsCaret() => session.RunAsync(() =>
+    {
+        var editor = Show("first");
+        editor.CaretOffset = 2;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        client.SetPreeditText("ㄨㄛ");
+
+        editor.CaretOffset = 4;
+
+        Assert.Equal(4, PreeditColumn(editor, 1));
+    });
+
+    [Fact(DisplayName = "Losing focus drops the composed text")]
+    public Task Preedit_LostFocus_Cleared() => session.RunAsync(() =>
+    {
+        var editor = new MarkdownEditor { Markdown = "first" };
+        var other = new TextBox();
+        var window = new Window { Width = 600, Height = 400, Content = new StackPanel { Children = { editor, other } } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        editor.TextEditor.TextArea.Focus();
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        client.SetPreeditText("ㄨㄛ");
+
+        other.Focus();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Empty(PreeditOnLine(editor, 1));
     });
 
     [Fact(DisplayName = "A read-only editor gives the input method no client")]
