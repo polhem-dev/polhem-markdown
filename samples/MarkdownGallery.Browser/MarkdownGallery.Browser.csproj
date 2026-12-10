@@ -20,12 +20,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The editor loads AvaloniaEdit's templates by their avares URI, which nothing references in code, so the trimmer
-         removes the compiled XAML behind it. Remove this once polhem-dev/polhem-markdown#200 keeps it in the package. -->
-    <TrimmerRootAssembly Include="AvaloniaEdit" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\MarkdownGallery\MarkdownGallery.csproj" />
   </ItemGroup>
 
