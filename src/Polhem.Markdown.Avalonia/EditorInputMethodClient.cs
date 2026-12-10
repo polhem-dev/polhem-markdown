@@ -54,7 +54,7 @@ internal sealed class EditorInputMethodClient : TextInputMethodClient
         get
         {
             var line = CaretLine();
-            return line is null ? string.Empty : _textArea.Document.GetText(line.Offset, line.Length);
+            return _textArea.Document.GetText(line.Offset, line.Length);
         }
     }
 
@@ -67,11 +67,6 @@ internal sealed class EditorInputMethodClient : TextInputMethodClient
         get
         {
             var line = CaretLine();
-            if (line is null)
-            {
-                return new TextSelection(0, 0);
-            }
-
             var caret = ToLine(line, _textArea.Caret.Offset);
             if (_textArea.Selection.IsEmpty)
             {
@@ -84,11 +79,6 @@ internal sealed class EditorInputMethodClient : TextInputMethodClient
         set
         {
             var line = CaretLine();
-            if (line is null)
-            {
-                return;
-            }
-
             var start = line.Offset + Math.Clamp(Math.Min(value.Start, value.End), 0, line.Length);
             var end = line.Offset + Math.Clamp(Math.Max(value.Start, value.End), 0, line.Length);
             _textArea.Selection = AvaloniaEdit.Editing.Selection.Create(_textArea, start, end);
@@ -96,14 +86,7 @@ internal sealed class EditorInputMethodClient : TextInputMethodClient
         }
     }
 
-    public override void SetPreeditText(string? preeditText)
-    {
-        // Composed text is shown by the input method's own window until it is committed; preedit is the second part of
-        // polhem-dev/polhem-markdown#201.
-    }
-
-    private AvaloniaEdit.Document.DocumentLine? CaretLine() =>
-        _textArea.Document is { } document ? document.GetLineByOffset(_textArea.Caret.Offset) : null;
+    private AvaloniaEdit.Document.DocumentLine CaretLine() => _textArea.Document.GetLineByOffset(_textArea.Caret.Offset);
 
     private static int ToLine(AvaloniaEdit.Document.DocumentLine line, int offset) =>
         Math.Clamp(offset - line.Offset, 0, line.Length);

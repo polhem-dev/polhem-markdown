@@ -97,6 +97,73 @@ public class MarkdownEditorInputMethodTests(HeadlessSession session)
         Assert.Equal(5, editor.CaretOffset);
     });
 
+    [Fact(DisplayName = "The cursor rectangle follows the caret, in the text area's coordinates")]
+    public Task CursorRectangle_FollowsCaret() => session.RunAsync(() =>
+    {
+        var editor = Show("first\nsecond");
+        editor.CaretOffset = 0;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        var atStart = client.CursorRectangle;
+
+        editor.CaretOffset = 12;
+        Dispatcher.UIThread.RunJobs();
+        var atEnd = client.CursorRectangle;
+
+        Assert.True(atStart.Height > 0);
+        Assert.True(atEnd.X > atStart.X);
+        Assert.True(atEnd.Y > atStart.Y);
+    });
+
+    [Fact(DisplayName = "Moving the caret tells the input method that the caret, the line and the selection changed")]
+    public Task CaretMove_RaisesChanges() => session.RunAsync(() =>
+    {
+        var editor = Show("first\nsecond");
+        editor.CaretOffset = 0;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        var raised = new List<string>();
+        client.CursorRectangleChanged += (_, _) => raised.Add("cursor");
+        client.SurroundingTextChanged += (_, _) => raised.Add("text");
+        client.SelectionChanged += (_, _) => raised.Add("selection");
+
+        editor.CaretOffset = 8;
+
+        Assert.Contains("cursor", raised);
+        Assert.Contains("text", raised);
+        Assert.Contains("selection", raised);
+    });
+
+    [Fact(DisplayName = "An edit that leaves the caret where it is still tells the input method that the line changed")]
+    public Task EditWithoutCaretMove_RaisesTextChange() => session.RunAsync(() =>
+    {
+        var editor = Show("first");
+        editor.CaretOffset = 2;
+        var client = RequestClient(editor);
+        Assert.NotNull(client);
+        var raised = 0;
+        client.SurroundingTextChanged += (_, _) => raised++;
+
+        editor.TextEditor.Document.Remove(2, 1);
+
+        Assert.Equal(2, editor.CaretOffset);
+        Assert.True(raised > 0);
+        Assert.Equal("fist", client.SurroundingText);
+    });
+
+    [Fact(DisplayName = "The client names the text area as the visual the text is drawn in")]
+    public Task TextViewVisual_IsTextArea() => session.RunAsync(() =>
+    {
+        var editor = Show("first");
+
+        var client = RequestClient(editor);
+
+        Assert.NotNull(client);
+        Assert.Same(editor.TextEditor.TextArea, client.TextViewVisual);
+        Assert.True(client.SupportsSurroundingText);
+        Assert.False(client.SupportsPreedit);
+    });
+
     [Fact(DisplayName = "A read-only editor gives the input method no client")]
     public Task ReadOnly_NoClient() => session.RunAsync(() =>
     {
