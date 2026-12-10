@@ -6,6 +6,7 @@ namespace Polhem.Markdown.Avalonia;
 
 /// <summary>
 /// Tells the platform's input method what the editor holds around the caret: the caret's line, and the selection on it.
+/// It also shows the text the input method is composing, underlined at the caret, until it is committed.
 /// </summary>
 /// <remarks>
 /// It replaces the client AvaloniaEdit gives its text area, which reports the caret's column, counted from 1, as the
@@ -15,21 +16,30 @@ namespace Polhem.Markdown.Avalonia;
 internal sealed class EditorInputMethodClient : TextInputMethodClient
 {
     private readonly TextArea _textArea;
+    private readonly PreeditElementGenerator _preedit = new();
 
     public EditorInputMethodClient(TextArea textArea)
     {
         _textArea = textArea;
-        _textArea.Caret.PositionChanged += (_, _) => OnCaretOrSelectionChanged();
+        _textArea.Caret.PositionChanged += (_, _) =>
+        {
+            // NOTE: a committed composition is inserted before the input method clears it; the composed text follows the
+            // caret until then instead of standing at the old offset.
+            ShowPreedit(_preedit.Text);
+            OnCaretOrSelectionChanged();
+        };
         _textArea.SelectionChanged += (_, _) => OnCaretOrSelectionChanged();
 
         // NOTE: a key such as Delete changes the line without moving the caret. MarkdownEditor keeps one document for
         // its whole life, so the client listens to that one.
         _textArea.Document.TextChanged += (_, _) => RaiseSurroundingTextChanged();
+        _textArea.LostFocus += (_, _) => ShowPreedit(string.Empty);
+        _textArea.TextView.ElementGenerators.Add(_preedit);
     }
 
     public override Visual TextViewVisual => _textArea;
 
-    public override bool SupportsPreedit => false;
+    public override bool SupportsPreedit => true;
 
     public override bool SupportsSurroundingText => true;
 
@@ -83,6 +93,29 @@ internal sealed class EditorInputMethodClient : TextInputMethodClient
             var end = line.Offset + Math.Clamp(Math.Max(value.Start, value.End), 0, line.Length);
             _textArea.Selection = AvaloniaEdit.Editing.Selection.Create(_textArea, start, end);
             _textArea.Caret.Offset = end;
+        }
+    }
+
+    public override void SetPreeditText(string? preeditText) => ShowPreedit(preeditText ?? string.Empty);
+
+    private void ShowPreedit(string text)
+    {
+        if (!_preedit.Set(_textArea.Caret.Offset, text))
+        {
+            return;
+        }
+
+        _textArea.TextView.Redraw();
+
+        // NOTE: the caret stands before the composed text, which is drawn after its offset, so it is hidden while the
+        // input method composes; the underline shows where the text goes.
+        if (text.Length > 0)
+        {
+            _textArea.Caret.Hide();
+        }
+        else if (_textArea.IsKeyboardFocusWithin)
+        {
+            _textArea.Caret.Show();
         }
     }
 
