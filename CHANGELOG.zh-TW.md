@@ -11,6 +11,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 - `MarkdownEditor` 支援 iOS 的輸入法。用注音或其他需要組字的輸入法在行尾打字不會再讓 app 閃退，組字中的文字會帶底線顯示在
   游標處，直到選字送出（polhem-dev/polhem-markdown#201）。
+- `MarkdownEditor` 可在經過裁剪（trim）的應用中使用，例如 Avalonia.Browser 應用，不必自行加 `TrimmerRootAssembly`。
+  套件現在會保留它載入的 AvaloniaEdit 已編譯樣板；先前裁剪後的應用啟動時會出現「No precompiled XAML found for
+  avares://AvaloniaEdit/Themes/Base.xaml」錯誤（polhem-dev/polhem-markdown#200）。
 - `Polhem.Markdown.Blazor` 需要 `Microsoft.AspNetCore.Components.Web` 10.0.16 以上，這是第一個修補 ASP.NET Core
   阻斷服務漏洞 GHSA-rqwp-67g9-2w53 的版本；原本接受 10.0.1。伺服器端應用改由 ASP.NET Core 共享框架提供這些元件，
   所以要更新到 10.0.16 的 runtime。

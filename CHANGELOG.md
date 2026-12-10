@@ -12,6 +12,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 - `MarkdownEditor` works with the input methods of iOS. Typing at the end of a line with Zhuyin or another input method
   that composes text no longer crashes the app, and the text being composed is shown underlined at the caret until it
   is committed (polhem-dev/polhem-markdown#201).
+- `MarkdownEditor` works in an app that is trimmed, such as an Avalonia.Browser app, without a `TrimmerRootAssembly`
+  item of its own. The package now keeps the compiled AvaloniaEdit templates it loads; before, a trimmed app failed at
+  start with "No precompiled XAML found for avares://AvaloniaEdit/Themes/Base.xaml" (polhem-dev/polhem-markdown#200).
 - `Polhem.Markdown.Blazor` needs `Microsoft.AspNetCore.Components.Web` 10.0.16 or later, the first version without the
   ASP.NET Core denial of service vulnerability GHSA-rqwp-67g9-2w53; it used to accept 10.0.1. A server app takes these
   components from the ASP.NET Core shared framework instead, so it needs the 10.0.16 runtime.

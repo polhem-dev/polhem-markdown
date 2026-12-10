@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
@@ -20,6 +21,12 @@ internal sealed class EditorTheme : ResourceDictionary
 {
     private static readonly Uri s_editorTemplates = new("avares://AvaloniaEdit/Themes/Base.xaml");
 
+    // IMPORTANT: Avalonia finds the compiled XAML behind an avares URI through reflection on the assembly's generated
+    // loader, which nothing references in code, so a trimmed app loses it (polhem-dev/polhem-markdown#200). This keeps
+    // the loader, and with it everything the loader builds.
+    [DynamicDependency("TryLoad", "CompiledAvaloniaXaml.!XamlLoader", "AvaloniaEdit")]
+    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification =
+        "The DynamicDependency above keeps the loader that ResourceInclude reaches through reflection. EditorThemeTests checks that the loader it names exists.")]
     public EditorTheme()
     {
         this["SearchPanelFontSize"] = 13d;
