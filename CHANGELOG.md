@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-10
+
+Details: [docs/en/changelogs/0.11.1.md](docs/en/changelogs/0.11.1.md)
+
 - `MarkdownEditor` works with the input methods of iOS. Typing at the end of a line with Zhuyin or another input method
   that composes text no longer crashes the app, and the text being composed is shown underlined at the caret until it
   is committed (polhem-dev/polhem-markdown#201).
@@ -255,7 +259,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1

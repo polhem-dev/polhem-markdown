@@ -9,6 +9,10 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-10
+
+詳細內容：[docs/zh-TW/changelogs/0.11.1.md](docs/zh-TW/changelogs/0.11.1.md)
+
 - `MarkdownEditor` 支援 iOS 的輸入法。用注音或其他需要組字的輸入法在行尾打字不會再讓 app 閃退，組字中的文字會帶底線顯示在
   游標處，直到選字送出（polhem-dev/polhem-markdown#201）。
 - `MarkdownEditor` 可在經過裁剪（trim）的應用中使用，例如 Avalonia.Browser 應用，不必自行加 `TrimmerRootAssembly`。
@@ -220,7 +224,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...HEAD
+[0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.0...v0.9.1
