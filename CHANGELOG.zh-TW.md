@@ -9,6 +9,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- `Polhem.Markdown.Blazor` 需要 `Microsoft.AspNetCore.Components.Web` 10.0.16 以上，這是第一個修補 ASP.NET Core
+  阻斷服務漏洞 GHSA-rqwp-67g9-2w53 的版本；原本接受 10.0.1。
+
 ## [0.11.0] - 2026-12-05
 
 詳細內容：[docs/zh-TW/changelogs/0.11.0.md](docs/zh-TW/changelogs/0.11.0.md)

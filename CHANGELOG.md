@@ -9,6 +9,9 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- `Polhem.Markdown.Blazor` needs `Microsoft.AspNetCore.Components.Web` 10.0.16 or later, the first version without the
+  ASP.NET Core denial of service vulnerability GHSA-rqwp-67g9-2w53; it used to accept 10.0.1.
+
 ## [0.11.0] - 2026-12-05
 
 Details: [docs/en/changelogs/0.11.0.md](docs/en/changelogs/0.11.0.md)
