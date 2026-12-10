@@ -110,6 +110,16 @@ public partial class MarkdownEditor : Control
             OnSelectionMovedForFind();
         };
         _editor.TextArea.AddHandler(KeyDownEvent, OnTextAreaKeyDown, RoutingStrategies.Tunnel);
+
+        // NOTE: AvaloniaEdit answers this request in a class handler, which runs first; this handler replaces its client.
+        var inputMethodClient = new EditorInputMethodClient(_editor.TextArea);
+        _editor.TextArea.AddHandler(TextInputMethodClientRequestedEvent, (_, e) =>
+        {
+            if (!_editor.TextArea.IsReadOnly)
+            {
+                e.Client = inputMethodClient;
+            }
+        });
         AddEditCommandHandlers();
 
         // NOTE: after the edit commands' handler, which drops the text of a key with Cmd or Ctrl; text dropped still ends
