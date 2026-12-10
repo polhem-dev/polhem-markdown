@@ -378,3 +378,6 @@ CLAUDE.local.md
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# The browser gallery's CJK font, downloaded as the README shows
+samples/MarkdownGallery.Browser/wwwroot/fonts/

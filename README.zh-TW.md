@@ -293,6 +293,19 @@ dotnet build samples/MarkdownGallery.iOS -c Release -t:Run -p:RuntimeIdentifier=
 
 若建置訊息說 iOS workload 需要另一個 Xcode 版本，建置時以 `DEVELOPER_DIR` 指向該版本。
 
+瀏覽器 head `MarkdownGallery.Browser` 把 Avalonia 版 Gallery 跑在 Avalonia.Browser 上，畫在 canvas 裡。它需要 wasm-tools
+workload（`dotnet workload install wasm-tools`），所以同樣不在 solution 裡。canvas 讀不到系統字型，中日韓文字需要一個與 App
+放在一起的字型，沒有的話這些字會顯示成方框。字型不在 repository 裡：把 Noto Sans TC（SIL Open Font License）下載到 git 忽略的
+`wwwroot/fonts/`，再發佈，並用任何靜態檔案伺服器提供輸出：
+
+```bash
+curl -L -o samples/MarkdownGallery.Browser/wwwroot/fonts/NotoSansTC.ttf --create-dirs "https://raw.githubusercontent.com/google/fonts/main/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf"
+dotnet publish samples/MarkdownGallery.Browser -c Release -o browser-gallery
+python3 -m http.server 5180 --bind 127.0.0.1 --directory browser-gallery/wwwroot
+```
+
+在網址後加上 `?ime-log`，會把每一個鍵盤、組字與輸入事件記錄到瀏覽器的主控台。
+
 ## 建置
 
 ```bash
