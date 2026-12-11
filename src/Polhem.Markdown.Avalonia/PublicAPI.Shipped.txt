@@ -172,6 +172,8 @@ Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdow
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Strikethrough = 2 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle.Underline = 1 -> Polhem.Markdown.Avalonia.MarkdownRangeMarkStyle
 Polhem.Markdown.Avalonia.MarkdownReader
+Polhem.Markdown.Avalonia.MarkdownReader.CanPinOutline.get -> bool
+Polhem.Markdown.Avalonia.MarkdownReader.CanPinOutline.set -> void
 Polhem.Markdown.Avalonia.MarkdownReader.MarkdownReader() -> void
 Polhem.Markdown.Avalonia.MarkdownReader.OutlineLabel.get -> string!
 Polhem.Markdown.Avalonia.MarkdownReader.OutlineLabel.set -> void
@@ -340,6 +342,7 @@ static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarLabelsProperty ->
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarMoreLabelProperty -> Avalonia.StyledProperty<string!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.UrlBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownEditor.WordWrapProperty -> Avalonia.StyledProperty<bool>!
+static readonly Polhem.Markdown.Avalonia.MarkdownReader.CanPinOutlineProperty -> Avalonia.StyledProperty<bool>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.OutlineLabelProperty -> Avalonia.StyledProperty<string!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.OutlinePinnedProperty -> Avalonia.StyledProperty<bool>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.OutlineSideProperty -> Avalonia.StyledProperty<Polhem.Markdown.OutlineSide>!

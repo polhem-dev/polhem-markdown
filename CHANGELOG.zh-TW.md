@@ -9,6 +9,13 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-11
+
+詳細內容：[docs/zh-TW/changelogs/0.12.0.md](docs/zh-TW/changelogs/0.12.0.md)
+
+- Avalonia 與 Blazor 的 `MarkdownReader` 都新增 `CanPinOutline`，預設為 true。在沒有空間放內文旁欄位的地方（例如手機）設為 false，
+  就會拿掉固定按鈕，目錄一律從細欄滑出，而 `OutlinePinned` 保留原值（polhem-dev/polhem-markdown#208）。
+
 ## [0.11.1] - 2026-12-10
 
 詳細內容：[docs/zh-TW/changelogs/0.11.1.md](docs/zh-TW/changelogs/0.11.1.md)
@@ -224,7 +231,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0
