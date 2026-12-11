@@ -9,6 +9,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-11
+
+Details: [docs/en/changelogs/0.12.0.md](docs/en/changelogs/0.12.0.md)
+
+- `MarkdownReader` has `CanPinOutline`, true by default, on both the Avalonia and the Blazor reader. Set to false where
+  there is no room for a column beside the text, as on a phone, it takes the pin away and lets the table of contents
+  slide out from the rail, while `OutlinePinned` keeps its value (polhem-dev/polhem-markdown#208).
+
 ## [0.11.1] - 2026-12-10
 
 Details: [docs/en/changelogs/0.11.1.md](docs/en/changelogs/0.11.1.md)
@@ -259,7 +267,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.9.1...v0.10.0

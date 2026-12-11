@@ -113,6 +113,8 @@ Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Foreground = 3 -> Polhem.Markdown.
 Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Strikethrough = 2 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
 Polhem.Markdown.Blazor.MarkdownRangeMarkStyle.Underline = 1 -> Polhem.Markdown.Blazor.MarkdownRangeMarkStyle
 Polhem.Markdown.Blazor.MarkdownReader
+Polhem.Markdown.Blazor.MarkdownReader.CanPinOutline.get -> bool
+Polhem.Markdown.Blazor.MarkdownReader.CanPinOutline.set -> void
 Polhem.Markdown.Blazor.MarkdownReader.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
 Polhem.Markdown.Blazor.MarkdownReader.ChildContent.set -> void
 Polhem.Markdown.Blazor.MarkdownReader.Class.get -> string?
