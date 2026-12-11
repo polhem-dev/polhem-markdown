@@ -45,6 +45,18 @@ public class MarkdownReader : ComponentBase
     [Parameter]
     public EventCallback<bool> OutlinePinnedChanged { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether the table of contents can be pinned beside the text. True by default. Set it to false where
+    /// there is no room for the column, as on a phone: the pin is not offered, and the list slides out from the rail
+    /// whatever <see cref="OutlinePinned"/> says.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="OutlinePinned"/> keeps its value meanwhile, so a host that binds it to a setting keeps the setting, and
+    /// the column comes back when this is true again.
+    /// </remarks>
+    [Parameter]
+    public bool CanPinOutline { get; set; } = true;
+
     /// <summary>Gets or sets the side the rail and the table of contents are on. The left by default.</summary>
     [Parameter]
     public OutlineSide OutlineSide { get; set; }
@@ -76,6 +88,9 @@ public class MarkdownReader : ComponentBase
     internal MarkdownHeading? CurrentHeading => _currentHeading;
 
     private IReadOnlyList<MarkdownHeading> Headings => _viewer?.Headings ?? [];
+
+    /// <summary>Whether the table of contents stands beside the text: pinned where it can be.</summary>
+    private bool IsPinned => OutlinePinned && CanPinOutline;
 
     /// <summary>Takes the viewer the reader shows, which registers itself as it renders.</summary>
     internal void Attach(MarkdownViewer viewer)
@@ -111,7 +126,7 @@ public class MarkdownReader : ComponentBase
 
     private void ToggleFromRail()
     {
-        if (OutlinePinned)
+        if (IsPinned)
         {
             return;
         }
@@ -130,7 +145,7 @@ public class MarkdownReader : ComponentBase
 
     private async Task OnPanelKeyDownAsync(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape" && !OutlinePinned)
+        if (e.Key == "Escape" && !IsPinned)
         {
             await CloseAsync(focusRail: true);
         }
@@ -171,8 +186,8 @@ public class MarkdownReader : ComponentBase
         var outline = headings.Count > 0;
         var classes = "pmd-reader pmd-reader-" + (OutlineSide == OutlineSide.Right ? "right" : "left")
             + (outline ? "" : " pmd-reader-plain")
-            + (OutlinePinned ? " pmd-reader-pinned" : "")
-            + (_open && !OutlinePinned ? " pmd-reader-open" : "")
+            + (IsPinned ? " pmd-reader-pinned" : "")
+            + (_open && !IsPinned ? " pmd-reader-open" : "")
             + (string.IsNullOrWhiteSpace(Class) ? "" : " " + Class);
 
         builder.OpenElement(0, "div");
@@ -187,7 +202,7 @@ public class MarkdownReader : ComponentBase
             Outline(builder, headings);
             builder.CloseRegion();
         }
-        if (_open && !OutlinePinned)
+        if (_open && !IsPinned)
         {
             // A click beside the list that a click opened lands here and closes it, as a click beside a menu does.
             builder.OpenElement(4, "div");
@@ -224,7 +239,7 @@ public class MarkdownReader : ComponentBase
         builder.AddAttribute(5, ClassAttribute, "pmd-reader-rail");
         builder.AddAttribute(6, "aria-label", OutlineLabel);
         builder.AddAttribute(7, "title", OutlineLabel);
-        builder.AddAttribute(8, "aria-expanded", OutlinePinned || _open ? "true" : "false");
+        builder.AddAttribute(8, "aria-expanded", IsPinned || _open ? "true" : "false");
         builder.AddAttribute(9, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, ToggleFromRail));
         builder.AddElementReferenceCapture(10, element => _rail = element);
         foreach (var heading in headings)
@@ -256,18 +271,23 @@ public class MarkdownReader : ComponentBase
 
     private void Header(RenderTreeBuilder builder)
     {
-        var label = OutlinePinned ? UnpinOutlineLabel : PinOutlineLabel;
+        var label = IsPinned ? UnpinOutlineLabel : PinOutlineLabel;
         builder.OpenElement(0, "div");
         builder.AddAttribute(1, ClassAttribute, "pmd-reader-header");
         builder.OpenElement(2, "span");
         builder.AddContent(3, OutlineLabel);
         builder.CloseElement();
+        if (!CanPinOutline)
+        {
+            builder.CloseElement();
+            return;
+        }
         builder.OpenElement(4, ButtonElement);
         builder.AddAttribute(5, TypeAttribute, ButtonElement);
         builder.AddAttribute(6, ClassAttribute, "pmd-reader-pin");
         builder.AddAttribute(7, "aria-label", label);
         builder.AddAttribute(8, "title", label);
-        builder.AddAttribute(9, "aria-pressed", OutlinePinned ? "true" : "false");
+        builder.AddAttribute(9, "aria-pressed", IsPinned ? "true" : "false");
         builder.AddAttribute(10, "onclick", EventCallback.Factory.Create<MouseEventArgs>(this, TogglePinAsync));
         builder.OpenElement(11, "svg");
         builder.AddAttribute(12, "viewBox", "0 0 24 24");
@@ -275,7 +295,7 @@ public class MarkdownReader : ComponentBase
         builder.AddAttribute(14, "stroke-width", OutlineGlyphs.PinStrokeWidth.ToString(CultureInfo.InvariantCulture));
         builder.OpenElement(15, "path");
         builder.AddAttribute(16, "d", OutlineGlyphs.PinPath);
-        if (!OutlinePinned)
+        if (!IsPinned)
         {
             builder.AddAttribute(17, "transform", FormattableString.Invariant($"rotate({OutlineGlyphs.UnpinnedAngle} 12 12)"));
         }

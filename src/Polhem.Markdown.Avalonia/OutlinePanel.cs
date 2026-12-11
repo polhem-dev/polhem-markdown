@@ -111,12 +111,13 @@ internal sealed class OutlinePanel : Border
     public event EventHandler? Dismissed;
 
     /// <summary>
-    /// Shows the panel's state: pinned or floating, on which side, with which labels, in the viewer's brushes and an
-    /// opaque background for its theme.
+    /// Shows the panel's state: pinned or floating, whether it offers its pin, on which side, with which labels, in the
+    /// viewer's brushes and an opaque background for its theme.
     /// </summary>
-    public void UpdateLook(bool pinned, OutlineSide side, MarkdownViewer? viewer, bool dark)
+    public void UpdateLook(bool pinned, bool canPin, OutlineSide side, MarkdownViewer? viewer, bool dark)
     {
         _pin.IsChecked = pinned;
+        _pin.IsVisible = canPin;
         _title.Text = _reader.OutlineLabel;
         AutomationProperties.SetName(this, _reader.OutlineLabel);
         var pin = pinned ? _reader.UnpinOutlineLabel : _reader.PinOutlineLabel;

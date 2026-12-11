@@ -133,6 +133,30 @@ public class ReaderTests : BunitContext
         Assert.Equal([false], changes);
     }
 
+    [Fact(DisplayName = "Where the list cannot be pinned, it has no pin and slides out from the rail, its pinned value kept for later")]
+    public void CannotPin_Floats()
+    {
+        var changes = new List<bool>();
+        var reader = Render<MarkdownReader>(parameters => parameters
+            .Add(component => component.OutlinePinned, true)
+            .Add(component => component.OutlinePinnedChanged, changes.Add)
+            .Add(component => component.CanPinOutline, false)
+            .AddChildContent<MarkdownViewer>(viewer => viewer.Add(component => component.Markdown, Document)));
+
+        Assert.Equal("pmd-reader pmd-reader-left", reader.Find("div.pmd-reader").GetAttribute("class"));
+        Assert.Empty(reader.FindAll("button.pmd-reader-pin"));
+        Assert.Equal("false", reader.Find("button.pmd-reader-rail").GetAttribute("aria-expanded"));
+
+        reader.Find("button.pmd-reader-rail").Click();
+        Assert.Contains("pmd-reader-open", reader.Find("div.pmd-reader").GetAttribute("class"), StringComparison.Ordinal);
+        Assert.NotNull(reader.Find(".pmd-reader-backdrop"));
+
+        reader.Render(parameters => parameters.Add(component => component.CanPinOutline, true));
+        Assert.Contains("pmd-reader-pinned", reader.Find("div.pmd-reader").GetAttribute("class"), StringComparison.Ordinal);
+        Assert.Equal("true", reader.Find("button.pmd-reader-pin").GetAttribute("aria-pressed"));
+        Assert.Empty(changes);
+    }
+
     [Fact(DisplayName = "The pin leans while the list floats and stands upright while it is pinned")]
     public void Pin_IconShowsState()
     {

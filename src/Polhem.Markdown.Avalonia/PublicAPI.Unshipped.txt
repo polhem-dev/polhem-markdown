@@ -1,1 +1,4 @@
 #nullable enable
+Polhem.Markdown.Avalonia.MarkdownReader.CanPinOutline.get -> bool
+Polhem.Markdown.Avalonia.MarkdownReader.CanPinOutline.set -> void
+static readonly Polhem.Markdown.Avalonia.MarkdownReader.CanPinOutlineProperty -> Avalonia.StyledProperty<bool>!
