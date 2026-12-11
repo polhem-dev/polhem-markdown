@@ -154,6 +154,29 @@ public class ReaderTests(HeadlessSession session)
         Assert.InRange(column.X - reader.Scroller.Bounds.X - right, -20, 20);
     });
 
+    [Fact(DisplayName = "Where the list cannot be pinned, it has no pin and slides out over the text, its pinned value kept for later")]
+    public Task CannotPin_Floats() => session.RunAsync(() =>
+    {
+        var (window, reader, _) = ShowReader(s_document, pinned: true);
+
+        reader.CanPinOutline = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(reader.OutlinePinned);
+        Assert.False(reader.Outline.IsVisible);
+        Assert.Equal(OutlineRail.Size, reader.Scroller.Bounds.X);
+
+        Click(window, reader.Rail);
+        Assert.True(reader.OutlineOpen);
+        Assert.False(reader.Outline.PinButton.IsVisible);
+        Assert.True(reader.OutlinePinned);
+
+        reader.CanPinOutline = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(reader.Outline.IsVisible);
+        Assert.True(reader.Outline.PinButton.IsVisible);
+        Assert.Equal(OutlineRail.Size + OutlinePanel.PanelWidth, reader.Scroller.Bounds.X);
+    });
+
     [Fact(DisplayName = "As the text scrolls, the section being read is marked, the bottom of the view deciding at the end")]
     public Task Scroll_MarksSection() => session.RunAsync(() =>
     {

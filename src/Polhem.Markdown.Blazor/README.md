@@ -204,6 +204,8 @@ host gives it, so give it one, as with `height: 100%` in a box of a set height.
 Bind `OutlinePinned` to keep it pinned when the page renders again, and set `OutlineSide` to move the rail and the list
 to the right. `OutlineLabel`, `PinOutlineLabel` and `UnpinOutlineLabel` translate the labels, and `--pmd-outline-bg` is
 the list's background.
+Set `CanPinOutline` to false where there is no room for the column, as on a phone: the pin is not offered and the list
+slides out from the rail, while `OutlinePinned` keeps its value for when it is true again.
 
 ## MarkdownEditor
 

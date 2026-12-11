@@ -194,6 +194,8 @@ around it.
 ```
 
 `OutlinePinned` binds both ways, so a host can remember it, and `OutlineSide` moves the rail and the list to the right.
+Set `CanPinOutline` to false where there is no room for the column, as on a phone: the pin is not offered and the list
+slides out from the rail, while `OutlinePinned` keeps its value for when it is true again.
 `OutlineLabel`, `PinOutlineLabel` and `UnpinOutlineLabel` translate the labels. `ScrollViewer` is the scroll viewer the
 text scrolls in, for a host that keeps an editor in step with it.
 

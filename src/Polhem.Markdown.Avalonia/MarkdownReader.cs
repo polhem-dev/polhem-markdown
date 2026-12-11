@@ -32,6 +32,10 @@ public class MarkdownReader : Control
     public static readonly StyledProperty<bool> OutlinePinnedProperty =
         AvaloniaProperty.Register<MarkdownReader, bool>(nameof(OutlinePinned), defaultBindingMode: BindingMode.TwoWay);
 
+    /// <summary>Defines the <see cref="CanPinOutline"/> property.</summary>
+    public static readonly StyledProperty<bool> CanPinOutlineProperty =
+        AvaloniaProperty.Register<MarkdownReader, bool>(nameof(CanPinOutline), true);
+
     /// <summary>Defines the <see cref="OutlineSide"/> property.</summary>
     public static readonly StyledProperty<OutlineSide> OutlineSideProperty =
         AvaloniaProperty.Register<MarkdownReader, OutlineSide>(nameof(OutlineSide));
@@ -150,6 +154,21 @@ public class MarkdownReader : Control
         set => SetValue(OutlinePinnedProperty, value);
     }
 
+    /// <summary>
+    /// Gets or sets whether the table of contents can be pinned beside the text. True by default. Set it to false where
+    /// there is no room for the column, as on a phone: the pin is not offered, and the list slides out from the rail
+    /// whatever <see cref="OutlinePinned"/> says.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="OutlinePinned"/> keeps its value meanwhile, so a host that binds it to a setting keeps the setting, and
+    /// the column comes back when this is true again.
+    /// </remarks>
+    public bool CanPinOutline
+    {
+        get => GetValue(CanPinOutlineProperty);
+        set => SetValue(CanPinOutlineProperty, value);
+    }
+
     /// <summary>Gets or sets the side the rail and the table of contents are on. The left by default.</summary>
     public OutlineSide OutlineSide
     {
@@ -201,7 +220,10 @@ public class MarkdownReader : Control
     internal OutlinePanel Outline => _panel;
 
     /// <summary>Whether the table of contents is showing over the text.</summary>
-    internal bool OutlineOpen => _open && !OutlinePinned && HasHeadings;
+    internal bool OutlineOpen => _open && !IsPinned && HasHeadings;
+
+    /// <summary>Whether the table of contents stands beside the text: pinned where it can be.</summary>
+    private bool IsPinned => OutlinePinned && CanPinOutline;
 
     /// <summary>The heading of the section being read, for tests.</summary>
     internal MarkdownHeading? CurrentHeading => _currentHeading;
@@ -229,7 +251,7 @@ public class MarkdownReader : Control
         {
             _column.MaxWidth = TextMaxWidth;
         }
-        else if (change.Property == OutlinePinnedProperty)
+        else if (change.Property == OutlinePinnedProperty || change.Property == CanPinOutlineProperty)
         {
             _open = false;
             UpdateLook();
@@ -248,14 +270,14 @@ public class MarkdownReader : Control
     {
         var dark = ActualThemeVariant is { } theme
             && (theme == ThemeVariant.Dark || theme.InheritVariant == ThemeVariant.Dark);
-        _panel.UpdateLook(OutlinePinned, OutlineSide, Viewer, dark);
+        _panel.UpdateLook(IsPinned, CanPinOutline, OutlineSide, Viewer, dark);
         global::Avalonia.Automation.AutomationProperties.SetName(_rail, OutlineLabel);
         ToolTip.SetTip(_rail, OutlineLabel);
         _rail.IsVisible = HasHeadings;
         _findButton.IsVisible = Viewer is not null;
         global::Avalonia.Automation.AutomationProperties.SetName(_findButton, FindLabel);
         ToolTip.SetTip(_findButton, FindLabel);
-        _panel.IsVisible = HasHeadings && (OutlinePinned || _open);
+        _panel.IsVisible = HasHeadings && (IsPinned || _open);
     }
 
     private void OnHeadingsChanged(object? sender, EventArgs e)
@@ -277,7 +299,7 @@ public class MarkdownReader : Control
     private void OpenByPointer()
     {
         _closeTimer?.Dispose();
-        if (OutlinePinned || OutlineOpen)
+        if (IsPinned || OutlineOpen)
         {
             return;
         }
@@ -288,7 +310,7 @@ public class MarkdownReader : Control
     /// <summary>A click on the rail, or Enter on it, opens the list to stay, or closes it.</summary>
     private void ToggleFromRail()
     {
-        if (OutlinePinned)
+        if (IsPinned)
         {
             return;
         }
@@ -430,7 +452,7 @@ public class MarkdownReader : Control
             {
                 return 0;
             }
-            return HasHeadings && OutlinePinned ? OutlineRail.Size + OutlinePanel.PanelWidth : OutlineRail.Size;
+            return HasHeadings && IsPinned ? OutlineRail.Size + OutlinePanel.PanelWidth : OutlineRail.Size;
         }
     }
 
