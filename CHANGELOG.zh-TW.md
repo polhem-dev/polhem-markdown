@@ -9,6 +9,13 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-13
+
+詳細內容：[docs/zh-TW/changelogs/0.12.1.md](docs/zh-TW/changelogs/0.12.1.md)
+
+- 編輯器本身取得焦點後（例如應用切換到編輯時呼叫 `Focus()`），`MarkdownEditor` 的編輯鍵，例如 Backspace、Enter、方向鍵與
+  Ctrl+Z，恢復正常。之前要先點一下文字這些鍵才有作用，在接了實體鍵盤的手機或平板上每次都會遇到（polhem-dev/polhem-markdown#211）。
+
 ## [0.12.0] - 2026-12-11
 
 詳細內容：[docs/zh-TW/changelogs/0.12.0.md](docs/zh-TW/changelogs/0.12.0.md)
@@ -231,7 +238,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
