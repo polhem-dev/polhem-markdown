@@ -9,6 +9,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-13
+
+Details: [docs/en/changelogs/0.12.1.md](docs/en/changelogs/0.12.1.md)
+
+- The editing keys of `MarkdownEditor`, such as Backspace, Enter, the arrows and Ctrl+Z, work again after the editor
+  itself is given the focus, as by `Focus()` when an app switches to editing. They did nothing until the text was
+  clicked or tapped, which an app on a phone or tablet with a hardware keyboard hit every time
+  (polhem-dev/polhem-markdown#211).
+
 ## [0.12.0] - 2026-12-11
 
 Details: [docs/en/changelogs/0.12.0.md](docs/en/changelogs/0.12.0.md)
@@ -267,7 +276,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.10.0...v0.11.0
