@@ -35,6 +35,21 @@ public class MarkdownEditorEditCommandTests(HeadlessSession session)
     public void IsRedoKey_PlatformKeys(Key key, KeyModifiers modifiers, KeyModifiers command, bool redo) =>
         Assert.Equal(redo, MarkdownEditor.IsRedoKey(key, modifiers, command));
 
+    [Fact(DisplayName = "Editing keys work after the editor itself is given the focus, which passes it to the text")]
+    public Task EditingKeys_WorkAfterEditorFocus() => session.RunAsync(() =>
+    {
+        var editor = Show("ab");
+        editor.Focus();
+        Dispatcher.UIThread.RunJobs();
+        editor.CaretOffset = 2;
+
+        Press(editor, Key.Back);
+        Press(editor, Key.Enter);
+
+        Assert.Matches("^a\r?\n$", editor.Markdown);
+        Assert.True(editor.TextEditor.TextArea.IsFocused);
+    });
+
     [Fact(DisplayName = "The redo key redoes the last edit undone")]
     public Task RedoKey_Redoes() => session.RunAsync(() =>
     {

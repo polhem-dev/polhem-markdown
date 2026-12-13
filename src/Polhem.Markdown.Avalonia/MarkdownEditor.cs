@@ -259,7 +259,17 @@ public partial class MarkdownEditor : Control
         // NOTE: the focus event bubbles up from the toolbar's buttons too, and those keep their focus.
         if (e.Source == this)
         {
-            _editor.TextArea.Focus();
+            // IMPORTANT: AvaloniaEdit runs its editing keys, such as Backspace, Enter and the arrows, as commands on the
+            // element that last got the focus, which it notes at every element this event reaches. Moved while the event
+            // is still on its way up, the focus would leave this control noted and no key would edit, so it moves once
+            // the event is done.
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (IsFocused)
+                {
+                    _editor.TextArea.Focus();
+                }
+            });
         }
     }
 
