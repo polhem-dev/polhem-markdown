@@ -128,4 +128,69 @@ public class MarkdownEditorEditCommandTests(HeadlessSession session)
 
         Assert.Equal("two\none\nthree", editor.Markdown);
     });
+
+    /// <summary>The command modifier AvaloniaEdit's keys do not take, which these tests make the platform's.</summary>
+    private static KeyModifiers OtherCommand =>
+        MarkdownEditor.TextEditorCommandModifiers == KeyModifiers.Meta ? KeyModifiers.Control : KeyModifiers.Meta;
+
+    [Fact(DisplayName = "Where AvaloniaEdit's keys take another modifier, the platform's keys select all, copy, cut and paste")]
+    public Task PlatformTextKeys_OtherModifier_Clipboard() => session.RunAsync(() =>
+    {
+        using var keys = PlatformKeys.Use(OtherCommand);
+        var editor = Show("one two");
+
+        Press(editor, Key.A, OtherCommand);
+        Assert.Equal(7, editor.SelectionLength);
+        editor.Select(4, 3);
+        Press(editor, Key.C, OtherCommand);
+        editor.Select(0, 0);
+        Press(editor, Key.V, OtherCommand);
+        Assert.Equal("twoone two", editor.Markdown);
+        editor.Select(3, 3);
+        Press(editor, Key.X, OtherCommand);
+        Assert.Equal("two two", editor.Markdown);
+    });
+
+    [Fact(DisplayName = "Where AvaloniaEdit's keys take another modifier, the platform's undo key undoes one step")]
+    public Task PlatformTextKeys_OtherModifier_Undo() => session.RunAsync(() =>
+    {
+        using var keys = PlatformKeys.Use(OtherCommand);
+        var editor = Show("a");
+        editor.CaretOffset = 1;
+        TypeText(editor, "b");
+        editor.Select(0, 0);
+        TypeText(editor, "c");
+
+        Press(editor, Key.Z, OtherCommand);
+
+        Assert.Equal("ab", editor.Markdown);
+    });
+
+    [Fact(DisplayName = "A platform text key the editor takes types nothing of its letter")]
+    public Task PlatformTextKeys_OtherModifier_TypeNothing() => session.RunAsync(() =>
+    {
+        using var keys = PlatformKeys.Use(OtherCommand);
+        var editor = Show("text");
+
+        Press(editor, Key.A, OtherCommand);
+        TypeText(editor, "a");
+
+        Assert.Equal("text", editor.Markdown);
+        Assert.Equal(4, editor.SelectionLength);
+    });
+
+    [Fact(DisplayName = "Where AvaloniaEdit's keys take the platform's modifier, each text key runs once")]
+    public Task PlatformTextKeys_SameModifier_RunOnce() => session.RunAsync(() =>
+    {
+        using var keys = PlatformKeys.Use(MarkdownEditor.TextEditorCommandModifiers);
+        var editor = Show("a");
+        editor.CaretOffset = 1;
+        TypeText(editor, "b");
+        editor.Select(0, 0);
+        TypeText(editor, "c");
+
+        Press(editor, Key.Z, MarkdownEditor.TextEditorCommandModifiers);
+
+        Assert.Equal("ab", editor.Markdown);
+    });
 }
