@@ -62,6 +62,9 @@ public class MarkdownReader : Control
     /// </summary>
     private const double ReadingMargin = 24;
 
+    /// <summary>The space around the text inside its column, which <see cref="TextMaxWidth"/> does not count.</summary>
+    private static readonly Thickness s_columnPadding = new(16, 8, 16, 24);
+
     /// <summary>How long the pointer may be away from the rail and the list before a list it opened closes.</summary>
     private static readonly TimeSpan s_closeDelay = TimeSpan.FromMilliseconds(250);
 
@@ -81,9 +84,9 @@ public class MarkdownReader : Control
     {
         _column = new Border
         {
-            Padding = new Thickness(16, 8, 16, 24),
+            Padding = s_columnPadding,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MaxWidth = TextMaxWidth,
+            MaxWidth = ColumnMaxWidth(TextMaxWidth),
         };
         _scroller = new ScrollViewer
         {
@@ -177,9 +180,13 @@ public class MarkdownReader : Control
     }
 
     /// <summary>
-    /// Gets or sets the widest the column of text grows, centred in the room beside the rail and a pinned table of
-    /// contents. 800 by default; <see cref="double.PositiveInfinity"/> lets the text take all the room.
+    /// Gets or sets the widest the text grows, centred in the room beside the rail and a pinned table of contents. 800 by
+    /// default; <see cref="double.PositiveInfinity"/> lets the text take all the room.
     /// </summary>
+    /// <remarks>
+    /// The width is the text's own, without the space the reader keeps on either side of it, as
+    /// <see cref="MarkdownEditor.TextMaxWidth"/> is for the editor's text.
+    /// </remarks>
     public double TextMaxWidth
     {
         get => GetValue(TextMaxWidthProperty);
@@ -249,7 +256,7 @@ public class MarkdownReader : Control
         }
         else if (change.Property == TextMaxWidthProperty)
         {
-            _column.MaxWidth = TextMaxWidth;
+            _column.MaxWidth = ColumnMaxWidth(TextMaxWidth);
         }
         else if (change.Property == OutlinePinnedProperty || change.Property == CanPinOutlineProperty)
         {
@@ -265,6 +272,9 @@ public class MarkdownReader : Control
             InvalidateMeasure();
         }
     }
+
+    private static double ColumnMaxWidth(double textMaxWidth) =>
+        textMaxWidth + s_columnPadding.Left + s_columnPadding.Right;
 
     private void UpdateLook()
     {
