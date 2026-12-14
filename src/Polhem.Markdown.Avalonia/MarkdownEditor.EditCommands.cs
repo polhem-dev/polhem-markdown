@@ -9,14 +9,21 @@ using Polhem.Markdown.Editing;
 
 namespace Polhem.Markdown.Avalonia;
 
-// The commands of an Edit menu, for a host that builds one, and the keys of those AvaloniaEdit misses on macOS. An
-// address pasted over a selection makes it a link.
+// The commands of an Edit menu, for a host that builds one, and the keys of those AvaloniaEdit misses on macOS or in a
+// browser on a Mac. An address pasted over a selection makes it a link.
 public partial class MarkdownEditor
 {
     /// <summary>
     /// Whether the last key pressed held Cmd or Ctrl and the editor did not take it, so the text it would type is dropped.
     /// </summary>
     private bool _dropTextOfKey;
+
+    /// <summary>
+    /// The command modifier of AvaloniaEdit's own keys. AvaloniaEdit picks it from the operating system rather than from the
+    /// platform's key settings, so in a browser on a Mac it is Ctrl while the platform's is Cmd.
+    /// </summary>
+    internal static KeyModifiers TextEditorCommandModifiers { get; } =
+        AvaloniaEdit.ApplicationCommands.SelectAll.Gesture.KeyModifiers;
 
     /// <summary>The paste the paste key started over a selection, for the tests to wait for.</summary>
     private Task _keyPaste = Task.CompletedTask;
@@ -93,8 +100,8 @@ public partial class MarkdownEditor
     internal Task KeyPaste => _keyPaste;
 
     /// <summary>
-    /// Redoes on the platform's redo keys, which AvaloniaEdit misses on macOS, and takes the paste key over a selection, so
-    /// an address pasted there makes a link.
+    /// Redoes on the platform's redo keys, which AvaloniaEdit misses on macOS, takes the paste key over a selection, so an
+    /// address pasted there makes a link, and takes the platform's text keys where AvaloniaEdit's take another modifier.
     /// </summary>
     private void OnEditKeyDown(object? sender, KeyEventArgs e)
     {
@@ -109,6 +116,48 @@ public partial class MarkdownEditor
             e.Handled = true;
             _keyPaste = PasteOverSelectionAsync();
         }
+        else if (PlatformTextCommand(e) is { } command)
+        {
+            command();
+            e.Handled = true;
+            _dropTextOfKey = IsCommandKey(e.KeyModifiers);
+        }
+    }
+
+    /// <summary>
+    /// The command of one of the platform's keys to select all, undo, copy, cut or paste, when AvaloniaEdit's own keys take
+    /// another command modifier and so miss it; otherwise <see langword="null"/>, and AvaloniaEdit takes the key.
+    /// </summary>
+    /// <remarks>
+    /// Each command runs AvaloniaEdit's own command for the key, as its key would. Where the modifiers agree, as on macOS
+    /// itself, nothing is taken here and AvaloniaEdit's keys run the commands.
+    /// </remarks>
+    private Action? PlatformTextCommand(KeyEventArgs e)
+    {
+        if (Application.Current?.PlatformSettings?.HotkeyConfiguration is not { } keys
+            || keys.CommandModifiers == TextEditorCommandModifiers)
+        {
+            return null;
+        }
+        if (Matches(keys.SelectAll))
+        {
+            return _editor.SelectAll;
+        }
+        if (Matches(keys.Undo))
+        {
+            return () => _editor.Undo();
+        }
+        if (Matches(keys.Copy))
+        {
+            return _editor.Copy;
+        }
+        if (Matches(keys.Cut))
+        {
+            return _editor.Cut;
+        }
+        return Matches(keys.Paste) ? _editor.Paste : null;
+
+        bool Matches(List<KeyGesture> gestures) => gestures.Any(gesture => gesture.Matches(e));
     }
 
     /// <summary>Whether a key is one of the platform's paste keys: Cmd+V on macOS, Ctrl+V and Shift+Insert elsewhere.</summary>
