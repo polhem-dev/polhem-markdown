@@ -1100,11 +1100,11 @@
 }
 
 .pmd-reader-text {
-  /* `--pmd-reader-text-width` is the text's own width, the padding outside it, as in the editor. */
+  /* `--pmd-reader-text-width` is the text's own width, `--pmd-reader-text-padding` outside it, as in the editor. */
   box-sizing: content-box;
   max-width: var(--pmd-reader-text-width, none);
   margin: 0 auto;
-  padding: 8px 16px 24px;
+  padding: var(--pmd-reader-text-padding, 20px 16px 24px);
 }
 
 .pmd-reader-outline {

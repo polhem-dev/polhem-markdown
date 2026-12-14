@@ -1,1 +1,4 @@
 #nullable enable
+Polhem.Markdown.Avalonia.MarkdownReader.TextPadding.get -> Avalonia.Thickness
+Polhem.Markdown.Avalonia.MarkdownReader.TextPadding.set -> void
+static readonly Polhem.Markdown.Avalonia.MarkdownReader.TextPaddingProperty -> Avalonia.StyledProperty<Avalonia.Thickness>!

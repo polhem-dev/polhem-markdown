@@ -69,6 +69,20 @@ public class ReaderTests(HeadlessSession session)
         Assert.Equal(600, viewer.Bounds.Width);
     });
 
+    [Fact(DisplayName = "TextPadding is the space around the text, the text keeping TextMaxWidth")]
+    public Task Reader_FollowsTextPadding() => session.RunAsync(() =>
+    {
+        var (_, reader, viewer) = ShowReader(s_document);
+        var column = (Visual)reader.Scroller.Content!;
+        Assert.Equal(new Point(16, 20), viewer.TranslatePoint(default, column)!.Value);
+
+        reader.TextPadding = new Thickness(32, 40, 32, 40);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(new Point(32, 40), viewer.TranslatePoint(default, column)!.Value);
+        Assert.Equal(reader.TextMaxWidth, viewer.Bounds.Width);
+    });
+
     [Fact(DisplayName = "A text without headings has no lines on the rail, only the search button")]
     public Task NoHeadings_NoRail() => session.RunAsync(() =>
     {

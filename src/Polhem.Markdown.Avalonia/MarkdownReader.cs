@@ -44,6 +44,10 @@ public class MarkdownReader : Control
     public static readonly StyledProperty<double> TextMaxWidthProperty =
         AvaloniaProperty.Register<MarkdownReader, double>(nameof(TextMaxWidth), 800);
 
+    /// <summary>Defines the <see cref="TextPadding"/> property.</summary>
+    public static readonly StyledProperty<Thickness> TextPaddingProperty =
+        AvaloniaProperty.Register<MarkdownReader, Thickness>(nameof(TextPadding), new Thickness(16, 20, 16, 24));
+
     /// <summary>Defines the <see cref="OutlineLabel"/> property.</summary>
     public static readonly StyledProperty<string> OutlineLabelProperty =
         AvaloniaProperty.Register<MarkdownReader, string>(nameof(OutlineLabel), "Contents");
@@ -61,9 +65,6 @@ public class MarkdownReader : Control
     /// when it reflows. The Blazor reader's script uses the same distance.
     /// </summary>
     private const double ReadingMargin = 24;
-
-    /// <summary>The space around the text inside its column, which <see cref="TextMaxWidth"/> does not count.</summary>
-    private static readonly Thickness s_columnPadding = new(16, 8, 16, 24);
 
     /// <summary>How long the pointer may be away from the rail and the list before a list it opened closes.</summary>
     private static readonly TimeSpan s_closeDelay = TimeSpan.FromMilliseconds(250);
@@ -84,9 +85,9 @@ public class MarkdownReader : Control
     {
         _column = new Border
         {
-            Padding = s_columnPadding,
+            Padding = TextPadding,
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            MaxWidth = ColumnMaxWidth(TextMaxWidth),
+            MaxWidth = ColumnMaxWidth(TextMaxWidth, TextPadding),
         };
         _scroller = new ScrollViewer
         {
@@ -184,13 +185,23 @@ public class MarkdownReader : Control
     /// default; <see cref="double.PositiveInfinity"/> lets the text take all the room.
     /// </summary>
     /// <remarks>
-    /// The width is the text's own, without the space the reader keeps on either side of it, as
+    /// The width is the text's own, without <see cref="TextPadding"/>, as
     /// <see cref="MarkdownEditor.TextMaxWidth"/> is for the editor's text.
     /// </remarks>
     public double TextMaxWidth
     {
         get => GetValue(TextMaxWidthProperty);
         set => SetValue(TextMaxWidthProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the space around the text inside its column: 16 on either side, 20 above and 24 below by default.
+    /// </summary>
+    /// <remarks><see cref="TextMaxWidth"/> does not count it: the column grows to the text's width plus this space.</remarks>
+    public Thickness TextPadding
+    {
+        get => GetValue(TextPaddingProperty);
+        set => SetValue(TextPaddingProperty, value);
     }
 
     /// <summary>Gets or sets the title of the table of contents, which also names the rail. Set it to translate it.</summary>
@@ -254,9 +265,10 @@ public class MarkdownReader : Control
             }
             OnHeadingsChanged(this, EventArgs.Empty);
         }
-        else if (change.Property == TextMaxWidthProperty)
+        else if (change.Property == TextMaxWidthProperty || change.Property == TextPaddingProperty)
         {
-            _column.MaxWidth = ColumnMaxWidth(TextMaxWidth);
+            _column.Padding = TextPadding;
+            _column.MaxWidth = ColumnMaxWidth(TextMaxWidth, TextPadding);
         }
         else if (change.Property == OutlinePinnedProperty || change.Property == CanPinOutlineProperty)
         {
@@ -273,8 +285,8 @@ public class MarkdownReader : Control
         }
     }
 
-    private static double ColumnMaxWidth(double textMaxWidth) =>
-        textMaxWidth + s_columnPadding.Left + s_columnPadding.Right;
+    private static double ColumnMaxWidth(double textMaxWidth, Thickness padding) =>
+        textMaxWidth + padding.Left + padding.Right;
 
     private void UpdateLook()
     {
