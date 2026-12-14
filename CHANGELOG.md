@@ -16,6 +16,9 @@ Details: [docs/en/changelogs/0.13.0.md](docs/en/changelogs/0.13.0.md)
 - `MarkdownReader.TextMaxWidth`, in both the Avalonia and the Blazor reader, is the width of the text itself, without
   the 16 pixels the reader keeps on either side, as `MarkdownEditor.TextMaxWidth` is for the editor's text. At the same
   value the reader's text is 32 pixels wider than before (polhem-dev/polhem-markdown#217).
+- The space around the reader's text can be set: `MarkdownReader.TextPadding` in Avalonia and
+  `--pmd-reader-text-padding` in Blazor. By default the reader leaves 20 pixels above the text, not 8, so the first
+  line is no longer pressed against the top.
 
 ## [0.12.2] - 2026-12-14
 

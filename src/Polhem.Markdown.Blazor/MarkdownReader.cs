@@ -66,7 +66,8 @@ public class MarkdownReader : ComponentBase
     /// contents. 800 by default; <see langword="null"/> lets the text take all the room.
     /// </summary>
     /// <remarks>
-    /// The width is the text's own, without the space the reader keeps on either side of it, as
+    /// The width is the text's own, without the space around it, which <c>--pmd-reader-text-padding</c> sets (20 pixels
+    /// above, 16 on either side and 24 below by default), as
     /// <see cref="MarkdownEditor.TextMaxWidth"/> is for the editor's text.
     /// </remarks>
     [Parameter]

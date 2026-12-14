@@ -15,6 +15,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 - Avalonia 與 Blazor 的 `MarkdownReader.TextMaxWidth` 改指文字本身的寬度，不含閱讀區在左右各留的 16 像素，與
   `MarkdownEditor.TextMaxWidth` 對編輯器文字的意義相同。同樣的值，閱讀區的文字比以前寬 32 像素（polhem-dev/polhem-markdown#217）。
+- 閱讀區文字周圍的空白可以設定：Avalonia 用 `MarkdownReader.TextPadding`，Blazor 用 `--pmd-reader-text-padding`。預設在文字上方留
+  20 像素（原本 8 像素），第一行不再緊貼頂端。
 
 ## [0.12.2] - 2026-12-14
 
