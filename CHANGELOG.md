@@ -9,6 +9,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-14
+
+Details: [docs/en/changelogs/0.13.0.md](docs/en/changelogs/0.13.0.md)
+
+- `MarkdownReader.TextMaxWidth`, in both the Avalonia and the Blazor reader, is the width of the text itself, without
+  the 16 pixels the reader keeps on either side, as `MarkdownEditor.TextMaxWidth` is for the editor's text. At the same
+  value the reader's text is 32 pixels wider than before (polhem-dev/polhem-markdown#217).
+
 ## [0.12.2] - 2026-12-14
 
 Details: [docs/en/changelogs/0.12.2.md](docs/en/changelogs/0.12.2.md)
