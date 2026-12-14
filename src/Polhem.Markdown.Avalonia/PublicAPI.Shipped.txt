@@ -186,6 +186,8 @@ Polhem.Markdown.Avalonia.MarkdownReader.PinOutlineLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownReader.ScrollViewer.get -> Avalonia.Controls.ScrollViewer!
 Polhem.Markdown.Avalonia.MarkdownReader.TextMaxWidth.get -> double
 Polhem.Markdown.Avalonia.MarkdownReader.TextMaxWidth.set -> void
+Polhem.Markdown.Avalonia.MarkdownReader.TextPadding.get -> Avalonia.Thickness
+Polhem.Markdown.Avalonia.MarkdownReader.TextPadding.set -> void
 Polhem.Markdown.Avalonia.MarkdownReader.UnpinOutlineLabel.get -> string!
 Polhem.Markdown.Avalonia.MarkdownReader.UnpinOutlineLabel.set -> void
 Polhem.Markdown.Avalonia.MarkdownReader.Viewer.get -> Polhem.Markdown.Avalonia.MarkdownViewer?
@@ -348,6 +350,7 @@ static readonly Polhem.Markdown.Avalonia.MarkdownReader.OutlinePinnedProperty ->
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.OutlineSideProperty -> Avalonia.StyledProperty<Polhem.Markdown.OutlineSide>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.PinOutlineLabelProperty -> Avalonia.StyledProperty<string!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.TextMaxWidthProperty -> Avalonia.StyledProperty<double>!
+static readonly Polhem.Markdown.Avalonia.MarkdownReader.TextPaddingProperty -> Avalonia.StyledProperty<Avalonia.Thickness>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.UnpinOutlineLabelProperty -> Avalonia.StyledProperty<string!>!
 static readonly Polhem.Markdown.Avalonia.MarkdownReader.ViewerProperty -> Avalonia.StyledProperty<Polhem.Markdown.Avalonia.MarkdownViewer?>!
 static readonly Polhem.Markdown.Avalonia.MarkdownViewer.AlertCautionBrushProperty -> Avalonia.StyledProperty<Avalonia.Media.IBrush!>!
