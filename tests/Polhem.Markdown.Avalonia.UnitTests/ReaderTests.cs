@@ -58,6 +58,17 @@ public class ReaderTests(HeadlessSession session)
         Assert.True(reader.Scroller.Extent.Height > reader.Scroller.Viewport.Height);
     });
 
+    [Fact(DisplayName = "A new TextMaxWidth resizes the text to it, the padding still outside")]
+    public Task Reader_FollowsTextMaxWidth() => session.RunAsync(() =>
+    {
+        var (_, reader, viewer) = ShowReader(s_document);
+
+        reader.TextMaxWidth = 600;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(600, viewer.Bounds.Width);
+    });
+
     [Fact(DisplayName = "A text without headings has no lines on the rail, only the search button")]
     public Task NoHeadings_NoRail() => session.RunAsync(() =>
     {
