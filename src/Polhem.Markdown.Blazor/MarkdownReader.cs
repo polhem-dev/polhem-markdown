@@ -62,9 +62,13 @@ public class MarkdownReader : ComponentBase
     public OutlineSide OutlineSide { get; set; }
 
     /// <summary>
-    /// Gets or sets the widest the column of text grows, in CSS pixels, centred in the room beside the rail and a pinned
-    /// table of contents. 800 by default; <see langword="null"/> lets the text take all the room.
+    /// Gets or sets the widest the text grows, in CSS pixels, centred in the room beside the rail and a pinned table of
+    /// contents. 800 by default; <see langword="null"/> lets the text take all the room.
     /// </summary>
+    /// <remarks>
+    /// The width is the text's own, without the space the reader keeps on either side of it, as
+    /// <see cref="MarkdownEditor.TextMaxWidth"/> is for the editor's text.
+    /// </remarks>
     [Parameter]
     public int? TextMaxWidth { get; set; } = 800;
 

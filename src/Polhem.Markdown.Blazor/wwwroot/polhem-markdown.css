@@ -1100,7 +1100,8 @@
 }
 
 .pmd-reader-text {
-  box-sizing: border-box;
+  /* `--pmd-reader-text-width` is the text's own width, the padding outside it, as in the editor. */
+  box-sizing: content-box;
   max-width: var(--pmd-reader-text-width, none);
   margin: 0 auto;
   padding: 8px 16px 24px;

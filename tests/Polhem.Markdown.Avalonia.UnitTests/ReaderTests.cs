@@ -42,7 +42,7 @@ public class ReaderTests(HeadlessSession session)
         Dispatcher.UIThread.RunJobs();
     }
 
-    [Fact(DisplayName = "The reader scrolls the viewer in a column of the widest it allows, centred beside the rail")]
+    [Fact(DisplayName = "The reader scrolls the viewer in a column as wide as TextMaxWidth, its padding outside it, centred beside the rail")]
     public Task Reader_ScrollsCentredColumn() => session.RunAsync(() =>
     {
         var (_, reader, viewer) = ShowReader(s_document);
@@ -53,9 +53,20 @@ public class ReaderTests(HeadlessSession session)
         Assert.Equal(OutlineRail.Size, reader.Scroller.Bounds.X);
         var column = viewer.TranslatePoint(default, reader)!.Value;
         var right = reader.Bounds.Width - (column.X + viewer.Bounds.Width);
-        Assert.True(viewer.Bounds.Width <= reader.TextMaxWidth);
+        Assert.Equal(reader.TextMaxWidth, viewer.Bounds.Width);
         Assert.InRange(column.X - OutlineRail.Size - right, -20, 20);
         Assert.True(reader.Scroller.Extent.Height > reader.Scroller.Viewport.Height);
+    });
+
+    [Fact(DisplayName = "A new TextMaxWidth resizes the text to it, the padding still outside")]
+    public Task Reader_FollowsTextMaxWidth() => session.RunAsync(() =>
+    {
+        var (_, reader, viewer) = ShowReader(s_document);
+
+        reader.TextMaxWidth = 600;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(600, viewer.Bounds.Width);
     });
 
     [Fact(DisplayName = "A text without headings has no lines on the rail, only the search button")]
