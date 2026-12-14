@@ -9,6 +9,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-14
+
+Details: [docs/en/changelogs/0.12.2.md](docs/en/changelogs/0.12.2.md)
+
+- In a browser on a Mac, the Avalonia `MarkdownEditor` takes Cmd for select all, undo, copy, cut and paste, as the
+  platform's key settings say. Only the Ctrl keys worked there, because AvaloniaEdit picks its keys from the operating
+  system (polhem-dev/polhem-markdown#214).
+
 ## [0.12.1] - 2026-12-13
 
 Details: [docs/en/changelogs/0.12.1.md](docs/en/changelogs/0.12.1.md)
@@ -276,7 +284,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.0...v0.11.1
