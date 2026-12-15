@@ -9,9 +9,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-15
+
+Details: [docs/en/changelogs/0.14.0.md](docs/en/changelogs/0.14.0.md)
+
 - The Avalonia `MarkdownViewer` can lay a text out as an application chooses: `BlockSpacing` sets the space between
   blocks as a multiple of the font size, `HeadingScale` the size of each heading level, and `ShowHeadingRules` draws a
-  rule below level 1 and 2 headings. The defaults keep today's layout (polhem-dev/polhem-markdown#223).
+  rule below level 1 and 2 headings. The defaults keep the layout of 0.13.1 (polhem-dev/polhem-markdown#223).
 
 ## [0.13.1] - 2026-12-15
 
@@ -307,7 +311,8 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...v0.12.2

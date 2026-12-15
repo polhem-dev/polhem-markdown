@@ -9,8 +9,12 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-15
+
+詳細內容：[docs/zh-TW/changelogs/0.14.0.md](docs/zh-TW/changelogs/0.14.0.md)
+
 - Avalonia 的 `MarkdownViewer` 可由應用程式設定排版：`BlockSpacing` 以字級的倍數設定區塊間距，`HeadingScale` 設定各級標題的大小，
-  `ShowHeadingRules` 在一、二級標題下方畫線。預設值維持現有版面（polhem-dev/polhem-markdown#223）。
+  `ShowHeadingRules` 在一、二級標題下方畫線。預設值維持 0.13.1 的版面（polhem-dev/polhem-markdown#223）。
 
 ## [0.13.1] - 2026-12-15
 
@@ -265,7 +269,8 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.1...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...v0.12.2
