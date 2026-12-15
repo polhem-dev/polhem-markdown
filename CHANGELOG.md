@@ -9,6 +9,10 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+- The Avalonia `MarkdownViewer` can lay a text out as an application chooses: `BlockSpacing` sets the space between
+  blocks as a multiple of the font size, `HeadingScale` the size of each heading level, and `ShowHeadingRules` draws a
+  rule below level 1 and 2 headings. The defaults keep today's layout (polhem-dev/polhem-markdown#223).
+
 ## [0.13.1] - 2026-12-15
 
 Details: [docs/en/changelogs/0.13.1.md](docs/en/changelogs/0.13.1.md)

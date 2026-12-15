@@ -9,6 +9,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+- Avalonia 的 `MarkdownViewer` 可由應用程式設定排版：`BlockSpacing` 以字級的倍數設定區塊間距，`HeadingScale` 設定各級標題的大小，
+  `ShowHeadingRules` 在一、二級標題下方畫線。預設值維持現有版面（polhem-dev/polhem-markdown#223）。
+
 ## [0.13.1] - 2026-12-15
 
 詳細內容：[docs/zh-TW/changelogs/0.13.1.md](docs/zh-TW/changelogs/0.13.1.md)

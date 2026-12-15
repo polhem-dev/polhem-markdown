@@ -18,7 +18,9 @@ namespace Polhem.Markdown.Avalonia;
 internal sealed partial class MarkdownRenderer
 {
     private static readonly string[] s_bullets = ["•", "◦", "▪"];
-    private static readonly double[] s_headingScale = [1.5, 1.3, 1.15, 1.0, 1.0, 1.0];
+
+    /// <summary>The space between a heading and its rule, as a multiple of the heading's font size.</summary>
+    private const double HeadingRuleGap = 0.3;
 
     private readonly MarkdownViewer _viewer;
     private readonly HashSet<Type> _rendered = [];
@@ -102,19 +104,33 @@ internal sealed partial class MarkdownRenderer
         };
     }
 
-    private MarkdownTextBlock Heading(HeadingNode heading)
+    private Control Heading(HeadingNode heading)
     {
+        var level = Math.Clamp(heading.Level, 1, 6);
         var text = Text(heading.Inlines);
         text.FontWeight = FontWeight.SemiBold;
-        text.FontSize = _viewer.GetValue(TextElement.FontSizeProperty) * s_headingScale[Math.Clamp(heading.Level, 1, 6) - 1];
+        text.FontSize = _viewer.GetValue(TextElement.FontSizeProperty) * _viewer.HeadingScale[level - 1];
         if (heading.Id.Length > 0)
         {
             text.AddAnchor(heading.Id);
         }
         // NOTE: a header with a level is what Avalonia's macOS backend shows as a heading; Windows reads the level.
         AutomationProperties.SetControlTypeOverride(text, AutomationControlType.Header);
-        AutomationProperties.SetHeadingLevel(text, Math.Clamp(heading.Level, 1, 6));
-        return text;
+        AutomationProperties.SetHeadingLevel(text, level);
+        if (level > 2 || !_viewer.ShowHeadingRules)
+        {
+            return text;
+        }
+
+        // GitHub leaves 0.3em of the heading's size between its text and the rule.
+        var ruled = new Border
+        {
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Padding = new Thickness(0, 0, 0, text.FontSize * HeadingRuleGap),
+            Child = text,
+        };
+        ruled.Bind(Border.BorderBrushProperty, _viewer.GetObservable(MarkdownViewer.RuleBrushProperty));
+        return ruled;
     }
 
     /// <summary>

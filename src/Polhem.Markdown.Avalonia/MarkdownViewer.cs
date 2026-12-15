@@ -110,7 +110,7 @@ public partial class MarkdownViewer : Control
     internal static readonly AttachedProperty<IReadOnlyList<string>> AnchorIdsProperty =
         AvaloniaProperty.RegisterAttached<MarkdownViewer, Control, IReadOnlyList<string>>("AnchorIds", []);
 
-    private readonly StackPanel _panel = new() { Spacing = 8 };
+    private readonly StackPanel _panel = new() { Spacing = DefaultBlockSpacing };
     private readonly List<string> _sources = [];
 
     /// <summary>Whether the text shows a picture with a source for a theme, so a change of theme changes what it shows.</summary>
@@ -347,6 +347,7 @@ public partial class MarkdownViewer : Control
         OnFindPropertyChanged(change);
         OnCodeBlockActionsPropertyChanged(change);
         OnTableExpandPropertyChanged(change);
+        var layoutNeedsRebuild = OnLayoutPropertyChanged(change);
 
         // NOTE: a change of theme rebuilds only the blocks with a picture whose source depends on it, since the block key
         // holds the source shown.
@@ -358,7 +359,7 @@ public partial class MarkdownViewer : Control
         else if (change.Property == OptionsProperty || change.Property == TextElement.FontSizeProperty
             || change.Property == CodeFontFamilyProperty || change.Property == CjkFontFamilyProperty
             || change.Property == CopyCodeLabelProperty || change.Property == ZoomImagesProperty
-            || change.Property == ExpandTableLabelProperty)
+            || change.Property == ExpandTableLabelProperty || layoutNeedsRebuild)
         {
             Update(fullRebuild: true);
         }
