@@ -1,10 +1,1 @@
 #nullable enable
-Polhem.Markdown.Avalonia.MarkdownViewer.BlockSpacing.get -> double?
-Polhem.Markdown.Avalonia.MarkdownViewer.BlockSpacing.set -> void
-Polhem.Markdown.Avalonia.MarkdownViewer.HeadingScale.get -> System.Collections.Generic.IReadOnlyList<double>!
-Polhem.Markdown.Avalonia.MarkdownViewer.HeadingScale.set -> void
-Polhem.Markdown.Avalonia.MarkdownViewer.ShowHeadingRules.get -> bool
-Polhem.Markdown.Avalonia.MarkdownViewer.ShowHeadingRules.set -> void
-static readonly Polhem.Markdown.Avalonia.MarkdownViewer.BlockSpacingProperty -> Avalonia.StyledProperty<double?>!
-static readonly Polhem.Markdown.Avalonia.MarkdownViewer.HeadingScaleProperty -> Avalonia.StyledProperty<System.Collections.Generic.IReadOnlyList<double>!>!
-static readonly Polhem.Markdown.Avalonia.MarkdownViewer.ShowHeadingRulesProperty -> Avalonia.StyledProperty<bool>!
