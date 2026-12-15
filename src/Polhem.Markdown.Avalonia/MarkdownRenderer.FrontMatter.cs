@@ -26,7 +26,7 @@ internal sealed partial class MarkdownRenderer
         {
             var title = FrontMatterText(frontMatter, frontMatter.Title);
             title.FontWeight = FontWeight.SemiBold;
-            title.FontSize = fontSize * s_headingScale[0];
+            title.FontSize = fontSize * _viewer.HeadingScale[0];
             panel.Children.Add(title);
         }
         if (frontMatter.Byline.Count > 0 || frontMatter.Tags.Count > 0)

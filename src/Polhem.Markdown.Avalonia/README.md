@@ -41,6 +41,17 @@ Set `CjkFontFamily` when the text has Chinese, Japanese or Korean, so bold CJK t
                    CjkFontFamily="PingFang TC, Microsoft JhengHei UI, Noto Sans CJK TC" />
 ```
 
+Three properties set the layout of the text. `BlockSpacing` is the space between blocks as a multiple of the font
+size (by default 8 pixels at any size), `HeadingScale` the size of each heading level from 1 to 6 as a multiple of the
+font size (by default 1.5, 1.3, 1.15, 1, 1 and 1), and `ShowHeadingRules` draws a rule in `RuleBrush` below level 1 and
+2 headings. For GitHub's proportions:
+
+```csharp
+viewer.BlockSpacing = 1;
+viewer.HeadingScale = [2, 1.5, 1.25, 1, 0.875, 0.85];
+viewer.ShowHeadingRules = true;
+```
+
 Text can be selected as in a browser: a drag runs from one block into the next, and scrolls the nearest scroll viewer
 when it reaches its edge. Shift-click extends the selection, Ctrl+A (Cmd+A) selects the whole text, and Ctrl+C
 (Cmd+C) copies it as plain text, with an empty line between blocks, a line break between list items and table rows,
