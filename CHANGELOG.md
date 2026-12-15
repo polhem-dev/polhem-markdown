@@ -9,6 +9,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-15
+
+Details: [docs/en/changelogs/0.14.1.md](docs/en/changelogs/0.14.1.md)
+
+- The Avalonia `MarkdownEditor` keeps the text that follows Cmd or Ctrl pressed alone, such as the emoji the macOS picker
+  inserts after Ctrl+Cmd+Space. It dropped that text as if a shortcut had typed it (polhem-dev/polhem-markdown#226).
+
 ## [0.14.0] - 2026-12-15
 
 Details: [docs/en/changelogs/0.14.0.md](docs/en/changelogs/0.14.0.md)

@@ -9,6 +9,13 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-15
+
+詳細內容：[docs/zh-TW/changelogs/0.14.1.md](docs/zh-TW/changelogs/0.14.1.md)
+
+- Avalonia 的 `MarkdownEditor` 會保留單獨按下 Cmd 或 Ctrl 之後送來的文字，例如 macOS 表情符號面板在 Ctrl+Cmd+Space 之後插入的
+  表情符號。之前這筆文字會被當成快捷鍵打出的字而丟掉（polhem-dev/polhem-markdown#226）。
+
 ## [0.14.0] - 2026-12-15
 
 詳細內容：[docs/zh-TW/changelogs/0.14.0.md](docs/zh-TW/changelogs/0.14.0.md)
