@@ -9,6 +9,14 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-15
+
+Details: [docs/en/changelogs/0.13.1.md](docs/en/changelogs/0.13.1.md)
+
+- In a browser, the Avalonia `MarkdownViewer` draws SVG images from trusted hosts again, such as the badges of
+  `img.shields.io` and `sonarcloud.io`. Each showed its alternative text there, because the viewer drew an SVG on a
+  thread of its own, which WebAssembly without threads cannot start (polhem-dev/polhem-markdown#221).
+
 ## [0.13.0] - 2026-12-14
 
 Details: [docs/en/changelogs/0.13.0.md](docs/en/changelogs/0.13.0.md)
@@ -295,7 +303,9 @@ Details: [docs/en/changelogs/0.2.0.md](docs/en/changelogs/0.2.0.md)
 - `Polhem.Markdown.Blazor` adds `MarkdownViewer`, a component that renders a Markdown text as semantic HTML, with
   `OnLinkActivated` for links, code blocks with a copy button, and a stylesheet set through `--pmd-*` CSS variables.
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.0...v0.13.1
+[0.13.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
