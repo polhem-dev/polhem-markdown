@@ -9,6 +9,14 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-15
+
+詳細內容：[docs/zh-TW/changelogs/0.13.1.md](docs/zh-TW/changelogs/0.13.1.md)
+
+- 在瀏覽器裡，Avalonia 的 `MarkdownViewer` 恢復顯示來自信任主機的 SVG 圖片，例如 `img.shields.io` 與 `sonarcloud.io`
+  的徽章。之前在那裡都只顯示替代文字，因為檢視器在另開的執行緒上繪製 SVG，而沒有執行緒的 WebAssembly 無法啟動執行緒
+  （polhem-dev/polhem-markdown#221）。
+
 ## [0.13.0] - 2026-12-14
 
 詳細內容：[docs/zh-TW/changelogs/0.13.0.md](docs/zh-TW/changelogs/0.13.0.md)
@@ -254,7 +262,9 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 - `Polhem.Markdown.Blazor` 新增 `MarkdownViewer` 元件，把 Markdown 文字呈現為語意化 HTML：連結以 `OnLinkActivated`
   交給宿主、程式碼區塊附複製鈕，樣式以 `--pmd-*` CSS 變數設定。
 
-[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.1...HEAD
+[0.13.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.13.0...v0.13.1
+[0.13.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/polhem-dev/polhem-markdown/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/polhem-dev/polhem-markdown/compare/v0.11.1...v0.12.0
