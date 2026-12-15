@@ -77,10 +77,16 @@ internal static class ImageDecoder
     /// Draws the SVG on a thread of its own with a large stack. Svg.Skia recurses through nested elements and the
     /// references between them, and a stack overflow ends the process, which nothing can catch. Only SVG from trusted
     /// hosts gets here (ADR-001); the large stack keeps a file from one of them that recurses too far from taking the
-    /// application down.
+    /// application down. A browser's runtime cannot start a thread, so there the SVG is drawn on the calling thread.
     /// </summary>
     private static LoadedImage? RasterizeSvg(MemoryStream data, ImageBudget budget)
     {
+        if (OperatingSystem.IsBrowser())
+        {
+            // NOTE: `Thread.Start` throws `PlatformNotSupportedException` on WebAssembly without threads, which every
+            // SVG would then fail with, badges from trusted hosts included.
+            return RasterizeOrNull(data, budget);
+        }
         LoadedImage? result = null;
         var thread = new Thread(() => result = RasterizeOrNull(data, budget), SvgStackBytes)
         {
