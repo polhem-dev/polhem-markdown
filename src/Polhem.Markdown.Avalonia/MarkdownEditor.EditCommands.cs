@@ -205,9 +205,11 @@ public partial class MarkdownEditor
 
     /// <summary>
     /// Notes a key with Cmd or Ctrl that nothing took, once it has been through the editor and AvaloniaEdit, so its text
-    /// does not reach the document.
+    /// does not reach the document. Cmd or Ctrl pressed alone types nothing, so the text that follows it, such as an emoji
+    /// from the macOS picker that Ctrl+Cmd+Space opens, is kept (#226).
     /// </summary>
-    private void OnEditKeyDownUnhandled(object? sender, KeyEventArgs e) => _dropTextOfKey = IsCommandKey(e.KeyModifiers);
+    private void OnEditKeyDownUnhandled(object? sender, KeyEventArgs e) =>
+        _dropTextOfKey = IsCommandKey(e.KeyModifiers) && !IsModifier(e);
 
     private void OnEditTextInput(object? sender, TextInputEventArgs e)
     {

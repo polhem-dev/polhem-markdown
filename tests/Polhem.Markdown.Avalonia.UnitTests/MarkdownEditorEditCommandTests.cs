@@ -79,6 +79,19 @@ public class MarkdownEditorEditCommandTests(HeadlessSession session)
         Assert.Equal("text@x", editor.Markdown);
     });
 
+    [Fact(DisplayName = "Text after Cmd or Ctrl pressed alone is typed, as an emoji from the macOS picker is")]
+    public Task ModifierAlone_KeepsText() => session.RunAsync(() =>
+    {
+        var editor = Show("text");
+        editor.CaretOffset = 4;
+
+        Press(editor, Key.LeftCtrl, KeyModifiers.Control);
+        Press(editor, Key.LWin, KeyModifiers.Control | KeyModifiers.Meta);
+        TypeText(editor, "\U0001F600");
+
+        Assert.Equal("text\U0001F600", editor.Markdown);
+    });
+
     [Fact(DisplayName = "Cut, Copy, PasteAsync and SelectAll work on the selection and the clipboard, one step to undo each")]
     public Task ClipboardCommands_Work() => session.RunAsync(async () =>
     {
