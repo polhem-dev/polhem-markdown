@@ -272,6 +272,12 @@ adds a row. Each time the table is aligned: the cells are padded so the bars lin
 again to the columns' widths with their alignment colons. A wide character, such as a Chinese one, counts as two columns,
 so the table lines up in a monospaced font.
 
+`ExpandSelection` grows the selection to the next larger part of the text around it, and `ShrinkSelection` takes it back
+the way it came: the word, the sentence (across the paragraph's line breaks), the paragraph with all its lines, each list
+item, list, quote, code block (its code, then with its fences), table row or table around it, each section from its
+heading, and the whole text. The keys are Shift+Alt+Right and Shift+Alt+Left, or Ctrl+Shift+Cmd+Right and
+Ctrl+Shift+Cmd+Left where the command modifier is Cmd, as on macOS; a host's menu calls the methods.
+
 Typing a Markdown marker (`*`, `_`, `` ` ``, `~`, `[` or `(`) over a selection wraps the selection in it instead of
 replacing it, and keeps it selected, so `*` twice makes it bold. With nothing selected the character is typed as usual,
 and text an input method composes is never taken for a marker.

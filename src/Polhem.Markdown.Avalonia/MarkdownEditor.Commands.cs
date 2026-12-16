@@ -94,6 +94,19 @@ public partial class MarkdownEditor
             e.Handled = true;
             return;
         }
+        if (ExpandSelectionKey(e.Key, e.KeyModifiers, CommandModifiers()) is { } expand)
+        {
+            if (expand)
+            {
+                ExpandSelection();
+            }
+            else
+            {
+                ShrinkSelection();
+            }
+            e.Handled = true;
+            return;
+        }
         if (IsReadOnly)
         {
             return;
