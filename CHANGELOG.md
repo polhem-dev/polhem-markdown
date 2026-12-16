@@ -9,6 +9,13 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-16
+
+Details: [docs/en/changelogs/0.14.2.md](docs/en/changelogs/0.14.2.md)
+
+- The table of contents of the Avalonia `MarkdownReader` draws a heading's emoji sequences in the colour emoji font, as
+  the viewer does. On Windows a keycap such as 1️⃣ was drawn as a boxed digit (polhem-dev/polhem-markdown#230).
+
 ## [0.14.1] - 2026-12-15
 
 Details: [docs/en/changelogs/0.14.1.md](docs/en/changelogs/0.14.1.md)

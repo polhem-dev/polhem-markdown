@@ -9,6 +9,13 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.14.2] - 2026-12-16
+
+詳細內容：[docs/zh-TW/changelogs/0.14.2.md](docs/zh-TW/changelogs/0.14.2.md)
+
+- Avalonia `MarkdownReader` 的目錄改用彩色表情字型畫標題中的表情符號序列，和檢視器一致。之前在 Windows 上，1️⃣ 這類 keycap
+  會畫成框框數字（polhem-dev/polhem-markdown#230）。
+
 ## [0.14.1] - 2026-12-15
 
 詳細內容：[docs/zh-TW/changelogs/0.14.1.md](docs/zh-TW/changelogs/0.14.1.md)
