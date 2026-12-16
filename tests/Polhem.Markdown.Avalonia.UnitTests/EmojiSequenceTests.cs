@@ -3,6 +3,7 @@ using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using Avalonia.Media.TextFormatting;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using AvaloniaEdit.Rendering;
 using static Polhem.Markdown.Avalonia.UnitTests.ViewerHost;
 
@@ -155,6 +156,29 @@ public class EmojiSequenceTests(HeadlessSession session)
         Assert.Same(cjk, runs[2].FontFamily);
         Assert.False(runs[3].IsSet(TextElement.FontFamilyProperty));
     });
+
+    [Fact(DisplayName = "The table of contents draws each emoji sequence of a heading in the emoji font at normal weight, keeping the text")]
+    public Task Outline_DrawsSequencesInEmojiFont() => session.RunAsync(() =>
+    {
+        var viewer = new MarkdownViewer { ImageLoader = NoImages, Markdown = $"# {Keycap1} 軟體框架\n\n## Team {Technologist}\n\n## Plain" };
+        var reader = new MarkdownReader { Viewer = viewer, OutlinePinned = true };
+        new Window { Width = 1200, Height = 600, Content = reader }.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var entries = reader.Outline.Entries.ToList();
+        entries[0].IsCurrent = true;
+        var first = Runs(EntryText(entries[0]).Inlines!).ToList();
+        Assert.Equal([Keycap1, " 軟體框架"], first.Select(run => run.Text));
+        Assert.Same(EmojiText.FontFamily, first[0].FontFamily);
+        Assert.Equal(FontWeight.Normal, first[0].FontWeight);
+        Assert.False(first[1].IsSet(TextElement.FontFamilyProperty));
+        var second = Runs(EntryText(entries[1]).Inlines!).ToList();
+        Assert.Equal(["Team ", Technologist], second.Select(run => run.Text));
+        Assert.Same(EmojiText.FontFamily, second[1].FontFamily);
+        Assert.Equal("Plain", EntryText(entries[2]).Inlines!.Text);
+    });
+
+    private static TextBlock EntryText(OutlineEntry entry) => entry.GetVisualDescendants().OfType<TextBlock>().Single();
 
     private static MarkdownEditor ShowEditor(string markdown)
     {
