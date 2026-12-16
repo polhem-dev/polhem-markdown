@@ -1,6 +1,7 @@
 using System.Buffers;
 using System.Globalization;
 using System.Text;
+using Avalonia.Controls.Documents;
 using Avalonia.Media;
 
 namespace Polhem.Markdown.Avalonia;
@@ -68,6 +69,30 @@ internal static class EmojiText
             index += length;
         }
         return found;
+    }
+
+    /// <summary>
+    /// Splits <paramref name="text"/> into runs for a text block of plain text, such as a heading in the table of
+    /// contents: each emoji sequence in a run of its own in <see cref="FontFamily"/> at <see cref="FontWeight"/>, the text
+    /// between them in runs that take the block's font.
+    /// </summary>
+    /// <param name="text">The text.</param>
+    public static IEnumerable<Run> Runs(string text)
+    {
+        var start = 0;
+        foreach (var (emojiStart, emojiLength) in Find(text))
+        {
+            if (emojiStart > start)
+            {
+                yield return new Run(text[start..emojiStart]);
+            }
+            yield return new Run(text.Substring(emojiStart, emojiLength)) { FontFamily = FontFamily, FontWeight = FontWeight };
+            start = emojiStart + emojiLength;
+        }
+        if (start < text.Length)
+        {
+            yield return new Run(text[start..]);
+        }
     }
 
     /// <summary>Whether a grapheme cluster is an emoji sequence of one of the kinds <see cref="Find"/> lists.</summary>
