@@ -27,6 +27,7 @@ Polhem.Markdown.Avalonia.MarkdownEditor.Copy() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.CurrentFindMatch.get -> int
 Polhem.Markdown.Avalonia.MarkdownEditor.Cut() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.CycleHeading() -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.ExpandSelection() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.Find(string! text, Polhem.Markdown.MarkdownFindOptions options = Polhem.Markdown.MarkdownFindOptions.None) -> int
 Polhem.Markdown.Avalonia.MarkdownEditor.FindBarLabels.get -> System.Func<Polhem.Markdown.Avalonia.MarkdownFindBarItem, string?>?
 Polhem.Markdown.Avalonia.MarkdownEditor.FindBarLabels.set -> void
@@ -94,6 +95,7 @@ Polhem.Markdown.Avalonia.MarkdownEditor.ShowLineNumbers.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.ShowLineNumbers.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.ShowToolbar.get -> bool
 Polhem.Markdown.Avalonia.MarkdownEditor.ShowToolbar.set -> void
+Polhem.Markdown.Avalonia.MarkdownEditor.ShrinkSelection() -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.get -> double
 Polhem.Markdown.Avalonia.MarkdownEditor.TextMaxWidth.set -> void
 Polhem.Markdown.Avalonia.MarkdownEditor.ToolbarBackground.get -> Avalonia.Media.IBrush?

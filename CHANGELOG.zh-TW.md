@@ -9,6 +9,14 @@ Polhem.Markdown 各套件值得注意的變更，每個版本只列幾項重點�
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-16
+
+詳細內容：[docs/zh-TW/changelogs/0.15.0.md](docs/zh-TW/changelogs/0.15.0.md)
+
+- Avalonia 的 `MarkdownEditor` 可依文件結構擴大與縮小選取範圍：`ExpandSelection` 依序擴大到字、句子、整個段落（含每一行）、
+  外層的各個區塊、各層章節與整份文件，`ShrinkSelection` 依原路退回。快捷鍵是 Shift+Alt+→ 與 ←，macOS 為 Ctrl+Shift+Cmd+→ 與 ←
+  （polhem-dev/polhem-markdown#229）。
+
 ## [0.14.2] - 2026-12-16
 
 詳細內容：[docs/zh-TW/changelogs/0.14.2.md](docs/zh-TW/changelogs/0.14.2.md)

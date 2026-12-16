@@ -9,6 +9,15 @@ and versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-16
+
+Details: [docs/en/changelogs/0.15.0.md](docs/en/changelogs/0.15.0.md)
+
+- The Avalonia `MarkdownEditor` expands and shrinks the selection along the structure of the text: `ExpandSelection`
+  grows it to the word, the sentence, the paragraph with all its lines, each block around it, each section and the whole
+  text, and `ShrinkSelection` goes back. The keys are Shift+Alt+Right and Left, or Ctrl+Shift+Cmd+Right and Left on macOS
+  (polhem-dev/polhem-markdown#229).
+
 ## [0.14.2] - 2026-12-16
 
 Details: [docs/en/changelogs/0.14.2.md](docs/en/changelogs/0.14.2.md)
