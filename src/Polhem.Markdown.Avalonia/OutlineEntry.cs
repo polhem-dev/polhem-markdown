@@ -7,7 +7,7 @@ using Avalonia.Media;
 namespace Polhem.Markdown.Avalonia;
 
 /// <summary>
-/// A heading in the table of contents: its text, indented by its level, which scrolls the viewer to the heading when
+/// A heading in the table of contents: its text, with emoji sequences drawn as the viewer draws them, indented by its level, which scrolls the viewer to the heading when
 /// pressed. It is drawn with the viewer's brushes instead of the theme's button, so it looks the same as in the Blazor
 /// viewer.
 /// </summary>
@@ -22,7 +22,8 @@ internal sealed class OutlineEntry : Button
     {
         _viewer = viewer;
         Heading = heading;
-        _text = new TextBlock { Text = heading.Text, TextWrapping = TextWrapping.Wrap };
+        _text = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        _text.Inlines!.AddRange(EmojiText.Runs(heading.Text));
         _frame = new Border
         {
             Padding = new Thickness(8 + (Math.Clamp(heading.Level, 1, 6) - 1) * Indent, 4, 8, 4),
