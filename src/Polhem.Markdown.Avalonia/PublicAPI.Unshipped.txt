@@ -1,3 +1,1 @@
 #nullable enable
-Polhem.Markdown.Avalonia.MarkdownEditor.ExpandSelection() -> void
-Polhem.Markdown.Avalonia.MarkdownEditor.ShrinkSelection() -> void
