@@ -12,7 +12,9 @@ namespace Polhem.Markdown.Avalonia.Images;
 /// An image in a run of text: its alternative text until the image has loaded, and for good when it cannot be loaded.
 /// The image is shown at the size the text asks for, or else its own, and scaled down to fit the viewer's width. Of a
 /// picture with a source for each theme, the one for the viewer's theme is shown. With
-/// <see cref="MarkdownViewer.ZoomImages"/> on, a loaded image outside a link opens at full size on a click or Enter.
+/// <see cref="MarkdownViewer.ZoomImages"/> on, a loaded image outside a link opens at full size on a click or Enter. A loaded
+/// image has a context menu of its own, to copy and save it, in place of that of the text it sits in
+/// (<see cref="MarkdownViewer.ShowImageMenu"/>).
 /// </summary>
 internal sealed class ImageView : Decorator
 {

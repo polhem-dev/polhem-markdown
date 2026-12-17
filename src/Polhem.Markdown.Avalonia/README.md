@@ -145,6 +145,11 @@ viewer.ImageSaveRequested += (_, e) =>
 };
 ```
 
+A right click or a long press on a loaded image, zoomed or not, opens a menu of its own in place of the text's: *Copy
+image* puts the image on the clipboard, and *Save image…* saves it as the save button does, through
+`ImageSaveRequested`. In a browser the menu has no copy item. `CopyImageLabel` and `SaveImageLabel` translate the two
+labels.
+
 To hold back images until the user agrees, as a mail client does with images from other sites, set
 `ImageRequestFilter`. It is asked on the UI thread for each image source the options allow, and, with the viewer's own
 loader, for each redirect target, before anything is requested; an image it refuses shows its alternative text. Set it
