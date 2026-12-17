@@ -28,6 +28,11 @@ internal sealed class MarkdownTextBlock : SelectableTextBlock
     private readonly List<LinkFocusTarget> _targets = [];
     private string? _layoutText;
 
+    static MarkdownTextBlock()
+    {
+        ContextRequestedEvent.AddClassHandler<MarkdownTextBlock>((text, e) => text.OnContextRequestedForImage(e));
+    }
+
     public MarkdownTextBlock(MarkdownViewer viewer)
     {
         _viewer = viewer;
@@ -402,6 +407,26 @@ internal sealed class MarkdownTextBlock : SelectableTextBlock
         if (LinkUnder(e) is { } link)
         {
             ActivateLink(_links.IndexOf(link), moveFocus: false);
+        }
+    }
+
+    /// <summary>
+    /// Opens the menu of a loaded image in place of the text's own: the image under the pointer, as the text captures the
+    /// pointer and so is asked for the menu of a right click or a long press on an image, or the image that has the focus
+    /// when the request comes from the keyboard.
+    /// </summary>
+    private void OnContextRequestedForImage(ContextRequestedEventArgs e)
+    {
+        if (e.Handled)
+        {
+            return;
+        }
+        var at = e.TryGetPosition(this, out var point) ? point : (Point?)null;
+        var source = at is { } position ? this.InputHitTest(position) as Visual : e.Source as Visual;
+        if (source?.FindAncestorOfType<Images.ImageView>(includeSelf: true) is { Decoded: not null } image)
+        {
+            _viewer.ShowImageMenu(image, this, atPointer: at is not null);
+            e.Handled = true;
         }
     }
 

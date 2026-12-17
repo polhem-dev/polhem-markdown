@@ -1,1 +1,7 @@
 #nullable enable
+Polhem.Markdown.Avalonia.MarkdownViewer.CopyImageLabel.get -> string!
+Polhem.Markdown.Avalonia.MarkdownViewer.CopyImageLabel.set -> void
+Polhem.Markdown.Avalonia.MarkdownViewer.SaveImageLabel.get -> string!
+Polhem.Markdown.Avalonia.MarkdownViewer.SaveImageLabel.set -> void
+static readonly Polhem.Markdown.Avalonia.MarkdownViewer.CopyImageLabelProperty -> Avalonia.StyledProperty<string!>!
+static readonly Polhem.Markdown.Avalonia.MarkdownViewer.SaveImageLabelProperty -> Avalonia.StyledProperty<string!>!
