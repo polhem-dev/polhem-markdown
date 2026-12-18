@@ -30,8 +30,9 @@ public static partial class MarkdownHtml
     public static string StyleSheet => ViewerStyleSheet.Content;
 
     /// <summary>
-    /// Writes <paramref name="markdown"/> as an HTML fragment, one <c>div</c> with the class <c>pmd</c>, for a host to
-    /// place in a page of its own.
+    /// Writes <paramref name="markdown"/> as an HTML fragment, one <c>div</c> with the class <c>pmd</c> (and
+    /// <c>pmd-heading-rules</c> when <see cref="MarkdownHtmlOptions.ShowHeadingRules"/> is on), for a host to place in a
+    /// page of its own.
     /// </summary>
     /// <param name="markdown">The Markdown text.</param>
     /// <param name="options">

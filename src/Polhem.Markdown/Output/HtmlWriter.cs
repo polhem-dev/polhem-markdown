@@ -33,7 +33,7 @@ internal sealed partial class HtmlWriter
 
     public void Document(DocumentNode document)
     {
-        _html.Append("<div class=\"pmd\">");
+        _html.Append(_options.ShowHeadingRules ? "<div class=\"pmd pmd-heading-rules\">" : "<div class=\"pmd\">");
         foreach (var block in document.Blocks)
         {
             Block(block);

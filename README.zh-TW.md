@@ -173,6 +173,7 @@ var page = MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
 
 - `ToPage` 輸出外觀與檢視器一致的獨立網頁；`ToFragment` 輸出一個 `div`，放進宿主自己的頁面，頁面需引入 `MarkdownHtml.StyleSheet`。
   未設定 `MarkdownHtmlOptions.Title` 時，網頁標題取 front matter 的 `title`，沒有才取第一個標題。
+- `MarkdownHtmlOptions.ShowHeadingRules` 在一、二級標題下畫底線，與檢視器的 `ShowHeadingRules` 相同。
 - 標記與 Blazor 檢視器相同：程式碼上色、Mermaid 圖表為 inline SVG、數學式為 MathML，不帶 script。stylesheet 沿用相同的
   `--pmd-*` 變數，匯出的頁面可用同一套方式改主題。
 - 圖片預設維持連結，宿主回傳位元組時才嵌入；套件本身不讀檔、也不連網。只有 scheme 被允許的圖片才會詢問宿主，

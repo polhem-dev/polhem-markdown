@@ -1,1 +1,3 @@
 #nullable enable
+Polhem.Markdown.MarkdownHtmlOptions.ShowHeadingRules.get -> bool
+Polhem.Markdown.MarkdownHtmlOptions.ShowHeadingRules.set -> void

@@ -194,6 +194,8 @@ var page = MarkdownHtml.ToPage(markdown, options, new MarkdownHtmlOptions
 - `ToPage` writes a standalone page with the viewers' look; `ToFragment` writes one `div` to place in a page of the
   host's own, and that page includes `MarkdownHtml.StyleSheet`. Unless `MarkdownHtmlOptions.Title` is set, the page is
   titled by the front matter's `title`, or else by the first heading.
+- `MarkdownHtmlOptions.ShowHeadingRules` draws a rule under level 1 and level 2 headings, as the viewers'
+  `ShowHeadingRules` does.
 - The markup is the Blazor viewer's: highlighted code, Mermaid diagrams as inline SVG and math as MathML, with no
   script. The stylesheet uses the same `--pmd-*` variables, so an exported page is themed the same way.
 - Images stay links unless the host returns their bytes; the package never reads a file or the network itself. The
