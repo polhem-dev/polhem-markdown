@@ -8,8 +8,8 @@ namespace Polhem.Markdown.Output;
 /// </summary>
 /// <remarks>
 /// NOTE: the file is shared rather than copied so that the exported HTML and the viewer cannot drift apart; a rule
-/// added there reaches the HTML with the next build. The rules are flat apart from <c>@media</c> blocks of flat rules,
-/// which is what lets <see cref="Filter"/> read them one by one; <c>StyleSheet_KeepsTheViewerRules</c> fails if that
+/// added there reaches the HTML with the next build. The rules are flat apart from <c>@media</c> blocks of flat rules
+/// and <c>@property</c> blocks of descriptors, which is what lets <see cref="Filter"/> read them one by one; <c>StyleSheet_KeepsTheViewerRules</c> fails if that
 /// stops being so.
 /// </remarks>
 internal static class ViewerStyleSheet
@@ -74,9 +74,18 @@ internal static class ViewerStyleSheet
             var selector = text[position..open].Trim();
             if (selector.StartsWith('@'))
             {
-                // A block of rules, such as `@media print`: its rules are filtered as the others are.
                 var end = BlockEnd(text, open);
-                var inner = Filter(text[(open + 1)..end]);
+                var body = text[(open + 1)..end];
+                if (!body.Contains('{', StringComparison.Ordinal))
+                {
+                    // A block of descriptors, such as `@property`, which the viewer's rules depend on: kept whole.
+                    result.Append(selector).Append(" {").Append(body.TrimEnd()).Append("\n}\n");
+                    position = end + 1;
+                    continue;
+                }
+
+                // A block of rules, such as `@media print`: its rules are filtered as the others are.
+                var inner = Filter(body);
                 if (inner.Length > 0)
                 {
                     result.Append(selector).Append(" {\n").Append(inner).Append("}\n");

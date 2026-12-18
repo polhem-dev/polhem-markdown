@@ -1,6 +1,7 @@
 /* The gallery's own layout, scoped to the page. samples/MarkdownGallery.Wasm links the page and this file with it. */
 .gallery { min-height: 100vh; box-sizing: border-box; padding: 8px 16px 24px; font-family: system-ui, sans-serif; font-size: 15px; background: #fff; color: #1c1f23; }
 .gallery.dark { background: #16161a; color: #f9f9f9; color-scheme: dark; }
+.gallery.github { --pmd-block-spacing: 1em; --pmd-h1-size: 2em; --pmd-h2-size: 1.5em; --pmd-h3-size: 1.25em; --pmd-h4-size: 1em; --pmd-h5-size: 0.875em; --pmd-h6-size: 0.85em; }
 .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .status { opacity: 0.7; }
 .frame { box-sizing: border-box; border: 1px solid rgba(128, 128, 128, 0.35); border-radius: 6px; overflow: clip; }

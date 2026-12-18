@@ -207,9 +207,9 @@ public class MarkdownHtmlTests
         var css = File.ReadAllText(Path.Combine(RepositoryPaths.SourceDirectory(), "Polhem.Markdown.Blazor", "wwwroot", "polhem-markdown.css"));
         var sheet = MarkdownHtml.StyleSheet;
 
-        // The filter reads flat rules and `@media` blocks of flat rules; another at-rule or a nested rule in the viewer's
-        // file would need it to change.
-        Assert.Equal(Count(css, "@"), Count(css, "@media "));
+        // The filter reads flat rules, `@media` blocks of flat rules and `@property` blocks of descriptors; another at-rule
+        // or a nested rule in the viewer's file would need it to change.
+        Assert.Equal(Count(css, "@"), Count(css, "@media ") + Count(css, "@property "));
         Assert.Equal(Count(css, "{"), Count(css, "}"));
 
         foreach (var kept in new[] { ".pmd {", ".pmd .pmd-alert-note {", ".pmd .pmd-diagram svg {", ":is(.pmd, .pmd-editor) .pmd-tk-keyword {", ".pmd math {", ".pmd .pmd-task > svg {" })
@@ -221,6 +221,7 @@ public class MarkdownHtmlTests
             Assert.DoesNotContain(dropped, sheet, StringComparison.Ordinal);
         }
         Assert.Contains("var(--pmd-link, #3b82f6)", sheet, StringComparison.Ordinal);
+        Assert.Contains("@property --pmd-block-spacing {\n  syntax: \"<length>\";\n  inherits: true;\n  initial-value: 8px;\n}", sheet, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "The page takes the viewer's print rules once, without those of its buttons or of printing the viewer alone")]
