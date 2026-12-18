@@ -19,7 +19,7 @@ public class MarkdownHtmlAsyncTests
                 }
                 return ValueTask.FromResult(source.AbsolutePath == "/a.png" ? s_png : null);
             },
-            htmlOptions: new MarkdownHtmlOptions { Title = "Notes", Language = "en", StyleSheet = ".pmd { color: red; }" });
+            htmlOptions: new MarkdownHtmlOptions { Title = "Notes", Language = "en", StyleSheet = ".pmd { color: red; }", ShowHeadingRules = true });
 
         Assert.Equal(2, html.Split("src=\"data:image/png;base64,AQID\"").Length - 1);
         Assert.Contains("src=\"https://example.com/b.png\"", html, StringComparison.Ordinal);
@@ -27,6 +27,7 @@ public class MarkdownHtmlAsyncTests
         Assert.Contains("<title>Notes</title>", html, StringComparison.Ordinal);
         Assert.Contains("<html lang=\"en\">", html, StringComparison.Ordinal);
         Assert.Contains(".pmd { color: red; }", html, StringComparison.Ordinal);
+        Assert.Contains("<body>\n<div class=\"pmd pmd-heading-rules\">", html, StringComparison.Ordinal);
     }
 
     [Fact(DisplayName = "A fragment written with images read asynchronously is the one written with the same images given at once")]

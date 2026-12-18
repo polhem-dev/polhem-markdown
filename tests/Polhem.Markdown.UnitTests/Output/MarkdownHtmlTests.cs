@@ -187,6 +187,18 @@ public class MarkdownHtmlTests
         Assert.True(page.IndexOf(".pmd { --pmd-link: red; }", StringComparison.Ordinal) > page.IndexOf(MarkdownHtml.StyleSheet, StringComparison.Ordinal));
     }
 
+    [Theory(DisplayName = "The heading rule option adds the stylesheet's class to the div, in a fragment and in a page")]
+    [InlineData(false, "<div class=\"pmd\">")]
+    [InlineData(true, "<div class=\"pmd pmd-heading-rules\">")]
+    public void ShowHeadingRules_SetsTheDivClass(bool show, string div)
+    {
+        var options = new MarkdownHtmlOptions { ShowHeadingRules = show };
+
+        Assert.Equal(div + "<h1 id=\"title\">Title</h1></div>", MarkdownHtml.ToFragment("# Title", htmlOptions: options));
+        Assert.Contains("<body>\n" + div, MarkdownHtml.ToPage("# Title", htmlOptions: options), StringComparison.Ordinal);
+        Assert.Contains(".pmd.pmd-heading-rules :where(h1, h2) {", MarkdownHtml.StyleSheet, StringComparison.Ordinal);
+    }
+
     [Fact(DisplayName = "A page without a heading or a title has no title element")]
     public void ToPage_NoHeading_NoTitle()
     {

@@ -46,6 +46,16 @@ public sealed class MarkdownHtmlOptions
     /// </remarks>
     public string? StyleSheet { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether level 1 and level 2 headings have a rule under them, as in a viewer whose
+    /// <c>ShowHeadingRules</c> is on. The default is <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// The writer adds the <c>pmd-heading-rules</c> class to the <c>div</c> it writes, and <see cref="MarkdownHtml.StyleSheet"/>
+    /// draws the rule for that class, so a fragment shows it only in a page that includes the stylesheet.
+    /// </remarks>
+    public bool ShowHeadingRules { get; set; }
+
     /// <summary>A copy of these settings with <see cref="ImageContent"/> replaced, so every other setting carries over.</summary>
     internal MarkdownHtmlOptions WithImageContent(Func<Uri, MarkdownImageContent?> imageContent)
     {
