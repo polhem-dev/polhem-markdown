@@ -126,8 +126,8 @@
 - **格式指令與清單按鍵**：`ApplyFormat`（Blazor 為 `ApplyFormatAsync`）可切換粗體、斜體、刪除線、行內程式碼、連結、圖片、標題、清單、待辦清單、引言與程式碼區塊，
   也能插入表格與分隔線；行內格式的快捷鍵是 Ctrl 或 Cmd 加 B、I、K、E。`CycleHeading`（Blazor 為 `CycleHeadingAsync`）讓一行依序成為一到三級標題，再回到一般文字。Enter 會延續清單，Tab 與 Shift+Tab 調整項目層級；在表格中則在儲存格之間移動並對齊各欄（宿主的選單可呼叫 `FormatTable`，Blazor 為 `FormatTableAsync`）。選取文字時輸入 Markdown 記號（`*`、`_`、`` ` ``、`~`、`[`、`(`）
   會把選取範圍包起來，而不是取代它；在選取文字上貼上網址則會讓它成為連結。
-- **依文件結構擴大選取範圍**（Avalonia）：`ExpandSelection` 依序擴大到字、句子、整個段落（含手動斷行的每一行）、外層的清單、引言、程式碼區塊或表格、各層章節，最後是整份文件；
-  `ShrinkSelection` 依原路退回。快捷鍵是 Shift+Alt+→ 與 ←，macOS 為 Ctrl+Shift+Cmd+→ 與 ←。
+- **依文件結構擴大選取範圍**：`ExpandSelection`（Blazor 為 `ExpandSelectionAsync`）依序擴大到字、句子、整個段落（含手動斷行的每一行）、外層的清單、引言、程式碼區塊或表格、各層章節，最後是整份文件；
+  `ShrinkSelection`（Blazor 為 `ShrinkSelectionAsync`）依原路退回。快捷鍵是 Shift+Alt+→ 與 ←，macOS 為 Ctrl+Shift+Cmd+→ 與 ←。
 - **工具列**：文字上方的工具列，每種格式、標題循環、復原與重做各一顆按鈕。按鈕標籤預設為英文，宿主可換成自己的；
   設 `ShowToolbar = false` 可隱藏。工具列維持一列：編輯器較窄時，放不下的按鈕收進列尾的選單。
 - **與檢視器同步**：編輯器回報畫面最上方的原文位置，也能捲動到指定的原文位置；檢視器能在原文位置與畫面位置之間換算，

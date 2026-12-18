@@ -244,6 +244,8 @@ public partial class MarkdownEditor : ComponentBase, IAsyncDisposable
             "nextCell" => MarkdownFormatter.MoveTableCell(_text, start, length, backward: false),
             "previousCell" => MarkdownFormatter.MoveTableCell(_text, start, length, backward: true),
             "formatTable" => MarkdownFormatter.FormatTable(_text, start, length),
+            "expandSelection" => SelectScope(ExpandedSelection, start, length),
+            "shrinkSelection" => SelectScope(ShrunkSelection, start, length),
             _ => (MarkdownEdit?)null,
         };
         return edit is { } change

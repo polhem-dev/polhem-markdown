@@ -28,6 +28,9 @@ const replayable = { insertText: 1, insertLineBreak: 1, insertParagraph: 1, dele
 // The format shortcuts, with Ctrl, or Command on a Mac. The names are those of MarkdownFormat.
 const shortcuts = { b: "Bold", i: "Italic", k: "Link", e: "InlineCode" };
 
+// The commands that only change the selection, whose new selection is scrolled into view.
+const selectionCommands = new Set(["expandSelection", "shrinkSelection"]);
+
 // The start of a line that is a list item, up to the caret: a bullet or a number, then a space.
 const listItem = /^\s*(?:[-*+]|\d+[.)])\s/;
 
@@ -1382,6 +1385,18 @@ function keyAction(e) {
   return null;
 }
 
+// The command of a key that expands or shrinks the selection along the structure of the text, or null for another key.
+// The keys are VS Code's and the Avalonia editor's: Ctrl+Shift+Cmd with an arrow on a Mac, where Shift+Option with an
+// arrow selects by word, and Shift+Alt with an arrow elsewhere.
+function scopeKey(e) {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return null;
+  const chord = isMac
+    ? e.ctrlKey && e.shiftKey && e.metaKey && !e.altKey
+    : e.shiftKey && e.altKey && !e.ctrlKey && !e.metaKey;
+  if (!chord) return null;
+  return e.key === "ArrowRight" ? "expandSelection" : "shrinkSelection";
+}
+
 // Whether the caret is on a list item, past its marker, with nothing selected across lines.
 function onListItem(editor) {
   const { selectionStart: start, selectionEnd: end } = editor.textarea, text = editor.local;
@@ -1430,6 +1445,14 @@ function onKeyDown(editor, e) {
   if (find) {
     e.preventDefault();
     askFind(editor, find);
+    return;
+  }
+  const scope = scopeKey(e);
+  if (scope) {
+    // It only selects, so it works when the editor is read-only too.
+    e.preventDefault();
+    if (editor.busy) editor.queue.push({ scope });
+    else run(editor, scope, null, null);
     return;
   }
   if (e.altKey) return;
@@ -1484,6 +1507,7 @@ function run(editor, command, argument, fallback) {
           else {
             // An edit that changes no text, such as Tab in a table already aligned, only selects, with nothing to undo.
             textarea.setSelectionRange(selectionStart, selectionStart + selectionLength);
+            if (selectionCommands.has(command)) reveal(editor, selectionStart + selectionLength);
             scheduleSelectionReport(editor);
           }
         } else if (fallback) {
@@ -1503,6 +1527,7 @@ function replayQueue(editor) {
     const item = editor.queue.shift(), { selectionStart: start, selectionEnd: end } = editor.textarea;
     if (item.run) item.done(item.run());
     else if (item.history) history(editor, item.history);
+    else if (item.scope) run(editor, item.scope, null, null);
     else if (item.command || item.key) act(editor, item);
     else replayInput(editor, item, start, end);
   }

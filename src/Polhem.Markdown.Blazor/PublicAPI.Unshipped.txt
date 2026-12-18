@@ -1,1 +1,3 @@
 #nullable enable
+Polhem.Markdown.Blazor.MarkdownEditor.ExpandSelectionAsync() -> System.Threading.Tasks.Task!
+Polhem.Markdown.Blazor.MarkdownEditor.ShrinkSelectionAsync() -> System.Threading.Tasks.Task!
