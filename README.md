@@ -139,9 +139,9 @@ preview in `MarkdownViewer` beside it, not as rich text. The two editors color a
   continues a list, and Tab and Shift+Tab move an item in and out; in a pipe table they move between the cells and line
   up the columns (`FormatTable`, `FormatTableAsync` on Blazor, does it from a host's menu). A Markdown marker (`*`, `_`, `` ` ``, `~`, `[`, `(`)
   typed over a selection wraps it instead of replacing it, and an address pasted over a selection makes it a link.
-- **Expands the selection along the structure** (Avalonia): `ExpandSelection` grows it to the word, the sentence, the
-  paragraph with all its lines, each list, quote, code block or table around it, each section and the whole text;
-  `ShrinkSelection` goes back. The keys are Shift+Alt+Right and Left, or Ctrl+Shift+Cmd+Right and Left on macOS.
+- **Expands the selection along the structure**: `ExpandSelection` (`ExpandSelectionAsync` on Blazor) grows it to the
+  word, the sentence, the paragraph with all its lines, each list, quote, code block or table around it, each section
+  and the whole text; `ShrinkSelection` (`ShrinkSelectionAsync` on Blazor) goes back. The keys are Shift+Alt+Right and Left, or Ctrl+Shift+Cmd+Right and Left on macOS.
 - **A toolbar** above the text, with a button for each format, the heading cycle, undo and redo. Its labels are
   English unless the host gives its own; `ShowToolbar = false` hides it. It stays on one row: in a narrow editor the
   buttons that do not fit go into a menu at its end.
