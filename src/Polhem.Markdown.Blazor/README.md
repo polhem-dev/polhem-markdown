@@ -46,6 +46,27 @@ and defaults are at the top of `polhem-markdown.css`:
 }
 ```
 
+The layout of the text is set the same way, as the Avalonia viewer's `BlockSpacing` and `HeadingScale` set it.
+`--pmd-block-spacing` is the space between top-level blocks (8 pixels by default), a length worked out where it is
+set, so `1em` set on `.pmd` is the viewer's font size before a heading too; `--pmd-h1-size` to
+`--pmd-h6-size` the size of each heading level (by default 1.5em, 1.3em, 1.15em, 1em, 1em and 1em). `ShowHeadingRules`
+draws a rule in `--pmd-rule` below level 1 and 2 headings. For GitHub's proportions:
+
+```css
+.pmd {
+  --pmd-block-spacing: 1em;
+  --pmd-h1-size: 2em;
+  --pmd-h2-size: 1.5em;
+  --pmd-h3-size: 1.25em;
+  --pmd-h5-size: 0.875em;
+  --pmd-h6-size: 0.85em;
+}
+```
+
+```razor
+<MarkdownViewer Markdown="@text" ShowHeadingRules="true" />
+```
+
 Or put the viewer in a `MarkdownReader`, below, which shows the table of contents itself.
 
 To show a reply while it arrives, set the text again as it grows. Only the blocks that changed are rebuilt. Set

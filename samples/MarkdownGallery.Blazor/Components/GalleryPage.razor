@@ -2,12 +2,15 @@
 @implements IAsyncDisposable
 @using System.Globalization
 
-<div class="gallery @(_dark ? "dark" : "")">
+<div class="gallery @(_dark ? "dark" : "") @(_github ? "github" : "")">
     <div class="bar">
         <label><input type="checkbox" @bind="_dark" /> Dark</label>
         <label><input type="checkbox" @bind="_edit" /> Edit</label>
         @* The post shows its front matter at the top. *@
         <label><input type="checkbox" @bind="_post" @bind:after="SwitchSampleAsync" /> Post</label>
+        @* GitHub's proportions: the space between blocks and the heading sizes are CSS variables (GalleryPage.razor.css),
+           the rule under headings a parameter. *@
+        <label><input type="checkbox" @bind="_github" /> GitHub</label>
         <button type="button" @onclick="Replay">Replay</button>
         @if (_edit)
         {
@@ -39,7 +42,7 @@
             </div>
             <div class="frame preview" @onpointerenter="() => _leader = Pane.Viewer" @onfocusin="() => _leader = Pane.Viewer">
                 <MarkdownReader @bind-OutlinePinned="_outlinePinned">
-                    <MarkdownViewer @ref="_viewer" Markdown="@_preview" Options="_options" ZoomImages="true" IsStreaming="_streaming"
+                    <MarkdownViewer @ref="_viewer" Markdown="@_preview" Options="_options" ZoomImages="true" IsStreaming="_streaming" ShowHeadingRules="_github"
                                     CodeBlockActions="_codeBlockActions"
                                     OnLinkActivated="OnLinkActivated" FirstVisibleSourceOffsetChanged="ViewerScrolled"
                                     OnSourceRequested="GoToSource" />
@@ -52,7 +55,7 @@
         @* The reader scrolls the viewer and offers the table of contents along its edge. *@
         <div class="frame reader-frame">
             <MarkdownReader @bind-OutlinePinned="_outlinePinned">
-                <MarkdownViewer @ref="_viewer" Markdown="@_markdown" Options="_options" ZoomImages="true" IsStreaming="_streaming"
+                <MarkdownViewer @ref="_viewer" Markdown="@_markdown" Options="_options" ZoomImages="true" IsStreaming="_streaming" ShowHeadingRules="_github"
                                 CodeBlockActions="_codeBlockActions" OnLinkActivated="OnLinkActivated" />
             </MarkdownReader>
         </div>
@@ -75,6 +78,7 @@
     private bool _dark;
     private bool _edit;
     private bool _post;
+    private bool _github;
     private MarkdownEditor? _editor;
     private MarkdownViewer? _viewer;
     private Pane _leader = Pane.Editor;

@@ -65,6 +65,17 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
     public string FrontMatterMoreLabel { get; set; } = "More";
 
     /// <summary>
+    /// Gets or sets whether a level 1 or level 2 heading draws a rule below it, in <c>--pmd-rule</c>, as GitHub's headings
+    /// do. The default is <see langword="false"/>.
+    /// </summary>
+    /// <remarks>
+    /// The rule is 0.3em of the heading's size below its text. The space between blocks and the size of each heading
+    /// level are CSS variables, <c>--pmd-block-spacing</c> and <c>--pmd-h1-size</c> to <c>--pmd-h6-size</c>.
+    /// </remarks>
+    [Parameter]
+    public bool ShowHeadingRules { get; set; }
+
+    /// <summary>
     /// Gets or sets what happens when <see cref="Headings"/> changes: a heading is added, removed, renamed or moved. It
     /// receives the new headings.
     /// </summary>
@@ -163,11 +174,15 @@ public partial class MarkdownViewer : ComponentBase, IAsyncDisposable
         }
     }
 
+    /// <summary>The class of the viewer's element that draws rules under headings (polhem-markdown.css).</summary>
+    private const string HeadingRulesClass = "pmd-heading-rules";
+
     /// <inheritdoc/>
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
         var tree = new MarkdownRenderTree(this, builder);
-        tree.Document(_document, _blockKeys, BlockGeneration(), CodeBlockActionsGeneration(), _copiedBlock, Class);
+        var documentClass = ShowHeadingRules ? string.Join(' ', HeadingRulesClass, Class).TrimEnd() : Class;
+        tree.Document(_document, _blockKeys, BlockGeneration(), CodeBlockActionsGeneration(), _copiedBlock, documentClass);
         if (_zoomed is { } zoomed)
         {
             tree.ZoomDialog(zoomed, Class);
