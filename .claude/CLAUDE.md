@@ -49,7 +49,8 @@ dotnet build Polhem.Markdown.slnx --configuration Release
 dotnet test Polhem.Markdown.slnx --configuration Release --no-build
 # The Blazor editor's script module, with Node's own test runner
 node --test tests/js/*.test.mjs
-./check-md-links.sh
+# Relative links of the documents, with a clone of polhem-dev/.github next to this repository
+../.github/actions/check-md-links/check-md-links.sh
 # Native AOT: what the `aot` job of build-ci.yml runs
 dotnet publish tests/Polhem.Markdown.AotSmoke/Polhem.Markdown.AotSmoke.csproj --configuration Release --output aot-smoke
 ./aot-smoke/Polhem.Markdown.AotSmoke
