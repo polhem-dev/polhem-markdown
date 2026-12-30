@@ -39,7 +39,7 @@ reasons kept are ADRs under `maintainers/adr/` (English only).
   becomes the minimum for every consumer. It depends on no theme: the gallery sample uses Semi.Avalonia, the package
   does not.
 - **Downstream**: the Polhem framework (`polhem-dev/polhem`) uses the viewers in DefineEditor and maps the Blazor
-  viewer's `--pmd-*` CSS variables to its MudBlazor and Fluent UI themes. Renaming a variable or changing what the
+  viewer's `--pmd-*` CSS variables to its MudBlazor theme. Renaming a variable or changing what the
   viewers expose changes what it sees; say so in the pull request.
 
 ## Build and test
